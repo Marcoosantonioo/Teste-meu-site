@@ -14,9 +14,9 @@ function rdDetach(){if(RADIO.s.hls){try{RADIO.s.hls.destroy()}catch(_){}RADIO.s.
 
 function rdStop(){RADIO.s.tok++;rdDetach();try{RA.pause();RA.removeAttribute('src');RA.load()}catch(_){}RADIO.s.i=-1;RADIO.s.st='';RADIO.s.on=false;rdRender()}
 
-function emissoraForaAr(){const k=RADIO.s.i;if(k<0||!RADIO.s.list[k])return;const n=rdName(k);say('Emissora fora do ar: '+n);notifyBg('Rádio fora do ar',n+' parou de tocar')}
+function emissoraForaAr(){const k=RADIO.s.i;if(k<0||!RADIO.s.list[k])return;const n=rdName(k);say('Não foi possível reproduzir: '+n);notifyBg('Falha ao reproduzir',n+' não conseguiu tocar')}
 
-function rdFail(){if((RADIO.s.retry||0)>=3)emissoraForaAr();if((RADIO.s.retry||0)<3&&RADIO.s.i>=0&&RADIO.s.list[RADIO.s.i]&&RADIO.s.list[RADIO.s.i].u){const k=RADIO.s.i;RADIO.s.retry=(RADIO.s.retry||0)+1;setTimeout(()=>{if(RADIO.s.i===k&&RADIO.s.st==='err')rdPlay(k)},2500*RADIO.s.retry)}RADIO.s.st='err';RADIO.s.on=false;rdRender();say('Não foi possível tocar '+rdName(RADIO.s.i))}
+function rdFail(){if((RADIO.s.retry||0)>=3)emissoraForaAr();if((RADIO.s.retry||0)<3&&RADIO.s.i>=0&&RADIO.s.list[RADIO.s.i]&&RADIO.s.list[RADIO.s.i].u){const k=RADIO.s.i;RADIO.s.retry=(RADIO.s.retry||0)+1;setTimeout(()=>{if(RADIO.s.i===k&&RADIO.s.st==='err')rdPlay(k)},2500*RADIO.s.retry)}RADIO.s.st='err';RADIO.s.on=false;rdRender();say('Não foi possível reproduzir '+rdName(RADIO.s.i)+'.'+(/^http:/i.test((RADIO.s.list[RADIO.s.i]||{}).u||'')?' Este link é HTTP: procure um endereço seguro (HTTPS) para esta emissora.':''))}
 
 function rdPlay(i){const st=RADIO.s.list[i];if(!st||!st.u)return;RADIO.s.t0=Date.now();
  RADIO.s.cur=i;ls.set('rd_cur',i);RADIO.s.i=i;RADIO.s.on=false;rdDetach();RADIO.s.niveis=[];const tok=++RADIO.s.tok;
@@ -86,8 +86,8 @@ function radBarraAjustes(){radSemanaAcordeon();const pl=document.querySelector('
 
 /* Rádio · ajustes de layout: filtro curto, destaques com "Ver todas", estado vazio com ação, total da semana e toque longo para favoritar */
 function radLayoutAjustes(){const v=document.querySelector('#view');if(!v||S.tab!=='radio')return;
- radAcessibilidade(v);
- const f=v.querySelector('button[data-a="rfonly"]');if(f&&f.textContent.indexOf('Só favoritas')<0)f.textContent='Só favoritas';
+ radAcessibilidade(v);radFinaliza(v);radPolimento(v);
+ const f=v.querySelector('button[data-a="rfonly"]');if(f&&f.textContent.indexOf('Navegar apenas entre favoritas')<0)f.textContent='Navegar apenas entre favoritas';
  const h=[...v.querySelectorAll('h3.rad-sec-tit')].find(e=>/Destaques/.test(e.textContent));
  if(h&&!h.dataset.ajustado){h.dataset.ajustado='1';h.textContent='Destaques';const head=document.createElement('div');head.className='rad-sec-head';h.parentNode.insertBefore(head,h);
   const sub=document.createElement('span');sub.className='sub';sub.textContent='mais ouvidas';const btn=document.createElement('button');btn.type='button';btn.className='chip';btn.dataset.a='radVerTodas';btn.textContent='Ver todas';head.append(h,sub,btn)}
@@ -112,15 +112,16 @@ function radToast(t){let h=document.getElementById('radHud');if(!h){h=document.c
  h.classList.add('on');clearTimeout(h._t);h._t=setTimeout(()=>h.classList.remove('on'),1600)}
 function radMenuContexto(i){const x=RADIO.s.list[i];if(!x)return;document.querySelectorAll('.rad-ctx').forEach(e=>e.remove());
  const era=isFav(x.u);const o=document.createElement('div');o.className='rad-ctx';o.setAttribute('role','dialog');o.setAttribute('aria-modal','true');o.setAttribute('aria-label','Ações da emissora '+(x.n||''));
- o.innerHTML='<div class="rad-ctx-card"><div class="rad-ctx-prev"><span class="rad-ctx-logo" aria-hidden="true">'+(x.img?'<span style="background-image:url(\''+esc(x.img)+'\')"></span>':esc((x.n||'Em').slice(0,2).toUpperCase()))+'</span><span class="rad-ctx-txt"><b>'+esc(x.n||'Emissora')+'</b><span class="sub">'+esc(x.g||'')+'</span></span></div><button type="button" class="rad-ctx-op" data-ctx="tocar">Tocar agora</button><button type="button" class="rad-ctx-op" data-ctx="aleatoria">Tocar uma aleatória</button><button type="button" class="rad-ctx-op" data-ctx="fav">'+(era?'Remover dos favoritos':'Adicionar aos favoritos')+'</button><button type="button" class="rad-ctx-op rad-ctx-cancel" data-ctx="fechar">Cancelar</button></div>';
- document.body.appendChild(o);const primeiro=o.querySelector('button');if(primeiro)primeiro.focus();
- const tecla=e=>{if(e.key==='Escape'){e.preventDefault();fechar()}};
- const fechar=()=>{o.remove();document.removeEventListener('keydown',tecla,true)};
+ o.innerHTML='<div class="rad-ctx-card"><div class="rad-ctx-prev"><span class="rad-ctx-logo" aria-hidden="true">'+(x.img?'<span style="background-image:url(\''+esc(x.img)+'\')"></span>':esc((x.n||'Em').slice(0,2).toUpperCase()))+'</span><span class="rad-ctx-txt"><b>'+esc(x.n||'Emissora')+'</b><span class="sub">'+esc(x.g||'')+'</span></span></div><button type="button" class="rad-ctx-op" data-ctx="tocar">Tocar agora</button><button type="button" class="rad-ctx-op" data-ctx="aleatoria">Tocar uma aleatória</button><button type="button" class="rad-ctx-op" data-ctx="sono15">Parar em 15 min</button><button type="button" class="rad-ctx-op" data-ctx="sono30">Parar em 30 min</button><button type="button" class="rad-ctx-op" data-ctx="sono60">Parar em 60 min</button><button type="button" class="rad-ctx-op" data-ctx="sonoCancel">Cancelar temporizador</button><button type="button" class="rad-ctx-op" data-ctx="fav">'+(era?'Remover dos favoritos':'Adicionar aos favoritos')+'</button><button type="button" class="rad-ctx-op rad-ctx-cancel" data-ctx="fechar">Cancelar</button></div>';
+ document.body.appendChild(o);const origem=document.activeElement;const primeiro=o.querySelector('button');if(primeiro)primeiro.focus();
+ const tecla=e=>{if(e.key==='Escape'){e.preventDefault();fechar();return}if(e.key==='Tab'){const f=[...o.querySelectorAll('button')];if(!f.length)return;const k=f.indexOf(document.activeElement);if(e.shiftKey&&k<=0){e.preventDefault();f[f.length-1].focus()}else if(!e.shiftKey&&(k===f.length-1||k<0)){e.preventDefault();f[0].focus()}}};
+ const fechar=()=>{o.remove();document.removeEventListener('keydown',tecla,true);if(origem&&origem.focus&&document.contains(origem))origem.focus()};
  document.addEventListener('keydown',tecla,true);
  const abertoEm=Date.now();o.addEventListener('click',e=>{const b=e.target.closest('[data-ctx]');if(!b){if(e.target===o&&Date.now()-abertoEm>400)fechar();return}
   const op=b.dataset.ctx;if(op==='fav'){const f=isFav(x.u);toggleFav(i);radToast(f?'Removida dos favoritos':'Adicionada aos favoritos')}
   if(op==='tocar'){const c=document.querySelector('#view .rad-card[data-i="'+i+'"]');if(c)c.click()}
   if(op==='aleatoria'){const al=document.querySelector('#radFlutuante [data-a="rrand"]');if(al)al.click()}
+  if(op==='sono15')radSonoIniciar(15);if(op==='sono30')radSonoIniciar(30);if(op==='sono60')radSonoIniciar(60);if(op==='sonoCancel')radSonoCancelar();
   fechar()})}
 /* 10 · cor de destaque tirada da emissora (campo de cor da emissora, ou da arte quando o navegador permite) */
 const radCorCache={};
@@ -179,7 +180,7 @@ function radItensMais(v){
   m.innerHTML='<svg viewBox="0 0 24 24" width="16" height="16" fill="currentColor" aria-hidden="true" focusable="false"><circle cx="5" cy="12" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="19" cy="12" r="2"/></svg>';
   item.appendChild(m)});
  const mm=v.querySelector('.rad-menu > section.mus-main');
- if(mm&&!mm.querySelector('.rad-rodape')&&v.querySelector('.rad-menu')){const f=document.createElement('footer');f.className='rad-rodape';f.innerHTML='<p class="sub rad-copy">Copyright © 2026 · Painel notch. Todos os direitos reservados.</p>';mm.appendChild(f)}
+ if(false&&mm){const f=document.createElement('footer');f.className='rad-rodape';f.innerHTML='<p class="sub rad-copy">Copyright © 2026 · Painel notch. Todos os direitos reservados.</p>';mm.appendChild(f)}
  if(mm&&mm.querySelector('.rad-rodape')){mm.appendChild(mm.querySelector('.rad-rodape'))}
 }
 document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('.rad-mais');if(!b)return;e.stopPropagation();radMenuContexto(+b.dataset.i)},true);
@@ -194,54 +195,186 @@ function radOrganizacao(v){
  v.querySelectorAll('p.sub').forEach(p=>{if(/^\d+\s+estaç(ão|ões)$/.test(p.textContent.trim()))p.remove()});
  /* Organização 4 · destaques: só dizem "mais ouvidas" quando há dados de escuta */
  const temEscuta=(()=>{try{const L=JSON.parse(ls.get('listen')||'{}')||{};return Object.keys(L).length>0}catch(_){return false}})();
- v.querySelectorAll('.rad-sec-head .sub').forEach(s=>{if(/mais ouvidas|Ouça para ver/.test(s.textContent))s.textContent=temEscuta?'mais ouvidas':'Ouça para ver as mais tocadas'});
+ v.querySelectorAll('.rad-sec-head h3').forEach(h=>{if(h.textContent.trim()==='Destaques')h.textContent='Ouvidas recentemente'});v.querySelectorAll('.rad-sec-head .sub').forEach(s=>{if(/mais ouvidas|Ouça para ver/.test(s.textContent))s.textContent=temEscuta?'Tocadas nos últimos dias':'Ouça uma emissora para aparecer aqui'});
  /* Navegar só entre favoritas: o controle saiu da tela de reprodução e fica no menu, ao lado de Lista | Grade */
  const ancora=v.querySelector('.rad-vista')||v.querySelector('.rad-head')||v.querySelector('.rad-menu > section.mus-main > *');
- if(ancora&&!v.querySelector('[data-a="rfonly"]')){const b=document.createElement('button');b.type='button';b.className='chip rad-so-fav';b.dataset.a='rfonly';b.setAttribute('aria-pressed',RADIO.s.onlyFav?'true':'false');b.textContent='Só favoritas';ancora.after(b)}
+ if(ancora&&!v.querySelector('[data-a="rfonly"]')){const b=document.createElement('button');b.type='button';b.className='chip rad-so-fav';b.dataset.a='rfonly';b.setAttribute('aria-pressed',RADIO.s.onlyFav?'true':'false');b.textContent='Navegar apenas entre favoritas';ancora.after(b)}
  /* Item 7 · busca em dois fluxos: "Buscar nas minhas estações" (aqui) e "Descobrir novas estações" (Explorar) */
  const campo=v.querySelector('.rad-search input');
- if(campo){campo.setAttribute('placeholder','Buscar nas minhas estações: nome, gênero ou cidade');const lb=v.querySelector('.rad-search label');if(lb)lb.textContent='Buscar nas minhas estações';
+ if(campo){campo.setAttribute('placeholder','Buscar por nome ou gênero');const lb=v.querySelector('.rad-search label');if(lb)lb.textContent='Buscar nas minhas estações';
   const cab=v.querySelector('.rad-search');
   if(cab&&!v.querySelector('.rad-descobrir')){const d=document.createElement('button');d.type='button';d.className='chip rad-descobrir';d.dataset.a='radSec';d.dataset.s='explorar';d.textContent='Descobrir novas estações';cab.after(d)}
-  const ativos=[];if((S.radBusca||'').trim())ativos.push('“'+S.radBusca.trim()+'”');if(S.radGen)ativos.push('gênero '+S.radGen);if(RADIO.s.onlyFav)ativos.push('só favoritas');
+  const ativos=[];if((S.radBusca||'').trim())ativos.push('“'+S.radBusca.trim()+'”');if(S.radGen)ativos.push('gênero '+S.radGen);if(RADIO.s.onlyFav)ativos.push('navegar apenas entre favoritas');
   let fb=v.querySelector('.rad-filtros');
   if(ativos.length&&!fb&&cab){fb=document.createElement('div');fb.className='rad-filtros';fb.setAttribute('role','status');fb.innerHTML='<span>Filtros ativos: '+esc(ativos.join(', '))+'</span><button type="button" class="chip" data-a="radLimpar">Limpar filtros</button>';cab.after(fb)}
   else if(!ativos.length&&fb)fb.remove();
  }
  /* Item 7 · resultado vazio: mensagem clara com ação */
  v.querySelectorAll('p.sub').forEach(p=>{if(/Nenhuma emissora para mostrar/.test(p.textContent)){const b=document.createElement('div');b.className='rad-vazio';b.setAttribute('role','status');b.innerHTML='<b>Nenhum resultado</b><p class="sub">Tente outro nome, gênero ou cidade, ou limpe os filtros.</p><button type="button" class="chip" data-a="radLimpar">Limpar filtros</button>';p.replaceWith(b)}});
+ /* Análise 2 · hierarquia: os títulos de seção são H2 (abaixo do H1 "Rádio") */
+ v.querySelectorAll('.rad-menu > section.mus-main h3').forEach(h=>{const n=document.createElement('h2');n.className=h.className;n.id=h.id;n.innerHTML=h.innerHTML;h.replaceWith(n)});
+ /* Análise 3 · o cabeçalho da busca não repete "Todas as estações" */
+ v.querySelectorAll('.rad-head h2,.rad-head h3').forEach(h=>{if(h.textContent.trim()==='Todas as estações')h.textContent='Minhas estações'});
+ /* Análise 7 · sem dados de escuta, o destaque não diz "ouvidas recentemente" */
+ const temEscutaT=(()=>{try{const L=JSON.parse(ls.get('listen')||'{}')||{};return Object.keys(L).length>0}catch(_){return false}})();
+ v.querySelectorAll('.rad-menu > section.mus-main h2').forEach(h=>{if(/^(Destaques|Ouvidas recentemente|Sugestões)/.test(h.textContent.trim()))h.textContent=temEscutaT?'Ouvidas recentemente':'Sugestões'});
  /* Organização 13 · dica do toque longo sempre visível, perto da grade */
  const grade=v.querySelector('.rad-todas');
- if(grade&&!v.querySelector('.rad-dica-f')){const d=document.createElement('p');d.className='sub rad-dica-f';d.textContent='Dica: use o … de uma emissora para favoritar, tocar ou remover. Também dá para pressionar e segurar.';grade.before(d)}
+ if(grade&&!v.querySelector('.rad-dica-f')&&ls.get('rd_dica_fav')!=='1'){const d=document.createElement('p');d.className='sub rad-dica-f';d.textContent='Dica: toque e segure uma emissora para abrir as ações (tocar, favoritar ou cancelar). Também dá para usar o … dela. Para remover emissoras, use Gerenciar emissoras.';const bt=document.createElement('button');bt.type='button';bt.className='chip rad-dica-ok';bt.dataset.a='radDicaOk';bt.textContent='Entendi';d.appendChild(bt);grade.before(d)}
 }
 /* Rádio · item 1 da lista de descoberta: ordem da página
    título e busca > Ouça agora > Suas favoritas > Ouvidas recentemente > Explore por gênero > Todas as estações.
    Seções vazias viram uma mensagem útil. Só mexe na aba de menu "Todas as estações". */
+/* Rádio · acabamento (itens 2, 3, 4 e 5 da análise):
+   seções de gerenciamento dentro do painel, grade mais compacta, favorita e estação em reprodução marcadas,
+   "Ouça agora" com a cor da emissora, pílula com favorita e estado "Pausada", e ordenação da grade. */
+let radUltimaTocada=-1;
+const RAD_CORACAO_CHEIO='<svg viewBox="0 0 24 24" width="14" height="14" fill="currentColor" aria-hidden="true" focusable="false"><path d="M12 21s-7.5-4.6-9.6-9.1C.9 8.6 2.9 5 6.6 5c2 0 3.6 1.2 4.4 2.5C11.8 6.2 13.4 5 15.4 5c3.7 0 5.7 3.6 4.2 6.9C19.5 16.4 12 21 12 21z"/></svg>';
+/* Rádio · busca como destino (padrão Apple): "Buscar" na barra lateral, com lupa.
+   Em modo busca, a tela mostra só o campo de busca e a lista filtrada; fora dele, a busca não aparece na página. */
+const RAD_LUPA='<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg>';
+function radModoBusca(v){
+ const mm=v.querySelector('.rad-menu > section.mus-main');if(!mm)return;
+ const busca=!!RADIO.s.modoBusca;
+ /* item "Buscar" na barra lateral (primeiro item, com lupa) */
+ const nav=v.querySelector('.rad-menu > aside.mus-side .mus-navs');
+ if(nav&&!nav.querySelector('[data-a="radBuscar"]')){const base=nav.querySelector('button');if(base){const b=base.cloneNode(false);b.removeAttribute('data-s');b.setAttribute('data-a','radBuscar');b.setAttribute('type','button');b.innerHTML='<span class="mus-nav-ic" aria-hidden="true">'+RAD_LUPA+'</span><span class="mus-nav-tx">Buscar</span>';nav.prepend(b)}}
+ const bb=nav&&nav.querySelector('[data-a="radBuscar"]');if(bb){busca?bb.setAttribute('aria-current','page'):bb.removeAttribute('aria-current')}
+ /* só um item fica selecionado na barra: Buscar no modo busca, a seção atual nos demais */
+ if(nav){nav.querySelectorAll('button').forEach(b=>{if(b===bb)return;if(busca){b.removeAttribute('aria-current');b.classList.remove('mus-nav-on')}})}
+ /* o que aparece em cada modo */
+ const busca_manter=['rad-titulo-grande','rad-head','rad-todas','rad-vista','rad-so-fav','rad-ord','rad-filtros','rad-ctl-linha'];
+ [...mm.children].forEach(el=>{
+   const mostra=busca?busca_manter.some(c=>el.classList.contains(c)):!el.classList.contains('rad-head')&&!el.classList.contains('rad-filtros');
+   el.style.display=mostra?'':'none';
+ });
+ /* título grande: "Buscar" no modo busca */
+ const tg=mm.querySelector('.rad-titulo-grande');if(tg)tg.textContent=busca?'Buscar':'Rádio';
+ /* lupa dentro do campo */
+ const cab=mm.querySelector('.rad-search');if(cab&&!cab.querySelector('.rad-lupa')){const l=document.createElement('span');l.className='rad-lupa';l.setAttribute('aria-hidden','true');l.innerHTML=RAD_LUPA;cab.prepend(l)}
+ const campo=mm.querySelector('.rad-search input');if(campo)campo.setAttribute('placeholder','Buscar por nome ou gênero');
+ /* no modo busca, a faixa de gêneros grande sai (as sugestões acima cumprem esse papel) */
+ v.querySelectorAll('.rad-gen-tabs').forEach(g=>{g.style.display=busca?'none':'';const t=g.previousElementSibling;if(t&&t.matches&&t.matches('h2,h3,.rad-sec-tit'))t.style.display=busca?'none':''});
+ /* busca vazia: gêneros e buscas recentes como ponto de partida */
+ mm.querySelectorAll('.rad-sugest').forEach(s=>s.remove());
+ if(busca&&!(S.radBusca||'').trim()){const gens=[...new Set(RADIO.s.list.map(s=>(s.g||'').split(',')[0].trim()).filter(Boolean))].slice(0,8);const bs=radListaLS('rd_buscas');const sg=document.createElement('div');sg.className='rad-sugest';sg.innerHTML=(gens.length?'<p class="sub">Explore por gênero</p><div class="rad-sugest-l">'+gens.map(g=>'<button type="button" class="chip" data-a="radGenSug" data-g="'+esc(g)+'">'+esc(g)+'</button>').join('')+'</div>':'')+(bs.length?'<p class="sub">Buscas recentes</p><div class="rad-sugest-l">'+bs.map(q=>'<button type="button" class="chip" data-a="radBuscaRec" data-q="'+esc(q)+'">'+esc(q)+'</button>').join('')+'</div>':'');const alvo=mm.querySelector('.rad-ctl-linha')||mm.querySelector('.rad-todas');if(alvo&&sg.innerHTML)alvo.before(sg)}
+ /* com termo de busca, a lista vem sem o contêiner .rad-todas: recoloca o contêiner e as cores dos cartões */
+ const grade=mm.querySelector(':scope > .rad-grid');
+ if(grade&&!grade.parentElement.classList.contains('rad-todas')){const w=document.createElement('div');w.className='rad-todas';w.classList.toggle('lista',(ls.get('rd_vista')||'grade')==='lista');grade.before(w);w.appendChild(grade)}
+ radVisualApple(v);radAcabamentoDom(v);
+}
+/* Rádio · polimento de texto e layout (itens 1, 3, 5, 6, 7 e 8 da lista) */
+function radPolimento(v){
+ const mm=v.querySelector('.rad-menu > section.mus-main');
+ v.querySelectorAll('.rad-menu > aside.mus-side .mus-nav-tx').forEach(s=>{if(s.textContent.trim()==='Estações favoritas')s.textContent='Favoritas'});
+ const x=RADIO.s.list[RADIO.s.cur];
+ const nuncaTocou=!!x&&!RADIO.s.on&&RADIO.s.st!=='err'&&RADIO.s.st!=='load'&&radUltimaTocada!==RADIO.s.cur;
+ const fl=document.getElementById('radFlutuante');
+ if(fl&&nuncaTocou){const st=fl.querySelector('.rf-txt span');if(st&&st.textContent==='Parada')st.textContent='Toque para ouvir'}
+ const ag=v.querySelector('.rad-agora');
+ if(ag&&x&&nuncaTocou){const sub=ag.querySelector('.rad-agora-txt .sub');if(sub)sub.innerHTML=esc(x.g||'Rádio')+' · Toque para ouvir'}
+ const btn=ag&&ag.querySelector('.rad-agora-btn');
+ if(btn&&RADIO.s.list.length>1){v.querySelectorAll('.rad-destaques .rad-card[data-i="'+btn.dataset.i+'"]').forEach(c=>{const it=c.closest('.rad-item')||c;it.style.display='none'})}
+ const grade=mm&&mm.querySelector('.rad-todas');
+ if(mm&&grade&&!mm.querySelector('.rad-ctl-linha')){const li=document.createElement('div');li.className='rad-ctl-linha';grade.before(li);[v.querySelector('.rad-vista'),v.querySelector('.rad-so-fav'),v.querySelector('.rad-ord')].filter(Boolean).forEach(el=>li.appendChild(el))}
+ const rod=mm&&mm.querySelector('.rad-rodape');if(rod)rod.remove();
+}
+/* Acabamento de DOM (pílula, ícones sem logo, contagem de gêneros): roda depois de cada desenho da aba */
+function radAcabamentoDom(v){
+ v.querySelectorAll('[data-a="radVerTodas"]').forEach(b=>{b.dataset.a='radIrTodas'});
+ const pf=document.getElementById('radFlutuante');const mais=pf&&pf.querySelector('button.rf-mais:not(.rf-info)');if(mais){mais.innerHTML='<svg viewBox="0 0 24 24" width="18" height="18" fill="currentColor" aria-hidden="true" focusable="false"><circle cx="5" cy="12" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="19" cy="12" r="2"/></svg>'};
+ v.querySelectorAll('.rad-card .rad-logo.sem').forEach(l=>{if(!l.dataset.ic){l.dataset.ic='1';l.innerHTML=RAD_ICONE_RADIO}});
+ v.querySelectorAll('.rad-gen-tabs .chip').forEach(c=>{const g=c.dataset.g||'';const n=g===''?RADIO.s.list.length:(c.textContent.trim()==='Favoritas'?RADIO.s.list.filter(s=>isFav(s.u)).length:RADIO.s.list.filter(s=>((s.g||'').split(',')[0].trim())===g).length);c.dataset.cont=String(n)});
+}
+function radFinaliza(v){
+ radAcabamentoDom(v);
+ const mm=v.querySelector('.rad-menu > section.mus-main');
+ if(!mm||RADIO.s.radSec!=='todas')return;
+ radModoBusca(v);
+ /* 2 · gerenciamento dentro do painel, alinhado, com o rodapé por último */
+ v.querySelectorAll(':scope > details.dt').forEach(d=>mm.appendChild(d));
+ const rod=mm.querySelector('.rad-rodape');if(rod)mm.appendChild(rod);
+ /* 3 · favorita e estação em reprodução nos cartões */
+ if(RADIO.s.on){radUltimaTocada=RADIO.s.i;radRegistraTocada(RADIO.s.list[RADIO.s.i])}
+ radMidia();
+ v.querySelectorAll('.rad-card[data-i]').forEach(c=>{const x=RADIO.s.list[+c.dataset.i];if(!x)return;const fav=isFav(x.u);
+  let m=c.querySelector('.rad-fav-marca');
+  if(fav&&!m){m=document.createElement('span');m.className='rad-fav-marca';m.setAttribute('aria-hidden','true');m.innerHTML=RAD_CORACAO_CHEIO;c.prepend(m)}
+  else if(!fav&&m)m.remove();
+  c.classList.toggle('tocando',RADIO.s.on&&RADIO.s.i===+c.dataset.i);
+  const base=(x.n||'emissora')+(fav?', favorita':'')+(RADIO.s.on&&RADIO.s.i===+c.dataset.i?', tocando':'');
+  c.setAttribute('aria-label',base);
+ });
+ /* 4 · "Ouça agora": cor da emissora na capa e estado claro (tocando ou última escolhida) */
+ const ag=v.querySelector('.rad-agora');
+ if(ag){const x=RADIO.s.list[RADIO.s.cur];const capa=ag.querySelector('.rad-agora-capa');
+  if(x&&capa&&!x.img)capa.style.setProperty('background',radCorDe(x.n,x.c),'important');
+  const sub=ag.querySelector('.rad-agora-txt .sub');if(sub&&x)sub.innerHTML=esc(x.g||'Rádio')+(RADIO.s.on?' · <span class="rad-live">Ao vivo</span>':' · Parada');
+ }
+ /* 4 · pílula: botão de favorita reflete o estado; estado "Pausada" depois de tocar */
+ const fl=document.getElementById('radFlutuante');
+ if(fl){const x=RADIO.s.list[RADIO.s.cur];const bf=fl.querySelector('[data-a="rfav"]');
+  if(bf&&x){const fav=isFav(x.u);bf.setAttribute('aria-pressed',fav?'true':'false');bf.setAttribute('aria-label',fav?'Remover dos favoritos':'Adicionar aos favoritos');bf.innerHTML=fav?RAD_CORACAO_CHEIO:'<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M20.8 4.6a5.5 5.5 0 0 0-7.8 0L12 5.6l-1-1a5.5 5.5 0 0 0-7.8 7.8l1 1L12 21l7.8-7.8 1-1a5.5 5.5 0 0 0 0-7.8z"/></svg>'}
+  const st=fl.querySelector('.rf-txt span');
+  if(st){const pausada=!RADIO.s.on&&RADIO.s.st!=='err'&&RADIO.s.st!=='load'&&radUltimaTocada===RADIO.s.cur;const txt=RADIO.s.st==='err'?(radUltimaTocada===RADIO.s.cur?'Conexão perdida. Toque em reproduzir para tentar de novo.':'Não foi possível reproduzir esta emissora. Toque em reproduzir para tentar de novo.'):RADIO.s.st==='load'?'Conectando…':RADIO.s.on?'Ao vivo':pausada?'Pausada':(radUltimaTocada===RADIO.s.cur?'Pausada':'Toque para ouvir');const sufixo=radSonoFim>Date.now()?' · para em '+Math.ceil((radSonoFim-Date.now())/60000)+' min':'';const estado=txt+sufixo;if(st.textContent!==estado)st.textContent=estado}
+ }
+ /* 5 · ordenação da grade (padrão, nome A–Z, gênero), lembrada neste aparelho */
+ const grid=v.querySelector('.rad-todas > .rad-grid');
+ let sel=v.querySelector('#radOrdem');
+ if(grid&&!sel){const lab=document.createElement('label');lab.className='rad-ord';lab.innerHTML='Ordenar por <select id="radOrdem"><option value="padrao">Padrão</option><option value="nome">Nome (A–Z)</option><option value="genero">Gênero</option></select>';grid.before(lab);sel=lab.querySelector('select')}
+ const ord=ls.get('rd_ordem')||'padrao';
+ if(sel){sel.value=ord}
+ if(grid&&ord!=='padrao'){const itens=[...grid.children];const chave=it=>{const c=it.querySelector('.rad-card');if(!c)return '';return ord==='nome'?(c.querySelector('b')||{textContent:''}).textContent.toLowerCase():((c.querySelector('.sub')||{textContent:''}).textContent.toLowerCase())};itens.sort((a,b)=>chave(a).localeCompare(chave(b),'pt-BR'));itens.forEach(it=>grid.appendChild(it))}
+}
+document.addEventListener('change',e=>{const s=e.target.closest&&e.target.closest('#radOrdem');if(!s)return;ls.set('rd_ordem',s.value);view()},true);
+/* Rádio · temporizador de encerramento, controles do sistema, histórico e buscas recentes */
+let radSonoFim=0,radSonoT=null,radSonoI=null,radMidiaOk=false;
+const RAD_ICONE_RADIO='<svg viewBox="0 0 24 24" width="30" height="30" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="2.2"/><path d="M7.8 7.8a6 6 0 0 0 0 8.4M16.2 7.8a6 6 0 0 1 0 8.4M4.9 4.9a10 10 0 0 0 0 14.2M19.1 4.9a10 10 0 0 1 0 14.2"/></svg>';
+function radSonoIniciar(min){clearTimeout(radSonoT);clearInterval(radSonoI);radSonoFim=Date.now()+min*60000;
+ radSonoT=setTimeout(()=>{const estava=RADIO.s.on;if(estava)document.querySelector('#radFlutuante [data-a="rplay"]')?.click();radSonoFim=0;clearInterval(radSonoI);radToast(estava?'Rádio encerrada pelo temporizador':'Temporizador encerrado');view()},min*60000);
+ radSonoI=setInterval(()=>{if(radSonoFim>Date.now())view();else clearInterval(radSonoI)},30000);
+ radToast('A rádio para em '+min+' min');view()}
+function radSonoCancelar(){clearTimeout(radSonoT);clearInterval(radSonoI);radSonoFim=0;radToast('Temporizador cancelado');view()}
+function radMidia(){if(!('mediaSession' in navigator))return;const x=RADIO.s.list&&RADIO.s.list[RADIO.s.cur];
+ try{if(x&&typeof MediaMetadata!=='undefined')navigator.mediaSession.metadata=new MediaMetadata({title:x.n||'Rádio',artist:x.g||'Rádio',album:'Painel notch',artwork:x.img?[{src:x.img,sizes:'512x512'}]:[]});
+  navigator.mediaSession.playbackState=RADIO.s.on?'playing':'paused';
+  if(!radMidiaOk){radMidiaOk=true;const acao=(a,fn)=>{try{navigator.mediaSession.setActionHandler(a,fn)}catch(_){}};
+   acao('play',()=>{if(!RADIO.s.on)document.querySelector('#radFlutuante [data-a="rplay"]')?.click()});
+   acao('pause',()=>{if(RADIO.s.on)document.querySelector('#radFlutuante [data-a="rplay"]')?.click()});
+   acao('previoustrack',()=>document.querySelector('#radFlutuante [data-a="rprev"]')?.click());
+   acao('nexttrack',()=>document.querySelector('#radFlutuante [data-a="rnext"]')?.click())}
+ }catch(_){}}
+function radListaLS(chave){try{const v=JSON.parse(ls.get(chave)||'[]');return Array.isArray(v)?v:[]}catch(_){return []}}
+function radRegistraTocada(x){if(!x||!x.u)return;try{ls.set('rd_ultima_url',x.u);ls.set('rd_hist',JSON.stringify([x.u,...radListaLS('rd_hist').filter(u=>u!==x.u)].slice(0,6)))}catch(_){}}
+function radSalvaBusca(q){q=(q||'').trim();if(q.length<2)return;try{ls.set('rd_buscas',JSON.stringify([q,...radListaLS('rd_buscas').filter(t=>t!==q)].slice(0,5)))}catch(_){}}
+document.addEventListener('focusout',e=>{const t=e.target;if(t&&t.dataset&&t.dataset.a==='radBusca')radSalvaBusca(t.value)},true);
 function radOrdemPagina(v){
  const mm=v.querySelector('.rad-menu > section.mus-main');
  if(!mm||RADIO.s.radSec!=='todas'||mm.querySelector('.rad-agora'))return;
  const head=mm.querySelector('.rad-head'); if(!head)return;
  let ancora=head;
- const x=RADIO.s.list&&RADIO.s.list[RADIO.s.cur];
+ const ult=ls.get('rd_ultima_url')||'';let hIdx=RADIO.s.list.findIndex(s=>s.u===ult);const continuar=hIdx>=0;if(!continuar)hIdx=RADIO.s.cur;const x=RADIO.s.list&&RADIO.s.list[hIdx];
  /* 1 · Ouça agora: destaque principal com a emissora atual */
  if(x){const idx=RADIO.s.list.indexOf(x);const ag=document.createElement('section');ag.className='rad-agora';ag.setAttribute('aria-labelledby','radAgoraT');
-  ag.innerHTML='<h3 class="rad-sec-tit" id="radAgoraT">Ouça agora</h3><div class="rad-agora-card"><div class="rad-agora-txt"><b>'+esc(x.n||'Emissora')+'</b><span class="sub">'+esc(x.g||'Rádio')+(RADIO.s.on?' · <span class="rad-live">Ao vivo</span>':'')+'</span></div><button type="button" class="rad-agora-btn" data-a="rpick" data-i="'+idx+'">'+(RADIO.s.on?'Ouvindo':'Ouvir')+'</button></div>';
-  const cp=document.createElement('span');cp.className='rad-agora-capa';cp.setAttribute('aria-hidden','true');if(x.img){cp.style.backgroundImage="url('"+x.img+"')";cp.classList.add('com-img')}else{cp.textContent=esc((x.n||'Em').slice(0,2).toUpperCase())}ag.querySelector('.rad-agora-card').prepend(cp);
+  ag.innerHTML='<h3 class="rad-sec-tit" id="radAgoraT">'+(continuar?'Continue ouvindo':'Ouça agora')+'</h3><div class="rad-agora-card"><div class="rad-agora-txt"><b>'+esc(x.n||'Emissora')+'</b><span class="sub">'+esc(x.g||'Rádio')+(RADIO.s.on?' · <span class="rad-live">Ao vivo</span>':'')+'</span></div><button type="button" class="rad-agora-btn" data-a="rpick" data-i="'+idx+'">'+(RADIO.s.on?'Ouvindo':'Ouvir')+'</button></div>';
+  const cp=document.createElement('span');cp.className='rad-agora-capa';cp.setAttribute('aria-hidden','true');if(x.img){cp.style.backgroundImage="url('"+x.img+"')";cp.classList.add('com-img')}else{cp.textContent=(x.n||'Em').slice(0,2).toUpperCase();cp.style.setProperty('color','#ffffff','important')}ag.querySelector('.rad-agora-card').prepend(cp);
   ancora.after(ag);ancora=ag}
  /* 2 · Suas favoritas: atalhos, ou uma mensagem útil quando não há favoritas */
  const favs=RADIO.s.list.map((s,i)=>[s,i]).filter(([s])=>isFav(s.u));
  const fv=document.createElement('section');fv.className='rad-favs-home';fv.setAttribute('aria-labelledby','radFavT');
  fv.innerHTML='<h3 class="rad-sec-tit" id="radFavT">Suas favoritas</h3>'+(favs.length?'<div class="rad-favs-lista">'+favs.map(([s,i])=>'<button type="button" class="rad-favbtn" data-a="rpick" data-i="'+i+'">'+esc(s.n||'Emissora')+'</button>').join('')+'</div>':'<div class="rad-vazio"><b>Nenhuma favorita ainda</b><p class="sub">Favorite uma estação para encontrá-la rapidamente aqui.</p><button type="button" class="chip" data-a="radIrTodas">Ver emissoras</button></div>');
  ancora.after(fv);ancora=fv;
+ const idxs=radListaLS('rd_hist').map(u=>RADIO.s.list.findIndex(s=>s.u===u)).filter(i=>i>=0).slice(0,5);
+ if(idxs.length){const rc=document.createElement('section');rc.className='rad-recentes';rc.setAttribute('aria-labelledby','radRecT');rc.innerHTML='<h3 class="rad-sec-tit" id="radRecT">Tocadas recentemente</h3><div class="rad-favs-lista">'+idxs.map(i=>'<button type="button" class="rad-favbtn" data-a="rpick" data-i="'+i+'">'+esc(RADIO.s.list[i].n||'Emissora')+'</button>').join('')+'</div>';ancora.after(rc);ancora=rc}
  /* 3 · Ouvidas recentemente: cabeçalho e carrossel de destaques */
- const dstHead=[...mm.querySelectorAll('.rad-sec-head')].find(h=>/Destaques/.test(h.textContent));
+ const dstHead=[...mm.querySelectorAll('.rad-sec-head,h2')].find(h=>/^(Destaques|Ouvidas|Sugest)/.test(h.textContent.trim()));
  [dstHead,mm.querySelector('.rad-carrossel')].filter(Boolean).forEach(el=>{ancora.after(el);ancora=el});
  /* 4 · Explore por gênero: título e faixa de gêneros */
  const gen=mm.querySelector('.rad-gen-tabs');
  if(gen){const antes=gen.previousElementSibling;const tit=antes&&antes.matches&&antes.matches('h3,.rad-sec-tit,.rad-sec-head')?antes:null;if(tit&&/Gênero/.test(tit.textContent))tit.textContent='Explore por gênero';[tit,gen].filter(Boolean).forEach(el=>{ancora.after(el);ancora=el})}
- /* 5 · Todas as estações: título, Lista/Grade, Só favoritas, dica e grade (com busca no topo) */
- const todasT=[...mm.querySelectorAll('h3.rad-sec-tit')].find(h=>/Todas as estações/.test(h.textContent)&&!h.closest('.rad-head'));
- [todasT,mm.querySelector('.rad-vista'),mm.querySelector('.rad-so-fav'),mm.querySelector('.rad-dica-f'),mm.querySelector('.rad-todas')].filter(Boolean).forEach(el=>{ancora.after(el);ancora=el});
+ /* 5 · Todas as estações: título, Lista/Grade, Navegar apenas entre favoritas, dica e grade (com busca no topo) */
+ const todasTs=[...mm.querySelectorAll('h2,h3')].filter(h=>/Todas as estações/.test(h.textContent)&&!h.closest('.rad-head'));const todasT=todasTs[0];todasTs.slice(1).forEach(h=>h.remove());
+ [todasT,mm.querySelector('.rad-ctl-linha')||mm.querySelector('.rad-vista'),(mm.querySelector('.rad-ctl-linha')?null:mm.querySelector('.rad-so-fav')),mm.querySelector('.rad-dica-f'),mm.querySelector('.rad-todas')].filter(Boolean).forEach(el=>{ancora.after(el);ancora=el});
 }
 function radVisualApple(v){
  radOrganizacao(v);
@@ -260,19 +393,19 @@ function radVisualApple(v){
  let fl=document.getElementById('radFlutuante');
  const x=RADIO.s.list&&RADIO.s.list[RADIO.s.cur];const mostra=!!x;
 
- const barraBase=document.getElementById('barraBase');if(barraBase){const n=document.getElementById('notch');if(n)n.style.setProperty('--rad-pilula-bottom',(barraBase.offsetHeight+12)+'px')}
+ const barraBase=document.getElementById('barraBase');if(barraBase){document.documentElement.style.setProperty('--rad-pilula-bottom',(barraBase.offsetHeight+12)+'px')}
  if(!mostra){if(fl)fl.remove();return}
- if(fl&&fl.parentElement!==v)fl.remove();fl=document.getElementById('radFlutuante');
- if(!fl){fl=document.createElement('div');fl.id='radFlutuante';fl.className='rad-flutuante';fl.setAttribute('role','region');fl.setAttribute('aria-label','Tocando agora');v.appendChild(fl)}
+ if(fl&&fl.parentElement!==document.body)fl.remove();fl=document.getElementById('radFlutuante');
+ if(!fl){fl=document.createElement('div');fl.id='radFlutuante';fl.className='rad-flutuante';fl.setAttribute('role','region');fl.setAttribute('aria-label','Tocando agora');document.body.appendChild(fl)}
  const on=!!RADIO.s.on;
  const ic=(p)=>'<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">'+p+'</svg>';
  fl.innerHTML='<button type="button" class="rf-b" data-a="rprev" aria-label="Anterior">'+ic('<path d="M19 5l-9 7 9 7z"/><path d="M5 5v14"/>')+'</button>'+
   '<button type="button" class="rf-b rf-play" data-a="rplay" aria-label="'+(on?'Pausar':'Ouvir')+'">'+ic(on?'<path d="M9 5v14M15 5v14"/>':'<path d="M7 5l12 7-12 7z"/>')+'</button>'+
   '<button type="button" class="rf-b" data-a="rnext" aria-label="Próxima">'+ic('<path d="M5 5l9 7-9 7z"/><path d="M19 5v14"/>')+'</button>'+
-  '<button type="button" class="rf-info rf-mais" aria-label="Ações desta emissora: '+esc(x.n||'emissora')+'"><span class="rf-capa" aria-hidden="true">'+(x.img?'<span style="background-image:url(\''+esc(x.img)+'\')"></span>':'')+'</span><span class="rf-txt"><b>'+esc(x.n||'Emissora')+'</b><span>'+(on?'Ao vivo':'Parada')+'</span></span></button>'+
+  '<button type="button" class="rf-info rf-mais" aria-label="Ações desta emissora: '+esc(x.n||'emissora')+'"><span class="rf-capa" aria-hidden="true">'+(x.img?'<span style="background-image:url(\''+esc(x.img)+'\')"></span>':'')+'</span><span class="rf-txt"><b>'+esc(x.n||'Emissora')+'</b><span>'+(on?'Ao vivo':(radUltimaTocada===RADIO.s.cur?'Pausada':'Toque para ouvir'))+'</span></span></button>'+
   '<button type="button" class="rf-b rf-mais" aria-label="Mais opções desta emissora">'+ic('<path d="M11 5L6 9H2v6h4l5 4V5z"/><path d="M15.5 8.5a5 5 0 0 1 0 7"/>')+'</button>';
  /* estado da emissora na pílula: conectando, falha ou ao vivo (a tela de reprodução foi removida, então o aviso fica aqui) */
- if(fl){const st=fl.querySelector('.rf-txt span');if(st){st.setAttribute('aria-live','polite');const txt=RADIO.s.st==='err'?'Não foi possível tocar. Toque em reproduzir para tentar de novo.':RADIO.s.st==='load'?'Conectando…':(RADIO.s.on?'Ao vivo':'Parada');if(st.textContent!==txt)st.textContent=txt}}
+ if(fl){const st=fl.querySelector('.rf-txt span');if(st){st.setAttribute('aria-live','polite');const txt=RADIO.s.st==='err'?(radUltimaTocada===RADIO.s.cur?'Conexão perdida. Toque em reproduzir para tentar de novo.':'Não foi possível reproduzir esta emissora. Toque em reproduzir para tentar de novo.'):RADIO.s.st==='load'?'Conectando…':(RADIO.s.on?'Ao vivo':(radUltimaTocada===RADIO.s.cur?'Pausada':'Toque para ouvir'));const sufixoM=radSonoFim>Date.now()?' · para em '+Math.ceil((radSonoFim-Date.now())/60000)+' min':'';const estadoM=txt+sufixoM;if(st.textContent!==estadoM)st.textContent=estadoM}}
  /* 12 · aleatório à esquerda da pílula (como na Apple) */
  if(fl&&!fl.querySelector('[data-a="rrand"]')){const b=document.createElement('button');b.type='button';b.className='rf-b';b.dataset.a='rrand';b.setAttribute('aria-label','Ouvir rádio aleatória');b.innerHTML='<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M16 3h5v5"/><path d="M4 20L21 3"/><path d="M21 16v5h-5"/><path d="M15 15l6 6"/><path d="M4 4l5 5"/></svg>';fl.prepend(b)}
  if(fl&&!fl.querySelector('[data-a="rfav"]')){const fav=document.createElement('button');fav.type='button';fav.className='rf-b';fav.dataset.a='rfav';const f=isFav(x.u);fav.setAttribute('aria-pressed',String(!!f));fav.setAttribute('aria-label',f?'Remover dos favoritos':'Adicionar aos favoritos');fav.innerHTML='<svg viewBox="0 0 24 24" width="18" height="18" fill="'+(f?'currentColor':'none')+'" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M20.8 4.6a5.5 5.5 0 0 0-7.8 0L12 5.7l-1-1.1a5.5 5.5 0 0 0-7.8 7.8l1 1.1L12 21l7.8-7.5 1-1.1a5.5 5.5 0 0 0 0-7.8z"/></svg>';const pl=fl.querySelector('[data-a="rprev"]');(pl?pl.parentElement:fl).insertBefore(fav,pl?pl.nextSibling:null)}
@@ -310,7 +443,7 @@ function radAcessibilidade(v){
 }
 /* 21 · atalho F: favorita a emissora com foco; 23 · Espaço e setas controlam a reprodução fora dos campos de texto */
 document.addEventListener('keydown',e=>{
- if(!S||S.tab!=='radio')return;const t=e.target;const campo=t&&(/^(INPUT|TEXTAREA|SELECT)$/.test(t.tagName)||t.isContentEditable);if(campo)return;if(t&&t.closest&&t.closest('#tabs'))return;
+ if(!S||S.tab!=='radio')return;const t=e.target;const campo=t&&(/^(INPUT|TEXTAREA|SELECT)$/.test(t.tagName)||t.isContentEditable);if(campo)return;if(t&&t.closest&&t.closest('#tabs'))return;if((e.key==='f'||e.key==='F')&&t.classList&&t.classList.contains('rad-card')){const i=+t.dataset.i;const x=RADIO.s.list[i];if(!x)return;const era=isFav(x.u);toggleFav(i);radToast(era?'Removida dos favoritos':'Adicionada aos favoritos');e.preventDefault();return}if(t&&t.closest&&t.closest('button,a,[role=button],[role=dialog],[role=menu],[role=menuitem],[role=slider]'))return;
  if((e.key==='f'||e.key==='F')&&t.classList&&t.classList.contains('rad-card')){const i=+t.dataset.i;const x=RADIO.s.list[i];if(!x)return;const era=isFav(x.u);toggleFav(i);radToast(era?'Removida dos favoritos':'Adicionada aos favoritos');e.preventDefault();return}
  const c=(sel)=>{const b=document.querySelector('#view .rad-bar '+sel)||document.querySelector('#view '+sel);if(b){b.click();return true}return false};
  if(e.key===' '||e.code==='Space'){if(c('[data-a="rplay"]')){e.preventDefault()}}
@@ -356,7 +489,7 @@ function radioMenuHtml(){const R=RADIO.s;const L=R.list;const sec=RADIO.s.radSec
  return '<div class="mus-menu rad-menu"><aside class="mus-glass mus-side" aria-label="Rádio"><h2 class="mus-h">Rádio</h2><nav class="mus-navs">'+nav+'</nav>'+radMiniHtml()+'</aside><section class="mus-glass mus-main" aria-label="'+esc(titulo)+'"><div class="rad-head"><h3 class="mus-h">'+esc(titulo)+'</h3><div class="rad-search"><label class="sr" for="radBuscaQ">Buscar emissora</label><input id="radBuscaQ" type="search" value="'+esc(S.radBusca||'')+'" placeholder="Buscar por nome, gênero ou cidade" data-a="radBusca"></div></div>'+corpo+'</section></div>'}
 
 function radBarra(s,on){const ctl=(acao,icone,rotulo,extra)=>'<button type="button" class="ib'+(extra||'')+'" data-a="'+acao+'" aria-label="'+rotulo+'">'+icone+'<span class="rad-lbl" aria-hidden="true">'+rotulo+'</span></button>';
- return '<div class="mus-bar rad-bar" role="region" aria-label="Rádio em reprodução"><button type="button" class="mus-barra-capa" data-a="radPlayer" aria-label="Abrir tela de reprodução">'+(s.img?'<span style="background-image:url(\''+esc(s.img)+'\')" aria-hidden="true"></span>':'')+'</button><div class="mus-barra-txt"><span class="sub">Agora ouvindo</span><span class="rad-now"><span class="rad-eq'+(on?' on':'')+'" aria-hidden="true"><i></i><i></i><i></i></span><b>'+esc(s.n||'Nenhuma rádio')+'</b></span><span class="sub">'+(on?'Ao vivo':'Parada')+'</span></div><div class="mus-barra-ctl">'+ctl('rprev',ic('prev'),'Anterior')+ctl('rplay',ic(on?'pause':'play'),on?'Pausar':'Ouvir',on?' big':' big')+ctl('rnext',ic('next'),'Próxima')+'</div></div>'}
+ return '<div class="mus-bar rad-bar" role="region" aria-label="Rádio em reprodução"><button type="button" class="mus-barra-capa" data-a="radPlayer" aria-label="Ações desta emissora">'+(s.img?'<span style="background-image:url(\''+esc(s.img)+'\')" aria-hidden="true"></span>':'')+'</button><div class="mus-barra-txt"><span class="sub">Agora ouvindo</span><span class="rad-now"><span class="rad-eq'+(on?' on':'')+'" aria-hidden="true"><i></i><i></i><i></i></span><b>'+esc(s.n||'Nenhuma rádio')+'</b></span><span class="sub">'+(on?'Ao vivo':'Parada')+'</span></div><div class="mus-barra-ctl">'+ctl('rprev',ic('prev'),'Anterior')+ctl('rplay',ic(on?'pause':'play'),on?'Pausar':'Ouvir',on?' big':' big')+ctl('rnext',ic('next'),'Próxima')+'</div></div>'}
 
 function radDots(t){return '<div class="rad-dots" role="tablist" aria-label="Telas da rádio">'+[['menu','Menu de rádio'],['player','Reprodução']].map(([k,l])=>'<button type="button" role="tab" class="rad-dot'+(t===k?' on':'')+'" data-a="radTela" data-t="'+k+'" aria-selected="'+(t===k)+'" aria-label="'+l+'"></button>').join('')+'</div>'}
 
@@ -372,6 +505,10 @@ function radioAct(a,i,b){const R=RADIO.s;
  if(a==='radVerTodas'){const t=document.querySelector('#view .rad-todas');if(t)t.scrollIntoView({behavior:'smooth',block:'start'});return true}
  if(a==='radIrTodas'){R.radSec='todas';R.radTela='menu';view();return true}
  if(a==='radDicaOk'){ls.set('rd_dica_fav','1');view();return true}
+ if(a==='radBuscaRec'){S.radBusca=b.dataset.q||'';view();return true}
+ if(a==='radGenSug'){RADIO.s.radSec='gen';RADIO.s.modoBusca=false;S.radGen=b.dataset.g||'';view();return true}
+ if(a==='radSono'){radSonoIniciar(+b.dataset.m||15);return true}
+ if(a==='radSonoCancel'){radSonoCancelar();return true}
  if(a==='radLimpar'){S.radBusca='';S.radGen='';RADIO.s.onlyFav=false;view();return true}
  if(a==='radVista'){ls.set('rd_vista',b&&b.dataset?b.dataset.v:'lista');view();return true}
  if(a==='radMais'){const d=document.querySelector('#view details.rad-mais-pop');if(d){d.open=!d.open;if(b&&b.setAttribute)b.setAttribute('aria-expanded',String(d.open))}return true}
@@ -385,13 +522,14 @@ function radioAct(a,i,b){const R=RADIO.s;
  if(a==='rimp'){$('#rimpf').click();return true}
  if(a==='rnext'){rdStep(1);return true}
  if(a==='rprev'){rdStep(-1);return true}
-  if(a==='radSec'){RADIO.s.radSec=b.dataset.s;S.radBusca='';S.radGen='';view();return}
+  if(a==='radSec'){RADIO.s.radSec=b.dataset.s;RADIO.s.modoBusca=false;S.radBusca='';S.radGen='';view();return}
+ if(a==='radBuscar'){RADIO.s.modoBusca=true;RADIO.s.radSec='todas';S.radGen='';view();return true}
  if(a==='radGen'){S.radGen=b.dataset.g||'';view();return}
  if(a==='radPlayer'){radMenuContexto(RADIO.s.cur);return}
  if(a==='radMenu'){RADIO.s.radTela='menu';view();return}
  if(a==='radTela'){RADIO.s.radTela=b.dataset.t;view();return}
  if(a==='rpick'){const k=+i;RADIO.s.cur=k;ls.set('rd_cur',k);if(RADIO.s.list[k]&&RADIO.s.list[k].u){rdPlay(k)}else{say('Esta rádio ainda não tem endereço de transmissão. Adicione em Editar emissoras')}view();const n=$('#view [data-a="rpick"][data-i="'+k+'"]');if(n)n.focus();return true}
- if(a==='rfonly'){R.onlyFav=!R.onlyFav;if(R.onlyFav&&!rdPool().includes(R.cur)){const p=rdPool();if(p.length)R.cur=p[0];else{R.onlyFav=true}}view();const b=$('#view [data-a="rfonly"]');if(b)b.focus();say(R.onlyFav?'Mostrando só favoritas':'Mostrando todas as emissoras');return true}
+ if(a==='rfonly'){R.onlyFav=!R.onlyFav;if(R.onlyFav&&!rdPool().includes(R.cur)){const p=rdPool();if(p.length)R.cur=p[0];else{R.onlyFav=true}}view();const b=$('#view [data-a="rfonly"]');if(b)b.focus();say(R.onlyFav?'Navegando apenas entre favoritas':'Mostrando todas as emissoras');return true}
  if(a==='rfav'){toggleFav(R.cur);view();const b=$('#view [data-a="rfav"]');if(b)b.focus();return true}
  if(a==='rrand'){rdRand();return true}
  return false}
@@ -488,7 +626,7 @@ function radFimMontar(){const m=document.querySelector('#view .rad-root .mus-mai
 /* Fundo da Rádio: uma camada atrás de todas as abas, com a cor escolhida em Ajustes (sem imagem nem degradê). */
 function radFundoAplicar(){const v=document.querySelector('#view');if(!v)return;
  let f=v.querySelector(':scope > .rad-fundo');
- if(S.tab!=='radio'){if(f)f.remove();return}
+ if(S.tab!=='radio'){if(f)f.remove();const pf=document.getElementById('radFlutuante');if(pf)pf.remove();return}
  if(!f){f=document.createElement('div');f.className='rad-fundo';f.setAttribute('aria-hidden','true');const h1=v.querySelector(':scope > h1.tela-titulo');h1?h1.after(f):v.prepend(f)}
  v.querySelectorAll('.rad-root,.rad-menu').forEach(e=>{e.style.backgroundImage='';e.style.backgroundSize='';e.style.backgroundPosition=''});
  v.querySelectorAll('.rad-bar *').forEach(e=>{if(e.children.length===0&&e.textContent.trim()==='Agora ouvindo')e.style.display='none'});
@@ -577,7 +715,7 @@ function rdSchedCheck(){let sc;try{sc=JSON.parse(ls.get('rd_sched')||'null')}cat
  if(hm===sc.t&&sc.last!==hoje){sc.last=hoje;ls.set('rd_sched',JSON.stringify(sc));try{rdPlay(sc.i);say('Programação: tocando '+rdName(sc.i))}catch(_){say('Não foi possível iniciar a programação')}}}
 
 /* Fachada: o restante do painel usa somente estas funções da Rádio */
-window.RADIO={emissoraForaAr,radBarra,radDots,radFimMontar,radFundoAplicar,radGradeHtml,radioAct,radioExtrasDom,radioFiltrosDom,radioHistHtml,radioListDom,radioMenuHtml,radioPlayerHtml,radioQualDom,radioRoot,radioTocando,radioView,rdAplicarCor,rdCollect,rdCorDom,rdDetach,rdDevId,rdEmpty,rdExpMais,rdExplorarDom,rdFail,rdGerenciarDom,rdJaSalva,rdLogoTent,rdLogosBuscar,rdMedia,rdMerge,rdMove,rdMoverDom,rdOrdenarDom,rdPlay,rdPool,rdRand,rdRender,rdSaveList,rdSchedCheck,rdSleepTick,rdSort,rdSortList,rdStep,rdStop,rsBox,rsRun,rsTopBoxHtml,radBarraAjustes,radLayoutAjustes,radAcessibilidade,radApple,radToast,radMenuContexto,radOrdemPagina};
+window.RADIO={emissoraForaAr,radBarra,radDots,radFimMontar,radFundoAplicar,radGradeHtml,radioAct,radioExtrasDom,radioFiltrosDom,radioHistHtml,radioListDom,radioMenuHtml,radioPlayerHtml,radioQualDom,radioRoot,radioTocando,radioView,rdAplicarCor,rdCollect,rdCorDom,rdDetach,rdDevId,rdEmpty,rdExpMais,rdExplorarDom,rdFail,rdGerenciarDom,rdJaSalva,rdLogoTent,rdLogosBuscar,rdMedia,rdMerge,rdMove,rdMoverDom,rdOrdenarDom,rdPlay,rdPool,rdRand,rdRender,rdSaveList,rdSchedCheck,rdSleepTick,rdSort,rdSortList,rdStep,rdStop,rsBox,rsRun,rsTopBoxHtml,radBarraAjustes,radLayoutAjustes,radAcessibilidade,radApple,radToast,radMenuContexto,radOrdemPagina,radModoBusca};
 
 /* Arrasto horizontal nos carrosséis (dedo ou mouse), como na Apple */
 let radArrasto=null,radArrastou=false;
@@ -588,3 +726,11 @@ document.addEventListener('click',e=>{if(radArrastou){e.stopPropagation();e.prev
 
 /* Um único controle de reprodução: a pílula fixa. Seu "…" abre as ações da emissora atual (inclui favoritar). */
 document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('.rf-mais');if(!b)return;e.stopPropagation();radMenuContexto(RADIO.s.cur)},true);
+
+/* Pílula fixa (no corpo da página): seus botões chamam as mesmas ações da aba Rádio */
+document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('#radFlutuante [data-a]');if(!b)return;e.preventDefault();RADIO.radioAct(b.dataset.a,undefined,b)},false);
+
+/* Busca ao vivo (padrão Apple): filtra enquanto a pessoa digita, mantendo o foco e o cursor no campo */
+let radBuscaT=null;
+document.addEventListener('input',e=>{const t=e.target;if(!t||t.dataset.a!=='radBusca')return;clearTimeout(radBuscaT);const pos=t.selectionStart;
+ radBuscaT=setTimeout(()=>{S.radBusca=t.value;view();const n=document.querySelector('#view input[data-a="radBusca"]');if(n){n.focus();try{n.setSelectionRange(pos,pos)}catch(_){}}},250)});
