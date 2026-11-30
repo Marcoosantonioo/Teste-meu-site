@@ -402,9 +402,8 @@ if(false){//OBSOLETO: aba Tarefas removida (tarefas agora na Agenda e no Kanban)
 {const {w,d}=abrir({before(w){w.localStorage.setItem('notch:rd_sched',JSON.stringify({t:'07:15',i:0,last:''}))}});
  await sl(300);w.eval("RADIO.s.list=[{n:'Alfa',u:'https://a.fm/s'}];");d.querySelector('#pill').click();await sl(30);
  abaClick(d,'radio');await sl(40);
- ok(/Programada para 07:15/.test(d.querySelector('#view').textContent),'programação de rádio aparece na aba Rádio');
- d.querySelector('[data-a="rschDel"]').click();await sl(40);
- ok(!w.localStorage.getItem('notch:rd_sched'),'cancelar programação remove o horário');
+ ok(!/Programada para 07:15/.test(d.querySelector('#view').textContent),'programação de rádio não aparece mais na aba Rádio (seção removida)');
+ ok(!d.querySelector('[data-a="rschDel"]'),'botão de cancelar programação não aparece na aba Rádio');
 }
 {const {w,d}=abrir();await sl(300);d.querySelector('#pill').click();await sl(30);
  abaClick(d,'set');await sl(40);
@@ -864,7 +863,8 @@ w.eval("RADIO.s.radSec='salvas';view()");await sl(40);
  w.localStorage.setItem('notch:listen',JSON.stringify({[k(hoje)]:{r:{'Alfa FM':3600},s:{}}}));
  abaClick(d,'radio');await sl(60);
  ok(!d.querySelector('#rtile'),'card Rádio do momento removido');
- ok(/1 h 0 min/.test(d.querySelector('#rweek')?.textContent||''),'gráfico semanal mostra o tempo por emissora');
+ w.eval("RADIO.s.radSec='explorar';RADIO.s.radTela='menu';view()");await sl(60);
+ ok(/1 h 0 min/.test(d.querySelector('#rweek')?.textContent||''),'gráfico semanal mostra o tempo por emissora (página Explorar)');
  
 }
 {const {w,d}=abrir();await sl(300);d.querySelector('#pill').click();await sl(30);
