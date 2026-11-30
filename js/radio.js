@@ -281,6 +281,7 @@ function radPolimento(v){
 }
 /* Acabamento de DOM (pílula, ícones sem logo, contagem de gêneros): roda depois de cada desenho da aba */
 function radAcabamentoDom(v){
+ v.querySelectorAll('details').forEach(d=>{const sm=d.querySelector('summary');if(sm&&sm.textContent.trim()==='Programar horário')d.remove()});
  v.querySelectorAll('[data-a="radVerTodas"]').forEach(b=>{b.dataset.a='radIrTodas'});
  const pf=document.getElementById('radFlutuante');const mais=pf&&pf.querySelector('button.rf-mais:not(.rf-info)');if(mais){mais.innerHTML='<svg viewBox="0 0 24 24" width="18" height="18" fill="currentColor" aria-hidden="true" focusable="false"><circle cx="5" cy="12" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="19" cy="12" r="2"/></svg>'};
  v.querySelectorAll('.rad-card .rad-logo.sem').forEach(l=>{if(!l.dataset.ic){l.dataset.ic='1';l.innerHTML=RAD_ICONE_RADIO}});
@@ -362,13 +363,13 @@ function radOrdemPagina(v){
  /* 2 · Suas favoritas: atalhos, ou uma mensagem útil quando não há favoritas */
  const favs=RADIO.s.list.map((s,i)=>[s,i]).filter(([s])=>isFav(s.u));
  const fv=document.createElement('section');fv.className='rad-favs-home';fv.setAttribute('aria-labelledby','radFavT');
- fv.innerHTML='<h3 class="rad-sec-tit" id="radFavT">Suas favoritas</h3>'+(favs.length?'<div class="rad-favs-lista">'+favs.map(([s,i])=>'<button type="button" class="rad-favbtn" data-a="rpick" data-i="'+i+'">'+esc(s.n||'Emissora')+'</button>').join('')+'</div>':'<div class="rad-vazio"><b>Nenhuma favorita ainda</b><p class="sub">Favorite uma estação para encontrá-la rapidamente aqui.</p><button type="button" class="chip" data-a="radIrTodas">Ver emissoras</button></div>');
+ const favGrade=favs.length?radGradeHtml(favs):'';const SETA_ANT='<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M15 5l-7 7 7 7"/></svg>';const SETA_PROX='<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M9 5l7 7-7 7"/></svg>';fv.innerHTML=(favs.length?'<div class="rad-sec-head"><h3 class="rad-sec-tit" id="radFavT">Suas favoritas</h3><button type="button" class="chip" data-a="radIrTodas">Ver todas</button></div><div class="rad-carrossel" role="region" aria-label="Suas favoritas"><button type="button" class="rad-seta rad-seta-ant" data-dir="-1" aria-label="Favoritas anteriores">'+SETA_ANT+'</button><div class="rad-destaques">'+favGrade+'</div><button type="button" class="rad-seta rad-seta-prox" data-dir="1" aria-label="Próximas favoritas">'+SETA_PROX+'</button></div>':'<h3 class="rad-sec-tit" id="radFavT">Suas favoritas</h3><div class="rad-vazio"><b>Nenhuma favorita ainda</b><p class="sub">Favorite uma estação para encontrá-la rapidamente aqui.</p><button type="button" class="chip" data-a="radIrTodas">Ver emissoras</button></div>');
  ancora.after(fv);ancora=fv;
  const idxs=radListaLS('rd_hist').map(u=>RADIO.s.list.findIndex(s=>s.u===u)).filter(i=>i>=0).slice(0,5);
  if(idxs.length){const rc=document.createElement('section');rc.className='rad-recentes';rc.setAttribute('aria-labelledby','radRecT');rc.innerHTML='<h3 class="rad-sec-tit" id="radRecT">Tocadas recentemente</h3><div class="rad-favs-lista">'+idxs.map(i=>'<button type="button" class="rad-favbtn" data-a="rpick" data-i="'+i+'">'+esc(RADIO.s.list[i].n||'Emissora')+'</button>').join('')+'</div>';ancora.after(rc);ancora=rc}
  /* 3 · Ouvidas recentemente: cabeçalho e carrossel de destaques */
  const dstHead=[...mm.querySelectorAll('.rad-sec-head,h2')].find(h=>/^(Destaques|Ouvidas|Sugest)/.test(h.textContent.trim()));
- [dstHead,mm.querySelector('.rad-carrossel')].filter(Boolean).forEach(el=>{ancora.after(el);ancora=el});
+ [dstHead,[...mm.children].find(el=>el.classList.contains('rad-carrossel'))].filter(Boolean).forEach(el=>{ancora.after(el);ancora=el});
  /* 4 · Explore por gênero: título e faixa de gêneros */
  const gen=mm.querySelector('.rad-gen-tabs');
  if(gen){const antes=gen.previousElementSibling;const tit=antes&&antes.matches&&antes.matches('h3,.rad-sec-tit,.rad-sec-head')?antes:null;if(tit&&/Gênero/.test(tit.textContent))tit.textContent='Explore por gênero';[tit,gen].filter(Boolean).forEach(el=>{ancora.after(el);ancora=el})}
@@ -376,19 +377,21 @@ function radOrdemPagina(v){
  const todasTs=[...mm.querySelectorAll('h2,h3')].filter(h=>/Todas as estações/.test(h.textContent)&&!h.closest('.rad-head'));const todasT=todasTs[0];todasTs.slice(1).forEach(h=>h.remove());
  [todasT,mm.querySelector('.rad-ctl-linha')||mm.querySelector('.rad-vista'),(mm.querySelector('.rad-ctl-linha')?null:mm.querySelector('.rad-so-fav')),mm.querySelector('.rad-dica-f'),mm.querySelector('.rad-todas')].filter(Boolean).forEach(el=>{ancora.after(el);ancora=el});
 }
+/* iPad (toque, largura de tablet): as cores dos cartões vêm do CSS, não de estilos fixos no elemento */
+function radIpadTela(){try{return window.matchMedia('(min-width:700px) and (max-width:1400px) and (pointer:coarse)').matches}catch(_){return false}}
 function radVisualApple(v){
  radOrganizacao(v);
  radItensMais(v);
  /* 1 · cartões de estação coloridos, com o nome grande dentro */
  v.querySelectorAll('.rad-destaques .rad-card,.rad-todas .rad-card').forEach(c=>{if(c.dataset.rc)return;const x=RADIO.s.list&&RADIO.s.list[+c.dataset.i];const cor=radCorDe(x&&x.n,x&&x.c);c.dataset.rc=cor;c.style.setProperty('--rc',cor)});
  /* 1 · textos dos cartões coloridos em branco (prioridade máxima, sobre as cores do tema) */
- v.querySelectorAll('.rad-destaques .rad-card,.rad-todas .rad-card').forEach(c=>{if(c.closest('.rad-todas')&&(ls.get('rd_vista')||'grade')==='lista')return;c.querySelectorAll('b,span,p,.rad-logo').forEach(e=>{e.style.setProperty('color',e.classList.contains('sub')?'rgba(255,255,255,.9)':'#fff','important')})});
+ v.querySelectorAll('.rad-destaques .rad-card,.rad-todas .rad-card').forEach(c=>{if(c.closest('.rad-todas')&&(ls.get('rd_vista')||'grade')==='lista')return;if(!radIpadTela())c.querySelectorAll('b,span,p,.rad-logo').forEach(e=>{e.style.setProperty('color',e.classList.contains('sub')?'rgba(255,255,255,.9)':'#fff','important')})});
  /* 1 · cartões de gênero coloridos (lugar das abas de gênero) */
  v.querySelectorAll('.rad-gen-tabs .chip').forEach(b=>{if(b.dataset.rc)return;const cor=radCorDe(b.textContent.trim());b.dataset.rc=cor;b.style.setProperty('--rc',cor)});
  /* 3 · setas de carrossel (anterior e próxima) */
- const dst=v.querySelector('.rad-destaques');
- if(dst&&!dst.parentElement.classList.contains('rad-carrossel')){const w=document.createElement('div');w.className='rad-carrossel';dst.before(w);w.appendChild(dst);
-  ['-1','1'].forEach(d=>{const s=document.createElement('button');s.type='button';s.className='rad-seta rad-seta-'+(d==='-1'?'ant':'prox');s.dataset.dir=d;s.setAttribute('aria-label',d==='-1'?'Estações anteriores':'Próximas estações');s.innerHTML=d==='-1'?'<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg>':'<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg>';w.appendChild(s)})}
+ v.querySelectorAll('.rad-destaques').forEach(dst=>{
+ if(!dst.parentElement.classList.contains('rad-carrossel')){const w=document.createElement('div');w.className='rad-carrossel';dst.before(w);w.appendChild(dst);
+  ['-1','1'].forEach(d=>{const s=document.createElement('button');s.type='button';s.className='rad-seta rad-seta-'+(d==='-1'?'ant':'prox');s.dataset.dir=d;s.setAttribute('aria-label',d==='-1'?'Estações anteriores':'Próximas estações');s.innerHTML=d==='-1'?'<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg>':'<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg>';w.appendChild(s)})}});
  /* 5 · pílula de player flutuante centralizada, como na Apple Music */
  let fl=document.getElementById('radFlutuante');
  const x=RADIO.s.list&&RADIO.s.list[RADIO.s.cur];const mostra=!!x;
@@ -634,18 +637,18 @@ function radFundoAplicar(){const v=document.querySelector('#view');if(!v)return;
 
 function rdDevId(){let d=ls.get('device_id');if(!d){d=Math.random().toString(36).slice(2,10);ls.set('device_id',d)}return d}
 
-function rdAplicarCor(){const n=document.getElementById('notch');if(!n)return;const c=S.rdCor||'#c8102e';n.style.setProperty('--rdbg',c);
+function rdAplicarCor(){const n=document.getElementById('notch');if(!n)return;const c=S.rdCor||'#0071E3';n.style.setProperty('--rdbg',c);
  const v=c[0]==='#'?[1,3,5].map(k=>parseInt(c.substr(k,2),16)):(c.match(/\d+/g)||[200,16,46]).slice(0,3).map(Number);
  const L=v.map(x=>{x=x/255;return x<=0.03928?x/12.92:Math.pow((x+0.055)/1.055,2.4)});const lum=0.2126*L[0]+0.7152*L[1]+0.0722*L[2];
  n.style.setProperty('--rdfg',lum>0.18?'#111111':'#ffffff');n.style.setProperty('--rdnav',lum>0.18?'rgba(0,0,0,0.08)':'rgba(255,255,255,0.14)')}
 
 function rdCorDom(){const n=document.getElementById('notch');if(!n||S.tab!=='radio')return;
- const st=RADIO.s.list[RADIO.s.cur];const url=st&&st.img;if(!url){S.rdCor='#c8102e';rdAplicarCor();return}
+ const st=RADIO.s.list[RADIO.s.cur];const url=st&&st.img;if(!url){S.rdCor='#0071E3';rdAplicarCor();return}
  if(S.rdCorUrl===url){rdAplicarCor();return}
  S.rdCorUrl=url;const im=new Image();im.crossOrigin='anonymous';
  im.onload=()=>{try{const c=document.createElement('canvas');c.width=c.height=8;const x=c.getContext('2d');x.drawImage(im,0,0,8,8);const d=x.getImageData(0,0,8,8).data;let r=0,g=0,b=0,k=0;for(let i=0;i<d.length;i+=4){r+=d[i];g+=d[i+1];b+=d[i+2];k++}
-   S.rdCor='rgb('+[r,g,b].map(v=>Math.round(v/k*0.8)).join(',')+')'}catch(_){S.rdCor='#c8102e'}rdAplicarCor()};
- im.onerror=()=>{S.rdCor='#c8102e';rdAplicarCor()};im.src=url}
+   S.rdCor='rgb('+[r,g,b].map(v=>Math.round(v/k*0.8)).join(',')+')'}catch(_){S.rdCor='#0071E3'}rdAplicarCor()};
+ im.onerror=()=>{S.rdCor='#0071E3';rdAplicarCor()};im.src=url}
 
 function radioQualDom(){const v=$('#view');if(!v||S.tab!=='radio'||v.querySelector('#rqual'))return;const n=(RADIO.s.niveis||[]).length;if(n<2)return;
  const ref=v.querySelector('#rvol');if(!ref)return;const sel=document.createElement('label');sel.className='sub';sel.style.cssText='display:flex;gap:0.5rem;align-items:center;margin-top:0.4rem';
