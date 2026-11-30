@@ -1368,3 +1368,66 @@ body.dev-computador #quick{top:auto!important;bottom:calc(4.75rem + env(safe-are
 /* Música: o fundo é a cor escolhida em Ajustes (não há mais imagem de fundo) */
 #notch[data-tab="music"] #view:has(.mus-player) .mus-root:not(.a):not(.b){background:var(--app-bg,#1e2430)!important;background-image:none!important}
 #notch .mus-fundo-ctl,#notch .mus-fundo-btn{display:none!important}
+
+/* ===================================================================
+   Música · ajuste de layout (padrão claro, sem telas quebradas)
+   =================================================================== */
+/* Fundo neutro e texto escuro na aba inteira */
+#notch[data-tab="music"] #view{background:#F5F5F7!important;color:#1D1D1F}
+#notch[data-tab="music"] #view .mus-root{background:transparent!important;background-image:none!important;box-shadow:none!important;border:0!important;color:#1D1D1F}
+#notch[data-tab="music"] #view .tela-titulo{color:#1D1D1F!important;font-size:34px;font-weight:700;letter-spacing:-.02em;text-shadow:none}
+/* Superfícies: cartões brancos, sem vidro escuro nem moldura pesada */
+#notch[data-tab="music"] #view .mus-side,
+#notch[data-tab="music"] #view .mus-main{background:#FFFFFF!important;border:0!important;border-radius:20px!important;box-shadow:0 1px 2px rgba(0,0,0,.06)!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important}
+#notch[data-tab="music"] #view .mus-main :is(h2,h3,b,label,p,span,div){color:#1D1D1F}
+#notch[data-tab="music"] #view .sub{color:#6E6E73!important}
+/* Biblioteca: itens de menu limpos e item ativo em destaque suave */
+#notch[data-tab="music"] #view .mus-nav{border-radius:12px;min-height:44px;font-size:15px;color:#1D1D1F}
+#notch[data-tab="music"] #view .mus-nav.on{background:#F2F2F7!important;font-weight:600}
+/* Cartões de playlist: capa sempre visível; sem capa, um fallback neutro com ícone */
+#notch[data-tab="music"] #view .mus-card{background:transparent;border:0;color:#1D1D1F;text-align:left}
+#notch[data-tab="music"] #view .mus-card b{font-size:15px;font-weight:600;display:block;margin-top:6px}
+#notch[data-tab="music"] #view .mus-capa{display:block;position:relative;border-radius:14px;background-color:#E5E5EA;background-size:cover;background-position:center;aspect-ratio:1/1;width:100%;box-shadow:0 1px 2px rgba(0,0,0,.06)}
+#notch[data-tab="music"] #view .mus-capa:not([style*="background-image"])::after{content:"♪";position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:34px;color:#8E8E93}
+/* Acordeões: uma linha por seção, com chevron à direita (sem o triângulo do navegador) */
+#notch[data-tab="music"] #view details.dt{background:#FFFFFF;border:0!important;border-radius:14px;box-shadow:0 1px 2px rgba(0,0,0,.06);margin:8px 0;padding:0 14px}
+#notch[data-tab="music"] #view details.dt>summary{list-style:none;min-height:48px;display:flex;align-items:center;justify-content:space-between;font-weight:600;font-size:17px;color:#1D1D1F;cursor:pointer}
+#notch[data-tab="music"] #view details.dt>summary::-webkit-details-marker{display:none}
+#notch[data-tab="music"] #view details.dt>summary::after{content:"›";font-size:24px;color:#8E8E93;line-height:1;transition:transform .15s}
+#notch[data-tab="music"] #view details.dt[open]>summary::after{transform:rotate(90deg)}
+#notch[data-tab="music"] #view details.dt[open]>*:not(summary){padding-bottom:12px}
+/* Busca: campo em pílula, seletor com seta própria, chips discretos */
+#notch[data-tab="music"] #view input[type="search"],
+#notch[data-tab="music"] #view input[type="text"]{height:44px;border-radius:12px;background:#F2F2F7;border:0;padding:0 14px;font-size:16px;color:#1D1D1F;box-sizing:border-box}
+#notch[data-tab="music"] #view select{height:44px;border-radius:12px;background:#F2F2F7;border:0;padding:0 36px 0 14px;font-size:16px;color:#1D1D1F;appearance:none;-webkit-appearance:none;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath d='M1 1l5 5 5-5' stroke='%238E8E93' stroke-width='2' fill='none' stroke-linecap='round'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 12px center}
+#notch[data-tab="music"] #view .chip{min-height:40px;border-radius:999px;border:1px solid #D1D1D6;background:#FFFFFF;color:#1D1D1F;font-weight:600}
+/* Pílula de reprodução: uma superfície só, controles alinhados, play em destaque */
+#notch[data-tab="music"] #view .mus-bar{background:#FFFFFF!important;border:1px solid #E5E5EA!important;border-radius:999px!important;box-shadow:0 8px 24px rgba(0,0,0,.10)!important;color:#1D1D1F!important;padding:8px 10px!important;min-height:64px;backdrop-filter:none!important;-webkit-backdrop-filter:none!important}
+#notch[data-tab="music"] #view .mus-barra-txt b{color:#1D1D1F;font-size:15px;font-weight:600}
+#notch[data-tab="music"] #view .mus-barra-txt .sub{color:#6E6E73;font-size:13px}
+#notch[data-tab="music"] #view .mus-bar .ib{width:44px!important;height:44px!important;min-width:44px!important;border-radius:50%!important;background:#F2F2F7!important;color:#1D1D1F!important;border:0!important;box-shadow:none!important}
+#notch[data-tab="music"] #view .mus-bar .ib.big{background:#0071E3!important;color:#FFFFFF!important}
+#notch[data-tab="music"] #view .mus-bar .ib svg{stroke-width:2}
+/* Pontos de telas: pequenos e discretos */
+#notch[data-tab="music"] #view .rad-dots{display:flex;justify-content:center;gap:8px;margin:12px 0}
+#notch[data-tab="music"] #view .rad-dot{width:8px;height:8px;min-height:0;border-radius:50%;background:#C7C7CC;border:0;padding:0}
+#notch[data-tab="music"] #view .rad-dot.on{background:#1D1D1F}
+/* Controle deslizante do progresso com a cor do acento */
+#notch[data-tab="music"] #view input[type="range"]{accent-color:#0071E3}
+/* Ajustes finais da Música: moldura neutra, rótulos dos acordeões visíveis e pílula sem caixa cinza interna */
+#notch[data-tab="music"] #panel,#notch[data-tab="music"] .inner{background:#F5F5F7!important}
+#notch[data-tab="music"] #view details.dt>summary,#notch[data-tab="music"] #view details.dt>summary *{color:#1D1D1F!important}
+#notch[data-tab="music"] #view .mus-barra-txt{background:transparent!important;border:0!important;box-shadow:none!important}
+#notch[data-tab="music"] #view .mus-barra-capa{border-radius:10px!important;overflow:hidden}
+/* Sem altura mínima fixa: o conteúdo ocupa só o espaço necessário, sem vazio entre o player e a busca */
+#notch[data-tab="music"] #view .mus-root{min-height:0!important;height:auto!important}
+#notch[data-tab="music"] #view hr{border:0;border-top:1px solid #E5E5EA;margin:16px 0}
+/* Blocos "A seguir" e "Artista atual": mesmo padrão claro dos demais cartões da Música */
+#notch[data-tab="music"] #view .spx{background:#FFFFFF!important;color:#1D1D1F!important;border:0!important;border-radius:20px!important;box-shadow:0 1px 2px rgba(0,0,0,.06)!important;padding:16px!important}
+#notch[data-tab="music"] #view .spx h2{color:#1D1D1F!important;font-size:17px!important;font-weight:600!important;text-transform:none!important;letter-spacing:0!important;margin:0 0 8px!important;text-shadow:none!important}
+#notch[data-tab="music"] #view .spx li{color:#1D1D1F}
+#notch[data-tab="music"] #view .spx .sub{color:#6E6E73!important}
+/* Cartões de Episódio e Artista atual (classe tp-card): mesmo padrão claro */
+#notch[data-tab="music"] #view .tp-card{background:#FFFFFF!important;color:#1D1D1F!important;border:0!important;border-radius:20px!important;box-shadow:0 1px 2px rgba(0,0,0,.06)!important;padding:16px!important}
+#notch[data-tab="music"] #view .tp-k{color:#6E6E73!important;font-size:12px!important;font-weight:600!important;text-transform:uppercase;letter-spacing:.04em}
+#notch[data-tab="music"] #view .tp-card p,#notch[data-tab="music"] #view .tp-card b{color:#1D1D1F!important}
