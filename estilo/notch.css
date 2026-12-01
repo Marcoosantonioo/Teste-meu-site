@@ -1223,17 +1223,7 @@ body.dev-computador #quick{top:auto!important;bottom:calc(4.75rem + env(safe-are
 #notch[data-tab="music"] #view .mus-player .mus-info,#notch[data-tab="music"] #view .mus-player .mus-info *{color:#fff!important}
 #notch[data-tab="music"] #view .mus-player > .chip{background:#ffffff!important;color:#111111!important;border:0!important}
 #notch[data-tab="music"] #view .mus-player .mus-info:not(.a):not(.b):not(.c),#notch[data-tab="music"] #view .mus-player .mus-info:not(.a):not(.b):not(.c) *:not(.a):not(.b):not(.c){color:#fff!important}
-
-/* ===== Música: carrossel 3D (cover flow) com cartões translúcidos ===== */
-#notch .cf-stage{position:relative;height:330px;width:100%;perspective:1100px;transform-style:preserve-3d;margin:0.5rem 0;overflow:visible}
-#notch .cf-card{position:absolute;left:50%;top:50%;width:190px;height:262px;border-radius:20px;padding:12px 12px 10px;display:flex;flex-direction:column;gap:10px;background:rgba(255,255,255,.14);backdrop-filter:blur(14px) saturate(130%);-webkit-backdrop-filter:blur(14px) saturate(130%);border:1px solid rgba(255,255,255,.32);box-shadow:0 18px 40px rgba(0,0,0,.35);transition:transform .4s ease,opacity .4s ease;box-sizing:border-box}
-#notch .cf-card.cf-atual{width:218px;height:300px}
-#notch .cf-img{display:block;width:100%;aspect-ratio:1;border-radius:12px;background:#222 center/cover no-repeat;box-shadow:0 8px 18px rgba(0,0,0,.35)}
-#notch .cf-meta{display:block;color:#fff;text-align:center;overflow:hidden;min-width:0}
-#notch .cf-meta b{display:block;font-size:0.95rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-#notch .cf-meta span{display:block;font-size:0.8rem;opacity:0.8;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 #notch #view:has(.mus-player) .mus-info{display:none!important}
-#notch.auto-celular .cf-stage,#notch.dev-celular .cf-stage{transform:scale(0.82);transform-origin:center}
 
 /* ===== Música: barra em pílula com ícones, três pontos na sub-cápsula, barra de arrasto e botão auxiliar ===== */
 #notch[data-tab="music"] #view .mus-bar .mus-ico{min-width:40px;min-height:40px;width:40px;height:40px;padding:0;border-radius:50%;display:inline-flex;align-items:center;justify-content:center}
@@ -1260,11 +1250,6 @@ body.dev-computador #quick{top:auto!important;bottom:calc(4.75rem + env(safe-are
 #notch #view:has(.mus-player) > .chip,#notch #view:has(.mus-player) .mus-player > .chip{display:none!important}
 #notch #view:has(.mus-player) #musMais > summary{display:none!important}
 #notch #view:has(.mus-player) #navBaixo{display:none!important}
-#notch #view:has(.mus-player) .cf-stage{height:360px}
-#notch #view:has(.mus-player) .cf-card{background:rgba(255,255,255,.42)!important;border:1px solid rgba(255,255,255,.7)!important;box-shadow:0 16px 36px rgba(0,0,0,.22)!important}
-#notch #view:has(.mus-player) .cf-card.cf-atual{width:252px;height:344px}
-#notch #view:has(.mus-player) .cf-meta b{color:#1d1d1f!important;font-size:1rem}
-#notch #view:has(.mus-player) .cf-meta span{color:#3a3a3e!important}
 #notch #view:has(.mus-player) .mus-bar{background:rgba(238,238,242,.72)!important;border:1px solid rgba(255,255,255,.85)!important;box-shadow:0 14px 34px rgba(0,0,0,.2)!important}
 #notch #view:has(.mus-player) .mus-bar,#notch #view:has(.mus-player) .mus-bar *:not(.mus-barra-capa):not(.mus-barra-capa *){color:#1d1d1f!important}
 #notch #view:has(.mus-player) .mus-bar .mus-barra-txt{background:rgba(255,255,255,.9)!important}
@@ -1272,8 +1257,6 @@ body.dev-computador #quick{top:auto!important;bottom:calc(4.75rem + env(safe-are
 #notch #view:has(.mus-player) .mus-bar .ib{background:transparent!important;border:0!important;box-shadow:none!important}
 #notch #view:has(.mus-player) .mus-bar .ib.big{background:rgba(255,255,255,.95)!important;border-radius:50%!important;box-shadow:0 4px 12px rgba(0,0,0,.15)!important}
 #notch[data-tab="music"] #view:has(.mus-player) .mus-bar .mus-barra-txt > b,#notch[data-tab="music"] #view:has(.mus-player) .mus-bar .mus-barra-txt > .sub{color:#1d1d1f!important;opacity:1!important}
-#notch[data-tab="music"] #view:has(.mus-player) .cf-card{background:rgba(214,214,220,.5)!important}
-#notch[data-tab="music"] #view:has(.mus-player) .cf-card.cf-atual{width:290px;height:378px}
 
 /* ===== Música (player): papel de parede — o fundo fica visível e a troca de imagem continua disponível ===== */
 #notch #view:has(.mus-player) .mus-root{min-height:calc(100% - 1rem);border-radius:26px;position:relative;overflow:hidden}
@@ -1283,8 +1266,6 @@ body.dev-computador #quick{top:auto!important;bottom:calc(4.75rem + env(safe-are
 /* ===== Tela de Música: fundo cobre a tela inteira; vidro claro nos cartões e na pílula ===== */
 #notch[data-tab="music"] #view:has(.mus-player) .mus-root:not(.a):not(.b){width:100%!important;max-width:none!important;min-height:100%!important;margin:0!important;border-radius:0!important;padding:0!important;box-sizing:border-box}
 #notch[data-tab="music"] #view:has(.mus-player) .mus-root:not(.a):not(.b) .mus-player{min-height:100%;border-radius:0}
-#notch[data-tab="music"] #view:has(.mus-player) .cf-card:not(.a):not(.b){background:rgba(255,255,255,.38)!important;backdrop-filter:blur(22px) saturate(180%)!important;-webkit-backdrop-filter:blur(22px) saturate(180%)!important;border:1px solid rgba(255,255,255,.75)!important;box-shadow:0 18px 40px rgba(0,0,0,.18),inset 0 1px 0 rgba(255,255,255,.7)!important}
-#notch[data-tab="music"] #view:has(.mus-player) .cf-card.cf-atual:not(.a):not(.b){background:rgba(255,255,255,.5)!important}
 #notch[data-tab="music"] #view:has(.mus-player) .mus-bar:not(.a):not(.b){background:rgba(246,246,248,.6)!important;backdrop-filter:blur(24px) saturate(180%)!important;-webkit-backdrop-filter:blur(24px) saturate(180%)!important;border:1px solid rgba(255,255,255,.85)!important;box-shadow:0 14px 34px rgba(0,0,0,.16),inset 0 1px 0 rgba(255,255,255,.8)!important}
 #notch[data-tab="music"] #view:has(.mus-player){position:relative}
 #notch[data-tab="music"] #view:has(.mus-player) .mus-root:not(.a):not(.b){position:absolute!important;top:0!important;left:0!important;right:0!important;bottom:0!important;width:auto!important;height:auto!important;min-height:0!important;overflow-y:auto!important;overscroll-behavior:contain}
@@ -1295,10 +1276,6 @@ body.dev-computador #quick{top:auto!important;bottom:calc(4.75rem + env(safe-are
 #notch[data-tab="music"] #view:has(.mus-player) .mus-bar > .mus-barra-txt{order:1;flex:1 1 auto}
 #notch[data-tab="music"] #view:has(.mus-player) .mus-bar > .chip{order:2}
 #notch[data-tab="music"] #view:has(.mus-player) .mus-bar > .mus-vol{order:3}
-/* uma única visualização, sem rolagem */
-#notch[data-tab="music"] #view:has(.mus-player) .cf-stage:not(.a):not(.b){height:292px}
-#notch[data-tab="music"] #view:has(.mus-player) .cf-card:not(.a):not(.b){width:170px;height:236px}
-#notch[data-tab="music"] #view:has(.mus-player) .cf-card.cf-atual:not(.a):not(.b){width:236px;height:304px}
 #notch[data-tab="music"] #view:has(.mus-player) .mus-root:not(.a):not(.b){padding-top:0.5rem!important;padding-bottom:1.2rem!important}
 #notch[data-tab="music"] #view:has(.mus-player) .mus-root:not(.a):not(.b){display:flex!important;flex-direction:column;justify-content:center;align-items:center}
 #notch[data-tab="music"] #view:has(.mus-player) .mus-player:not(.a):not(.b){min-height:0!important;height:auto!important;width:100%;display:flex;flex-direction:column;align-items:center;gap:0.4rem}
@@ -1412,3 +1389,31 @@ body.dev-computador #quick{top:auto!important;bottom:calc(4.75rem + env(safe-are
 #notch[data-tab="music"] #view .tp-card{background:#FFFFFF!important;color:#1D1D1F!important;border:0!important;border-radius:20px!important;box-shadow:0 1px 2px rgba(0,0,0,.06)!important;padding:16px!important}
 #notch[data-tab="music"] #view .tp-k{color:#6E6E73!important;font-size:12px!important;font-weight:600!important;text-transform:uppercase;letter-spacing:.04em}
 #notch[data-tab="music"] #view .tp-card p,#notch[data-tab="music"] #view .tp-card b{color:#1D1D1F!important}
+
+/* ===================================================================
+   Música · barra de reprodução em uma linha, com os botões alinhados
+   =================================================================== */
+#notch[data-tab="music"] #view .mus-bar{display:flex!important;flex-wrap:nowrap!important;align-items:center!important;gap:10px!important;position:relative!important;padding:8px 12px 10px!important;min-height:64px!important;width:min(100%,640px)!important;margin:0 auto!important;box-sizing:border-box!important}
+#notch[data-tab="music"] #view .mus-barra-capa{flex:0 0 auto!important;width:44px!important;height:44px!important;border-radius:10px!important;overflow:hidden!important;padding:0!important;border:0!important;background:#E5E5EA!important}
+#notch[data-tab="music"] #view .mus-barra-capa span{display:block!important;width:100%!important;height:100%!important;background-size:cover!important;background-position:center!important}
+#notch[data-tab="music"] #view .mus-barra-txt{flex:1 1 auto!important;min-width:0!important;display:flex!important;flex-direction:column!important;align-items:flex-start!important;gap:0!important;text-align:left!important}
+#notch[data-tab="music"] #view .mus-barra-txt b{display:block!important;max-width:100%!important;white-space:nowrap!important;overflow:hidden!important;text-overflow:ellipsis!important;font-size:15px!important;font-weight:600!important;color:#1D1D1F!important}
+#notch[data-tab="music"] #view .mus-barra-txt .sub{display:block!important;max-width:100%!important;white-space:nowrap!important;overflow:hidden!important;text-overflow:ellipsis!important;font-size:13px!important;color:#6E6E73!important}
+#notch[data-tab="music"] #view .mus-barra-txt .mus-ponto{display:none!important}
+#notch[data-tab="music"] #view .mus-barra-ctl{display:flex!important;align-items:center!important;gap:6px!important;flex:0 0 auto!important}
+#notch[data-tab="music"] #view .mus-bar .ib{width:40px!important;height:40px!important;min-width:40px!important;border-radius:50%!important;background:#F2F2F7!important;color:#1D1D1F!important;border:0!important;box-shadow:none!important;display:inline-flex!important;align-items:center!important;justify-content:center!important}
+#notch[data-tab="music"] #view .mus-bar .ib.big{background:#0071E3!important;color:#FFFFFF!important}
+#notch[data-tab="music"] #view .mus-bar > .mus-ico,#notch[data-tab="music"] #view .mus-bar > #musDevBtn,#notch[data-tab="music"] #view .mus-bar > .mus-vol{flex:0 0 auto!important;width:36px!important;height:36px!important;min-width:36px!important;border-radius:50%!important;background:#F2F2F7!important;color:#1D1D1F!important;border:0!important;display:inline-flex!important;align-items:center!important;justify-content:center!important;padding:0!important;margin:0!important}
+#notch[data-tab="music"] #view .mus-bar > .mus-ico svg,#notch[data-tab="music"] #view .mus-bar > #musDevBtn svg,#notch[data-tab="music"] #view .mus-bar > .mus-vol svg{width:18px!important;height:18px!important}
+#notch[data-tab="music"] #view .mus-barra-prog{position:absolute!important;left:16px!important;right:16px!important;bottom:4px!important;height:3px!important;border-radius:2px!important;background:#E5E5EA!important;overflow:hidden!important}
+#notch[data-tab="music"] #view .mus-barra-prog span{display:block!important;height:100%!important;background:#0071E3!important}
+@media (max-width:480px){
+ #notch[data-tab="music"] #view .mus-bar{flex-wrap:wrap!important;justify-content:center!important}
+ #notch[data-tab="music"] #view .mus-barra-txt{flex:1 1 calc(100% - 60px)!important}
+ #notch[data-tab="music"] #view .mus-barra-ctl{order:3!important;width:100%!important;justify-content:center!important}
+ #notch[data-tab="music"] #view .mus-bar > .mus-ico,#notch[data-tab="music"] #view .mus-bar > #musDevBtn,#notch[data-tab="music"] #view .mus-bar > .mus-vol{order:4!important}
+}
+/* Bloco de texto da barra: título e artista em coluna, sem a cápsula escura de versões antigas */
+#notch[data-tab="music"] #view .mus-bar .mus-barra-txt{flex-flow:column nowrap!important;flex-direction:column!important;background:transparent!important;border-radius:0!important;padding:0!important;color:#1D1D1F!important;box-shadow:none!important}
+#notch[data-tab="music"] #view .mus-bar .mus-barra-txt > b,#notch[data-tab="music"] #view .mus-bar .mus-barra-txt > .sub{color:inherit!important;display:block!important}
+#notch[data-tab="music"] #view .mus-bar .mus-barra-txt,#notch[data-tab="music"] #view .mus-bar .mus-barra-txt > b,#notch[data-tab="music"] #view .mus-bar .mus-barra-txt > .sub{text-align:left!important}
