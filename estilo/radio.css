@@ -47,7 +47,6 @@ html .notch[data-tab="radio"] .sub,html .notch[data-tab="radio"] .dt summary,htm
 .rad-player{display:flex;flex-direction:column;align-items:center;gap:0.75rem;text-align:center}
 .rad-hero{display:flex;align-items:center;justify-content:center;width:min(100%,19rem,max(10rem,calc(100vh - 36rem)));aspect-ratio:1;border-radius:1.25rem;background:var(--rad-branco);box-shadow:0 18px 40px rgba(0,0,0,.45);overflow:hidden}
 .rad-hero img{width:100%;height:100%;object-fit:contain;padding:0.75rem;box-sizing:border-box}
-.rad-hero.sem-logo{background:rgba(255,255,255,.16)}
 .rad-hero .eq{display:flex;align-items:flex-end;gap:0.3rem;height:3rem}
 .rad-hero .eq i{display:block;width:0.45rem;height:0.6rem;border-radius:0.2rem;background:var(--rad-branco);opacity:.85}
 .rad-hero.on .eq i{animation:eqSobe 1s ease-in-out infinite}
@@ -65,23 +64,11 @@ html .notch[data-tab="radio"] .sub,html .notch[data-tab="radio"] .dt summary,htm
 .rad-viz:focus-visible{outline:2px solid var(--rad-branco);outline-offset:3px}
 /* ===== Rádio: equalizador, rótulos dos controles e pontos de tela (itens 2 a 6) ===== */
 .rad-now{display:flex;align-items:center;gap:0.4rem;min-width:0}
-.rad-now b{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0}
-.rad-eq{display:inline-flex;align-items:flex-end;gap:2px;height:0.9rem;flex:none}
-.rad-eq i{display:block;width:3px;height:40%;background:var(--rad-branco);border-radius:1px}
-.rad-eq.on i{animation:eqSobe 1s ease-in-out infinite}
-.rad-eq.on i:nth-child(2){animation-delay:.25s}
-.rad-eq.on i:nth-child(3){animation-delay:.5s}
-.rad-bar .ib{display:flex;flex-direction:column;align-items:center;gap:0.15rem;height:auto;padding:0.3rem 0.4rem;min-width:44px;min-height:44px;justify-content:center}
-.rad-bar .rad-lbl{font-size:0.62rem;line-height:1;color:var(--rad-branco)}
-.rad-bar .ib{color:var(--rad-ink-forte)}
-.rad-bar .ib .rad-lbl{color:var(--rad-branco)}
 .rad-dots{display:flex;justify-content:center;gap:0.25rem;margin-top:0.25rem}
 .rad-dot{width:1.5rem;height:1.5rem;min-width:24px;min-height:24px;background:transparent;border:0;padding:0;position:relative;cursor:pointer}
 .rad-dot::after{content:"";position:absolute;left:50%;top:50%;width:0.55rem;height:0.55rem;margin:-0.275rem 0 0 -0.275rem;border-radius:50%;background:rgba(255,255,255,.45)}
 .rad-dot.on::after{background:var(--rad-branco)}
 .rad-dot:focus-visible{outline:2px solid var(--rad-branco);outline-offset:2px}
-.rad-bar .ib{height:auto!important;min-height:44px}
-.rad-bar .rad-lbl,.rad-bar .ib .rad-lbl{color:var(--rad-ink-forte)!important;font-size:0.62rem;line-height:1}
 /* ===== Rádio: tela de edição de emissoras no mesmo painel de vidro ===== */
 .rad-edit{display:flex;flex-direction:column;gap:0.6rem}
 .rad-edit input:not([type="file"]){background:rgba(0,0,0,.35);color:var(--rad-branco);border:1px solid rgba(255,255,255,.2);border-radius:0.6rem;min-height:44px;padding:0 0.6rem;font:inherit;box-sizing:border-box;min-width:0}
@@ -94,8 +81,6 @@ html .notch[data-tab="radio"] .sub,html .notch[data-tab="radio"] .dt summary,htm
 .rad-edit .err{color:#ffd1d1}
 .rad-edit .rad-head{margin-bottom:0.25rem}
 .rad-menu-solo{grid-template-columns:minmax(0,1fr)}
-.rad-head-play{justify-content:space-between}
-.rad-head-play .rad-search{flex:1 1 12rem;max-width:20rem}
 .mus-root .rad-dots{margin-top:0.25rem}
 .notas-root .rad-head{display:flex;justify-content:space-between;align-items:center;gap:0.5rem;flex-wrap:wrap;margin:0 0 0.5rem}
 .notas-root .rad-head .mus-h{margin:0}
@@ -105,38 +90,20 @@ html .notch[data-tab="radio"] .sub,html .notch[data-tab="radio"] .dt summary,htm
 .rad-menu .rad-search{margin-left:auto}
 .rad-search input{width:100%;min-height:44px;border-radius:0.75rem;border:1px solid rgba(255,255,255,.2);background:rgba(0,0,0,.3);color:var(--rad-branco);padding:0 0.8rem;font:inherit;box-sizing:border-box}
 .rad-player .rad-head{width:100%;align-self:stretch;display:flex;justify-content:space-between;align-items:center;gap:0.5rem;flex-wrap:wrap}
-.rad-player .rad-head-play .rad-search{flex:1 1 14rem;max-width:20rem;margin-left:auto}
-.rad-bar .chip{background:rgba(255,255,255,.92);color:var(--rad-ink-forte);white-space:nowrap}
 #notch .rad-root h3,#notch .rad-root .sub,#notch .rad-root .rvol,#notch .rad-root .rvol span{color:var(--rad-branco)!important;opacity:.92!important}
 #notch .rad-player p.sub,#notch .rad-player .rad-info .sub,#notch .rad-player .sub{color:var(--rad-branco)!important;opacity:.92!important}
 #notch .rad-root{--rdfg:var(--rad-branco)}
 #notch.dev-celular #view input[type="radio"],#notch.auto-celular #view input[type="radio"]{width:1.5rem;height:1.5rem;min-width:24px;min-height:24px}
 .dev-tablet .rad-grid{grid-template-columns:repeat(auto-fill,minmax(6.5rem,1fr));gap:0.75rem}
-/* ===== Carrossel da Rádio: iniciais nas emissoras sem logotipo ===== */
-.rad-viz-ini{display:grid;place-items:center;width:100%;height:100%;font-weight:700;font-size:0.9rem;color:var(--rad-ink-forte);background:#e5e7eb}
 /* ===== Rádio (player): mesmos efeitos da Música — fundo na tela inteira, sobreposição e vidro claro ===== */
 #notch[data-tab="radio"] #view:has(.rad-player){position:relative}
 #notch[data-tab="radio"] #view:has(.rad-player) .rad-root:not(.a):not(.b){position:absolute!important;top:0!important;left:0!important;right:0!important;bottom:0!important;width:auto!important;height:auto!important;min-height:0!important;max-width:none!important;margin:0!important;border:0!important;border-radius:0!important;padding:0 0 2.2rem!important;overflow-y:auto!important;overscroll-behavior:contain;background-color:transparent!important;box-shadow:none!important}
 #notch[data-tab="radio"] #view:has(.rad-player) .rad-stage:not(.a):not(.b){--sp:6.5rem;height:min(52vh,20rem)}
 #notch[data-tab="radio"] #view:has(.rad-player) .rad-viz:not(.a):not(.b){background:rgba(255,255,255,.38)!important;backdrop-filter:blur(22px) saturate(180%);-webkit-backdrop-filter:blur(22px) saturate(180%);border:1px solid rgba(255,255,255,.75)!important;box-shadow:0 18px 40px rgba(0,0,0,.18),inset 0 1px 0 rgba(255,255,255,.7)!important}
 #notch[data-tab="radio"] #view:has(.rad-player) .rad-hero:not(.a):not(.b){background:rgba(255,255,255,.5)!important;backdrop-filter:blur(22px) saturate(180%);-webkit-backdrop-filter:blur(22px) saturate(180%);border:1px solid rgba(255,255,255,.8)!important}
-#notch[data-tab="radio"] #view:has(.rad-player) .rad-bar:not(.a):not(.b){background:rgba(246,246,248,.6)!important;backdrop-filter:blur(24px) saturate(180%);-webkit-backdrop-filter:blur(24px) saturate(180%);border:1px solid rgba(255,255,255,.85)!important;box-shadow:0 14px 34px rgba(0,0,0,.16),inset 0 1px 0 rgba(255,255,255,.8)!important}
-
-/* Rádio (player): a pílula de controles fica no fluxo normal e não sobrepõe o bloco de volume */
-#notch[data-tab="radio"] #view:has(.rad-player) .rad-bar{position:relative!important;bottom:auto!important;margin-top:0.75rem!important}
 
 /* ===== Rádio (player): barra igual à da Música — controles à esquerda, cápsula no centro em uma linha, ícones só ===== */
 #notch[data-tab="radio"] #view:has(.rad-player) .rad-bar:not(.a):not(.b){display:flex!important;flex:0 0 auto!important;height:auto!important;align-items:center;gap:0.5rem;width:min(96%,800px);min-height:0;padding:0.45rem 0.7rem!important;flex-wrap:nowrap!important;border-radius:999px}
-#notch[data-tab="radio"] #view:has(.rad-player) .rad-bar > .mus-barra-ctl{order:0;display:flex;align-items:center;gap:0.35rem;flex:0 0 auto}
-#notch[data-tab="radio"] #view:has(.rad-player) .rad-bar > .mus-barra-txt{order:1;flex:1 1 0;min-width:0;display:flex!important;flex-direction:row!important;align-items:center;gap:0.55rem;padding:0.25rem 0.8rem 0.25rem 0.3rem;border-radius:999px;background:rgba(255,255,255,.9)!important}
-#notch[data-tab="radio"] #view:has(.rad-player) .rad-bar > .mus-barra-txt > .sub:first-of-type{display:none}
-#notch[data-tab="radio"] #view:has(.rad-player) .rad-bar > .mus-barra-txt > .rad-now{display:flex;align-items:center;gap:0.4rem;min-width:0}
-#notch[data-tab="radio"] #view:has(.rad-player) .rad-bar > .mus-barra-txt > .rad-now > b{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:var(--rad-ink)!important}
-#notch[data-tab="radio"] #view:has(.rad-player) .rad-bar > .mus-barra-txt > .sub{color:#3a3a3e!important;white-space:nowrap}
-#notch[data-tab="radio"] #view:has(.rad-player) .rad-bar > .mus-barra-capa{flex:0 0 auto;width:36px;height:36px;min-width:36px;border:0;padding:0;border-radius:9px;overflow:hidden;background:#e4e4e8}
-#notch[data-tab="radio"] #view:has(.rad-player) .rad-bar .rad-lbl{display:none!important}
-#notch[data-tab="radio"] #view:has(.rad-player) .rad-bar .ib{width:40px;height:40px;min-width:40px;border-radius:50%;padding:0;display:inline-flex;align-items:center;justify-content:center;background:transparent!important;border:0!important;color:var(--rad-ink)!important;box-shadow:none!important}
-#notch[data-tab="radio"] #view:has(.rad-player) .rad-bar .ib.big{width:64px;min-width:64px;background:rgba(255,255,255,.95)!important;box-shadow:0 4px 12px rgba(0,0,0,.15)!important}
 
 /* ===== Rádio · Todas as estações: destaques, grade com 4 linhas e gêneros em abas ===== */
 #notch[data-tab="radio"] .rad-sec-tit{font-size:1rem;font-weight:700;margin:0.9rem 0 0.4rem;color:var(--rad-branco)}
@@ -163,18 +130,9 @@ html .notch[data-tab="radio"] .sub,html .notch[data-tab="radio"] .dt summary,htm
 #notch[data-tab="radio"] #view:has(.rad-player) .rvol:not(.a):not(.b){justify-content:center}
 #notch[data-tab="radio"] #view:has(.rad-player) #rvolstation{display:none!important}
 #notch[data-tab="radio"] #view:has(.rad-player) .ctrl2{display:none!important}
-#notch[data-tab="radio"] #view:has(.rad-player) .rad-bar:not(.a):not(.b){position:relative!important;inset:auto!important;bottom:auto!important;top:auto!important;flex:0 0 auto!important;width:min(96%,800px)!important;margin:0 auto!important;display:flex!important;align-items:center!important;gap:0.5rem!important;padding:0.45rem 0.7rem!important}
-#notch[data-tab="radio"] #view:has(.rad-player) .rad-bar > .mus-barra-ctl{order:0}
-#notch[data-tab="radio"] #view:has(.rad-player) .rad-bar > .mus-barra-txt{order:1;flex:1 1 0;min-width:0}
-#notch[data-tab="radio"] #view:has(.rad-player) .rad-bar > .ib{order:2;width:40px;height:40px;min-width:40px;border-radius:50%;padding:0;display:inline-flex;align-items:center;justify-content:center;background:transparent!important;border:0!important;box-shadow:none!important;color:var(--rad-ink)!important}
-#notch[data-tab="radio"] #view:has(.rad-player) .rad-bar > .ib.like{order:2}
 #notch[data-tab="radio"] #view:has(.rad-player) .rad-dots:not(.a):not(.b){position:relative!important;inset:auto!important;bottom:auto!important;margin:0 auto!important;display:flex!important;justify-content:center;gap:0.5rem}
 #notch[data-tab="radio"] #view:has(.rad-player) details.dt:not(.a):not(.b){width:min(94%,760px);margin:0 auto!important}
-@media (max-width:640px){
-#notch[data-tab="radio"] #view:has(.rad-player) .rad-bar > .mus-barra-txt > .mus-barra-capa{display:none}
-#notch[data-tab="radio"] #view:has(.rad-player) .rad-bar > .ib{width:34px;height:34px;min-width:34px}
-#notch[data-tab="radio"] #view:has(.rad-player) .rad-bar > .mus-barra-ctl{gap:0.1rem}
-}
+
 
 /* Rádio (player): volume em um controle flutuante acionado pelo ícone; filtro e "Mais opções" abaixo da pílula */
 #notch[data-tab="radio"] #view .rad-player:not(.vol-on) .rvol:has(#rvol){display:none!important}
@@ -202,13 +160,6 @@ html .notch[data-tab="radio"] .sub,html .notch[data-tab="radio"] .dt summary,htm
 
 /* ===== Rádio: mini player, voltar com chevron, gêneros em controle segmentado e seções em lista agrupada (padrão Apple) ===== */
 #notch[data-tab="radio"] #view .rad-mini:not(.a):not(.b){display:flex;align-items:center;gap:0.6rem;width:min(96%,640px);margin:0.75rem auto 0;padding:0.45rem 0.5rem 0.45rem 0.6rem;border-radius:999px;background:rgba(255,255,255,.6);backdrop-filter:blur(20px) saturate(170%);-webkit-backdrop-filter:blur(20px) saturate(170%);border:1px solid rgba(255,255,255,.85);box-shadow:0 10px 26px rgba(0,0,0,.14);color:var(--rad-ink);box-sizing:border-box}
-#notch[data-tab="radio"] #view .rad-mini-info{flex:1 1 auto;display:flex;align-items:center;gap:0.6rem;min-width:0;background:none;border:0;padding:0;text-align:left;color:inherit;cursor:pointer;min-height:44px}
-#notch[data-tab="radio"] #view .rad-mini-capa{width:40px;height:40px;min-width:40px;border-radius:10px;overflow:hidden;background:#d8dbe2;display:block}
-#notch[data-tab="radio"] #view .rad-mini-capa > span{display:block;width:100%;height:100%;background-size:cover;background-position:center}
-#notch[data-tab="radio"] #view .rad-mini-txt{min-width:0;display:flex;flex-direction:column}
-#notch[data-tab="radio"] #view .rad-mini-txt b{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:0.95rem;color:var(--rad-ink)}
-#notch[data-tab="radio"] #view .rad-mini-txt .sub{color:#3a3a3e}
-#notch[data-tab="radio"] #view .rad-mini-btn{width:44px;height:44px;min-width:44px;border-radius:50%;border:0;background:var(--rad-branco);color:var(--rad-ink);display:inline-flex;align-items:center;justify-content:center;box-shadow:0 2px 8px rgba(0,0,0,.15);cursor:pointer}
 #notch[data-tab="radio"] #view .rad-voltar{background:none;border:0;padding:0.4rem 0.3rem;min-height:44px;display:inline-flex;align-items:center;gap:0.25rem;font-size:1.05rem;font-weight:600;color:var(--rad-branco);text-shadow:0 1px 3px rgba(0,0,0,.4);cursor:pointer}
 #notch[data-tab="radio"] #view .rad-voltar > span{font-size:1.4rem;line-height:1}
 #notch[data-tab="radio"] #view .rad-gen-tabs{display:inline-flex;gap:0;padding:3px;border-radius:999px;background:rgba(0,0,0,.18);overflow-x:auto;max-width:100%;scrollbar-width:none}
@@ -221,7 +172,6 @@ html .notch[data-tab="radio"] .sub,html .notch[data-tab="radio"] .dt summary,htm
 #notch[data-tab="radio"] #view details.dt[open] > summary::after{transform:rotate(90deg)}
 #notch[data-tab="radio"] #view details.dt[open] > :not(summary){padding:0 0.9rem 0.75rem}
 #notch[data-tab="radio"] #view .rad-menu > section.mus-main{overflow:visible}
-#notch[data-tab="radio"] #view .rad-mini:not(.a):not(.b){position:sticky;bottom:0.6rem;z-index:6}
 
 /* ===== Rádio: ajustes de layout (itens 6–15) ===== */
 /* 12 · Hierarquia tipográfica: título da tela, título de seção e texto de apoio */
@@ -304,7 +254,6 @@ html .notch[data-tab="radio"] .sub,html .notch[data-tab="radio"] .dt summary,htm
 #notch[data-tab="radio"] #view .rad-viz,#notch[data-tab="radio"] #view .rad-card,#notch[data-tab="radio"] #view .rad-mini{border-radius:var(--rad-raio)}
 /* 10 · Cor de destaque vinda da emissora */
 #notch[data-tab="radio"] #view .rad-live{background:var(--rad-accent)}
-#notch[data-tab="radio"] #view .rad-mini-btn{color:var(--rad-accent)}
 #notch[data-tab="radio"] #view .rad-vista-b[aria-pressed="true"]{color:var(--rad-accent)}
 /* 12 · Separadores recuados (começam depois da miniatura), como nas listas do iOS */
 #notch[data-tab="radio"] #view .rad-todas.lista .rad-card{position:relative;border-radius:0!important;background:transparent!important;border:0!important;box-shadow:none!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important}
@@ -332,8 +281,6 @@ html .notch[data-tab="radio"] .sub,html .notch[data-tab="radio"] .dt summary,htm
 @media (prefers-reduced-motion:reduce){
  #notch[data-tab="radio"] *,.rad-hud,.rad-ctx{transition:none!important;animation:none!important}
 }
-/* 16 · Alvos de 44 px nos controles da pílula e ícones de um só traço */
-#notch[data-tab="radio"] #view .rad-bar .ib,#notch[data-tab="radio"] #view .rad-bar [data-a="radMais"]{min-width:44px;min-height:44px}
 #notch[data-tab="radio"] #view .rad-vol-ic svg,#notch[data-tab="radio"] #view .rad-hud svg{stroke-width:2}
 
 /* ===================================================================
@@ -357,11 +304,6 @@ html .notch[data-tab="radio"] .sub,html .notch[data-tab="radio"] .dt summary,htm
 #notch[data-tab="radio"] #view .rad-sec-tit{color:var(--rad-texto)}
 /* Controle da reprodução (pílula): transporte e ações em ícones, capsula da emissora compacta */
 #notch[data-tab="radio"] #view .rad-bar:not(.a):not(.b){min-height:64px;padding:8px 10px!important;border-radius:999px!important;gap:8px!important}
-#notch[data-tab="radio"] #view .rad-bar > .mus-barra-txt{background:rgba(255,255,255,.12)!important;border:0!important;border-radius:999px!important;padding:6px 14px 6px 6px!important}
-#notch[data-tab="radio"] #view .rad-bar > .mus-barra-ctl .ib,#notch[data-tab="radio"] #view .rad-bar > .ib{background:rgba(255,255,255,.14)!important;color:var(--rad-texto)!important;border:0!important;box-shadow:none!important;width:44px!important;height:44px!important;min-width:44px!important;min-height:44px!important;border-radius:50%!important}
-#notch[data-tab="radio"] #view .rad-bar > .mus-barra-ctl .ib.big,#notch[data-tab="radio"] #view .rad-bar > .mus-barra-ctl .ib[data-a="rplay"]{background:var(--rad-branco)!important;color:var(--rad-ink-forte)!important;width:52px!important;height:52px!important;min-width:52px!important;min-height:52px!important}
-#notch[data-tab="radio"] #view .rad-bar .mus-barra-txt b{color:var(--rad-texto)!important;font-size:0.95rem}
-#notch[data-tab="radio"] #view .rad-bar .mus-barra-txt .sub{color:var(--rad-texto-2)!important}
 /* Seções recolhidas: linhas de vidro com seta à direita */
 #notch[data-tab="radio"] #view details.dt > summary{color:var(--rad-texto)!important}
 /* Textos claros sobre o vidro com prioridade explícita (vencem as cores antigas das seções) */
@@ -372,7 +314,6 @@ html .notch[data-tab="radio"] .sub,html .notch[data-tab="radio"] .dt summary,htm
 #notch[data-tab="radio"] #view .rad-menu > aside.mus-side{background:var(--rad-vidro)!important;border:1px solid var(--rad-vidro-borda)!important;backdrop-filter:blur(24px) saturate(170%);-webkit-backdrop-filter:blur(24px) saturate(170%);color:var(--rad-texto)}
 #notch[data-tab="radio"] #view .rad-menu > aside.mus-side :is(h2,span,b,p,a,button,small){color:var(--rad-texto)!important}
 #notch[data-tab="radio"] #view .rad-menu > aside.mus-side .mus-nav-on,#notch[data-tab="radio"] #view .rad-menu > aside.mus-side [aria-current="page"]{background:rgba(255,255,255,.18)!important}
-#notch[data-tab="radio"] #view .rad-menu > aside.mus-side .rad-mini{background:rgba(255,255,255,.14)!important}
 /* Texto claro na Rádio também no contexto do tema claro (mesma especificidade das regras de superfície) */
 :root:not([data-theme="dark"]) #notch[data-tab="radio"] #view .mus-glass :is(p,span,b,label,h2,h3,h4,summary,small,strong,em,li):not(.chip *):not(.ib *):not(.rad-vista-b *):not(.rad-ctx *):not(.rad-hud *),
 :root:not([data-theme="dark"]) #notch[data-tab="radio"] #view .npc :is(p,span,b,label,h2,h3,h4,summary,small,strong,em,li):not(.chip *):not(.ib *):not(.rad-vista-b *):not(.rad-ctx *):not(.rad-hud *),
@@ -382,12 +323,7 @@ html .notch[data-tab="radio"] .sub,html .notch[data-tab="radio"] .dt summary,htm
 :root:not([data-theme="dark"]) #notch[data-tab="radio"] #view .mus-glass .sub:not(.chip *):not(.ib *):not(.rad-vista-b *),:root:not([data-theme="dark"]) #notch[data-tab="radio"] #view .npc .sub:not(.chip *):not(.ib *):not(.rad-vista-b *),:root[data-theme="light"] #notch[data-tab="radio"] #view .mus-glass .sub:not(.chip *):not(.ib *):not(.rad-vista-b *),:root[data-theme="light"] #notch[data-tab="radio"] #view .npc .sub:not(.chip *):not(.ib *):not(.rad-vista-b *){color:var(--rad-texto-2)!important}
 /* Controle da reprodução no padrão Apple: vidro escuro, cápsula da emissora translúcida e texto claro */
 #notch[data-tab="radio"] #view:has(.rad-player) .rad-bar:not(.a):not(.b){background:var(--rad-vidro)!important;border:1px solid var(--rad-vidro-borda)!important;box-shadow:0 12px 30px rgba(0,0,0,.22)!important;backdrop-filter:blur(24px) saturate(170%);-webkit-backdrop-filter:blur(24px) saturate(170%)}
-#notch[data-tab="radio"] #view:has(.rad-player) .rad-bar > .mus-barra-txt:not(.a):not(.b){background:rgba(255,255,255,.14)!important;border:0!important}
 #notch[data-tab="radio"] #view:has(.rad-player) .rad-bar > .mus-barra-txt :is(b,span,p){color:var(--rad-texto)!important}
-#notch[data-tab="radio"] #view:has(.rad-player) .rad-bar > .mus-barra-txt .sub{color:var(--rad-texto-2)!important}
-#notch[data-tab="radio"] #view:has(.rad-player) .rad-bar .ib{color:var(--rad-texto)!important;background:rgba(255,255,255,.12)!important}
-#notch[data-tab="radio"] #view:has(.rad-player) .rad-bar .ib svg{color:inherit}
-#notch[data-tab="radio"] #view:has(.rad-player) .rad-bar > .mus-barra-ctl .ib[data-a="rplay"]{background:var(--rad-branco)!important;color:var(--rad-ink-forte)!important}
 /* Sem papel de parede nem degradê: a cor escolhida em Ajustes é o único fundo das abas da Rádio */
 #notch[data-tab="radio"] #view .rad-menu,#notch[data-tab="radio"] #view .mus-menu{background-image:none!important;background-color:transparent!important}
 /* Cor da letra escolhida em Ajustes também no título, nos controles de lista/grade e na busca */
@@ -492,14 +428,6 @@ html .notch[data-tab="radio"] .sub,html .notch[data-tab="radio"] .dt summary,htm
 #notch[data-tab="radio"] #view .rad-destaques .rad-card .rad-logo.sem,#notch[data-tab="radio"] #view .rad-todas:not(.lista) .rad-card .rad-logo.sem{background:transparent!important;color:var(--rad-branco)!important;font-size:2.2rem!important;font-weight:800!important}
 #notch[data-tab="radio"] #view .rad-destaques .rad-card .rad-logo *,#notch[data-tab="radio"] #view .rad-todas:not(.lista) .rad-card .rad-logo *{display:none!important}
 
-/* Um só controle de reprodução: a pílula fixa na parte de baixo; a pílula de dentro da tela de reprodução fica oculta */
-#notch[data-tab="radio"] #view:has(.rad-player) .rad-bar{display:none!important}
-
-/* Um único controle de música: esconde a pílula grande dentro da tela de reprodução; fica só a pílula fixa embaixo */
-#notch[data-tab="radio"] #view .rad-bar{display:none!important}
-#notch[data-tab="radio"] #view:has(.rad-player) .rad-bar,:root:not([data-theme="dark"]) #notch[data-tab="radio"] #view .rad-bar,:root[data-theme="light"] #notch[data-tab="radio"] #view .rad-bar{display:none!important}
-#notch[data-tab="radio"] #view:has(.rad-player) .rad-bar:not(.a):not(.b){display:none!important}
-
 /* ===== Itens 1 a 7 (padrão Apple) ===== */
 /* 1 · Texto secundário em cinza médio (#6e6e73, contraste 4,5:1 ou mais sobre o fundo, WCAG 1.4.3) — prioridade explícita */
 :root:not([data-theme="dark"]) #notch[data-tab="radio"] #view .sub:not(.rad-ctx *):not(.rad-hud *),:root[data-theme="light"] #notch[data-tab="radio"] #view .sub:not(.rad-ctx *):not(.rad-hud *),#notch[data-tab="radio"] #view .sub.rad-host:not(.rad-ctx *){color:var(--rad-texto-2,#6e6e73)!important}
@@ -508,8 +436,6 @@ html .notch[data-tab="radio"] .sub,html .notch[data-tab="radio"] .dt summary,htm
 :root:not([data-theme="dark"]) #notch[data-tab="radio"] #view .rad-menu > section.mus-main,:root[data-theme="light"] #notch[data-tab="radio"] #view .rad-menu > section.mus-main,#notch[data-tab="radio"] #view .rad-menu > section.mus-main{background-color:var(--rad-branco)!important;background-image:none!important}
 /* 4 · Título com o preto do tema */
 #notch[data-tab="radio"] #view .rad-titulo-grande{color:var(--rad-ink)!important}
-/* 5 · Sem o mini player na barra lateral (a pílula fixa já mostra a emissora atual) */
-#notch[data-tab="radio"] #view .rad-menu > aside.mus-side .rad-mini{display:none!important}
 /* 7 · Sem a dica e o botão "Entendi" no topo da lista */
 #notch[data-tab="radio"] #view .rad-dica{display:none!important}
 /* Grade de cartões coloridos (padrão da aba): mesma largura e altura em todos os cartões; o nome quebra entre palavras, não no meio */
@@ -662,7 +588,6 @@ html .notch[data-tab="radio"] .sub,html .notch[data-tab="radio"] .dt summary,htm
  #notch[data-tab="radio"] #view .rad-menu > aside.mus-side h2.mus-h{display:none!important}
  #notch[data-tab="radio"] #view .rad-menu > aside.mus-side .mus-navs button{justify-content:center!important;padding:0!important;min-height:44px}
  #notch[data-tab="radio"] #view .rad-menu > aside.mus-side .mus-nav-tx{position:absolute!important;width:1px!important;height:1px!important;overflow:hidden!important;clip:rect(0 0 0 0)!important;white-space:nowrap!important}
- #notch[data-tab="radio"] #view .rad-menu > aside.mus-side .rad-mini{display:none!important}
  #notch[data-tab="radio"] #view .rad-destaques .rad-item{flex:0 0 10rem;width:10rem}
  #notch[data-tab="radio"] #view .rad-destaques .rad-card{width:10rem!important}
 }
@@ -783,4 +708,105 @@ html .notch[data-tab="radio"] .sub,html .notch[data-tab="radio"] .dt summary,htm
  #notch[data-tab="radio"] #view .rad-destaques .rad-card .rad-logo.sem *{display:inline-block!important}
  #notch[data-tab="radio"] #view .rad-todas:not(.lista) .rad-card .rad-logo.sem{flex:0 0 84px!important;height:84px!important}
  #notch[data-tab="radio"] #view .rad-todas:not(.lista) .rad-card .rad-logo.sem *{display:inline-block!important}
+}
+
+/* ===================================================================
+   iPad (toque, largura de tablet): ajustes da lista de melhorias
+   =================================================================== */
+@media (min-width:700px) and (max-width:1400px) and (pointer:coarse){
+ /* 1 · Barra superior com folga: rótulos menores e rolagem horizontal sem corte */
+ #notch[data-tab="radio"] #view .rad-menu > aside.mus-side{justify-content:flex-start!important;overflow-x:auto!important;scrollbar-width:none}
+ #notch[data-tab="radio"] #view .rad-menu > aside.mus-side .mus-navs button{padding:0 12px!important;font-size:14px!important;min-height:44px!important}
+ /* 2 · Botões "…" com alvo de 44 px */
+ #notch[data-tab="radio"] #view .rad-todas:not(.lista) .rad-mais{width:44px!important;height:44px!important;min-width:44px!important}
+ /* 3 · Espaço no fim da página para a pílula não cobrir a última linha */
+ #notch[data-tab="radio"] #view .rad-menu > section.mus-main{padding-bottom:180px!important}
+ /* 5 · "Ouça agora" como fileira de emissoras */
+ #notch[data-tab="radio"] #view .rad-agora-card{display:none!important}
+ #notch[data-tab="radio"] #view .rad-agora-trilho{display:flex;gap:16px;overflow-x:auto;padding:4px 2px 12px;scrollbar-width:none}
+ #notch[data-tab="radio"] #view .rad-agora-tile{flex:0 0 200px;background:#FFFFFF;border:0;border-radius:22px;padding:14px;text-align:left;box-shadow:0 2px 10px rgba(0,0,0,.08);color:#1D1D1F;cursor:pointer;min-height:220px;display:flex;flex-direction:column;gap:6px}
+ #notch[data-tab="radio"] #view .rad-agora-tile-logo{width:120px;height:120px;border-radius:26px;background:#F2F2F7;display:flex;align-items:center;justify-content:center;overflow:hidden;margin-bottom:6px;font-size:40px;font-weight:800;color:#1D1D1F}
+ #notch[data-tab="radio"] #view .rad-agora-tile-logo>span{display:block;width:100%;height:100%;background-size:contain;background-repeat:no-repeat;background-position:center}
+ #notch[data-tab="radio"] #view .rad-agora-tile b{font-size:15px;font-weight:600;color:#1D1D1F;line-height:1.2;overflow:hidden;text-overflow:ellipsis;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}
+ #notch[data-tab="radio"] #view .rad-agora-tile .sub{font-size:13px;color:#6E6E73}
+ #notch[data-tab="radio"] #view .rad-agora-tile:focus-visible{outline:3px solid #0071E3;outline-offset:3px}
+}
+
+/* ===================================================================
+   Cartões de estação (computador e celular): logo grande em destaque, cor só numa faixa superior
+   (o iPad tem regras próprias, com cartões brancos)
+   =================================================================== */
+@media (pointer:fine), (max-width:699px){
+ /* Cartão: faixa colorida só no topo, com a logo; o restante fica escuro neutro para o nome */
+ #notch[data-tab="radio"] #view .rad-destaques .rad-card,
+ #notch[data-tab="radio"] #view .rad-todas:not(.lista) .rad-card{background:linear-gradient(180deg,var(--rc,#555) 0%,var(--rc,#555) 44%,#1D1D1F 44%,#2A2A2E 100%)!important;min-height:250px!important;height:auto!important;justify-content:flex-end!important;align-items:flex-start!important;padding:14px!important;color:#FFFFFF!important}
+ /* Logo grande, centralizada na faixa colorida, em caixa branca */
+ #notch[data-tab="radio"] #view .rad-destaques .rad-card .rad-logo:not(.sem),
+ #notch[data-tab="radio"] #view .rad-todas:not(.lista) .rad-card .rad-logo:not(.sem){position:absolute!important;top:50%!important;left:50%!important;transform:translate(-50%,-72%)!important;width:112px!important;height:112px!important;min-width:112px!important;flex:0 0 112px!important;border-radius:24px!important;background-color:#FFFFFF!important;background-size:contain!important;background-repeat:no-repeat!important;background-position:center!important;padding:10px!important;box-shadow:0 6px 18px rgba(0,0,0,.25)!important;margin:0!important}
+ /* Emissora sem logo: inicial grande dentro da mesma caixa */
+ #notch[data-tab="radio"] #view .rad-destaques .rad-card .rad-logo.sem,
+ #notch[data-tab="radio"] #view .rad-todas:not(.lista) .rad-card .rad-logo.sem{position:absolute!important;top:50%!important;left:50%!important;transform:translate(-50%,-72%)!important;width:112px!important;height:112px!important;min-width:112px!important;flex:0 0 112px!important;border-radius:24px!important;background:#FFFFFF!important;color:#1D1D1F!important;font-size:2.6rem!important;font-weight:800!important;display:flex!important;align-items:center!important;justify-content:center!important;box-shadow:0 6px 18px rgba(0,0,0,.25)!important;margin:0!important}
+ /* Nome e gênero na área escura, abaixo da faixa colorida */
+ #notch[data-tab="radio"] #view .rad-destaques .rad-card b,
+ #notch[data-tab="radio"] #view .rad-todas:not(.lista) .rad-card b{color:#FFFFFF!important;font-size:16px!important;font-weight:700!important;line-height:1.2!important;align-self:stretch;margin-top:auto}
+ #notch[data-tab="radio"] #view .rad-destaques .rad-card .sub,
+ #notch[data-tab="radio"] #view .rad-todas:not(.lista) .rad-card .sub{color:rgba(255,255,255,.78)!important;font-size:13px!important;align-self:stretch}
+ /* Marcadores (favorita e "…") ficam por cima da faixa colorida, sem atrapalhar a logo */
+ #notch[data-tab="radio"] #view .rad-destaques .rad-card .rad-fav-marca,
+ #notch[data-tab="radio"] #view .rad-todas:not(.lista) .rad-card .rad-fav-marca{top:8px!important;left:8px!important;right:auto!important}
+}
+@media (pointer:fine), (max-width:699px){
+ #notch[data-tab="radio"] #view .rad-destaques .rad-card .rad-logo.sem *,
+ #notch[data-tab="radio"] #view .rad-todas:not(.lista) .rad-card .rad-logo.sem *{display:inline-block!important;color:#1D1D1F!important;opacity:1!important}
+ #notch[data-tab="radio"] #view .rad-destaques .rad-card .rad-logo.sem svg,
+ #notch[data-tab="radio"] #view .rad-todas:not(.lista) .rad-card .rad-logo.sem svg{width:44px!important;height:44px!important}
+}
+
+/* ===================================================================
+   Pendentes desta rodada: design (blocos 2 e 3) e lista do iPad
+   =================================================================== */
+/* Bloco 2 · Pílula de reprodução mais leve: vidro claro, altura menor, controles de 40 px */
+#notch[data-tab="radio"] ~ .rad-flutuante,
+.rad-flutuante{background:rgba(255,255,255,.78)!important;color:#1D1D1F!important;border:1px solid rgba(0,0,0,.06)!important;box-shadow:0 6px 20px rgba(0,0,0,.10)!important;min-height:56px!important;backdrop-filter:blur(20px) saturate(160%)!important;-webkit-backdrop-filter:blur(20px) saturate(160%)!important}
+.rad-flutuante .rf-txt b{color:#1D1D1F!important}
+.rad-flutuante .rf-txt span{color:#6E6E73!important}
+.rad-flutuante .rf-b{width:40px!important;height:40px!important;min-width:40px!important;color:#1D1D1F!important;background:transparent!important}
+.rad-flutuante .rf-play{background:#0071E3!important;color:#FFFFFF!important}
+.rad-flutuante .rf-info{color:#1D1D1F!important}
+/* Bloco 2 · Três tipos de botão: principal (azul), secundário (contorno) e ícone (círculo) */
+#notch[data-tab="radio"] #view .chip{min-height:40px;border-radius:999px;border:1px solid #D1D1D6;background:#FFFFFF;color:#1D1D1F;font-weight:600}
+#notch[data-tab="radio"] #view .rad-agora-btn,#notch[data-tab="radio"] #view .rad-dica-ok{background:#0071E3!important;color:#FFFFFF!important;border:0!important}
+#notch[data-tab="radio"] #view .rad-mais,#notch[data-tab="radio"] #view .rad-seta{border-radius:50%!important;background:#FFFFFF!important;color:#1D1D1F!important;border:0!important;box-shadow:0 1px 4px rgba(0,0,0,.12)!important}
+/* Bloco 2 · Ícones de traço único e constante */
+#notch[data-tab="radio"] #view svg[fill="none"],.rad-flutuante svg[fill="none"]{stroke-width:1.8!important}
+/* Bloco 3 · No celular, o conteúdo tem espaço suficiente para a pílula não cobrir o fim da página */
+@media (max-width:640px){
+ #notch[data-tab="radio"] #view .rad-menu > section.mus-main{padding-bottom:160px!important}
+}
+/* Lista do iPad (toque, largura de tablet) */
+@media (min-width:700px) and (max-width:1400px) and (pointer:coarse){
+ /* 4 · Explore por gênero com cartões grandes */
+ #notch[data-tab="radio"] #view .rad-gen-tabs{gap:16px!important}
+ #notch[data-tab="radio"] #view .rad-gen-tabs .chip{width:200px!important;height:132px!important;min-height:132px!important;border-radius:22px!important;font-size:20px!important}
+ /* 7 · Sem o título "Rádio" repetido: a barra superior já identifica a seção */
+ #notch[data-tab="radio"] #view .rad-titulo-grande{display:none!important}
+ /* 9 · Nenhuma favorita: uma linha só, sem a caixa grande */
+ #notch[data-tab="radio"] #view .rad-favs-home .rad-vazio{flex-direction:row!important;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:12px;padding:12px 16px!important;text-align:left!important}
+ #notch[data-tab="radio"] #view .rad-favs-home .rad-vazio p{margin:0!important}
+}
+/* Gerenciar: a tela mostra só o título e as seções de gerenciamento (a classe é ligada pelo código) */
+#notch.rad-modo-ger[data-tab="radio"] #view .rad-menu > section.mus-main > :not(details):not(.rad-titulo-grande){display:none!important}
+
+/* ===================================================================
+   Pendências desta rodada
+   =================================================================== */
+/* Navegação com uma só forma: a barra lateral é o caminho principal; os atalhos "Ver todas" dos cabeçalhos saem */
+#notch[data-tab="radio"] #view .rad-sec-head .chip{display:none!important}
+/* Filtros por país e idioma: chips discretos, com o ativo destacado */
+#notch[data-tab="radio"] #view .rad-filtro-pi{margin:8px 0 12px}
+#notch[data-tab="radio"] #view .rad-filtro-pi .chip{min-height:36px;font-size:14px}
+/* Pílula sobre o conteúdo no celular: mais compacta e com mais espaço no fim da página */
+@media (max-width:640px){
+ .rad-flutuante{min-height:52px!important;padding:4px 6px!important}
+ #notch[data-tab="radio"] #view .rad-menu > section.mus-main{padding-bottom:200px!important}
 }
