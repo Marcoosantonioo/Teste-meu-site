@@ -593,8 +593,7 @@ agendar(async()=>{if(!S.tok||S.tab!=='music'||!S.open)return;const d=await spApi
  const chave=d.item.id+'|'+d.is_playing;if(chave!==spUltimaFaixa){spUltimaFaixa=chave;spSync();spSugAtualizar()}else if(S.m){S.m.pos=Math.round((d.progress_ms||0)/1000)}},2000);
 
 /* Playlists: busca no Spotify pelo artista atual (não são recomendações personalizadas) */
-function plsSection(){const a=(S.m.list[0]||{}).a||'',q=a.split(',')[0].trim();
- return `<details class="dt" id="pls"><summary>Playlists sugeridas</summary><p class="sub">Busca no Spotify por "${esc(q||'artista atual')}". Não são recomendações personalizadas do Spotify.</p><div id="plsres" aria-live="polite"></div></details>`}
+
 async function plsLoad(){const a=(S.m.list[0]||{}).a||'',q=a.split(',')[0].trim()||'lofi';const out=$('#plsres');if(!out)return;if(!S.tok){out.textContent='Conecte ao Spotify para buscar playlists.';return}out.textContent='Buscando…';
  const r=await spApi('/search?'+new URLSearchParams({q,type:'playlist',limit:'5'}));
  if(S.err||!r){out.textContent='Não foi possível buscar playlists agora.';return}
@@ -2114,15 +2113,15 @@ document.addEventListener('click',e=>{const t=e.target.closest&&e.target.closest
    if(a==='musSec'){S.musSec=t.dataset.s;S.musBusca='';view();return}
  if(a==='musAbrirPl'){S.musPlId=t.dataset.id;S.musPlCtx=t.dataset.uri;S.musPlKind='playlist';S.musSec='faixas';view();return}
  if(a==='musAbrirItem'){S.musPlId=t.dataset.id;S.musPlCtx=t.dataset.uri;S.musPlKind='album';S.musSec='faixas';view();return}
- if(a==='musTocarContexto'){const uri=t.dataset.uri;if(!uri)return;spApi(spPlayPath(),{method:'PUT',headers:{'Content-Type':'application/json'},body:JSON.stringify({context_uri:uri})}).then(()=>{if(S.err)spFail('Não foi possível tocar. Verifique o aparelho ativo.');else{S.musTela='player';S.m.play=true}view()});return}
- if(a==='musLetraAtalho'){S.musTela='player';view();const ld=$('#lyrdet');if(ld)ld.open=true;return}
+ if(a==='musTocarContexto'){const uri=t.dataset.uri;if(!uri)return;spApi(spPlayPath(),{method:'PUT',headers:{'Content-Type':'application/json'},body:JSON.stringify({context_uri:uri})}).then(()=>{if(S.err)spFail('Não foi possível tocar. Verifique o aparelho ativo.');else{S.m.play=true}view()});return}
+ if(a==='musLetraAtalho'){view();const ld=$('#lyrdet');if(ld)ld.open=true;return}
  if(a==='musVoltar'){S.musSec='playlists';view();return}
- if(a==='musTocarFaixa'){const ctx=t.dataset.uri;const k=+t.dataset.k;spApi(spPlayPath(),{method:'PUT',headers:{'Content-Type':'application/json'},body:JSON.stringify({context_uri:ctx,offset:{position:k}})}).then(()=>{if(S.err)spFail('Não foi possível tocar. Verifique o aparelho ativo.');else{S.musTela='player';S.m.play=true}view()});return}
- if(a==='musFaixaFila'){const uri=t.dataset.uri;if(!uri)return;spApi(spPlayPath(),{method:'PUT',headers:{'Content-Type':'application/json'},body:JSON.stringify({uris:[uri]})}).then(()=>{if(S.err)spFail('Não foi possível tocar. Verifique o aparelho ativo.');else{S.musTela='player';S.m.play=true}view()});return}
- if(a==='musPlayer'){S.musTela='player';view();return}
+ if(a==='musTocarFaixa'){const ctx=t.dataset.uri;const k=+t.dataset.k;spApi(spPlayPath(),{method:'PUT',headers:{'Content-Type':'application/json'},body:JSON.stringify({context_uri:ctx,offset:{position:k}})}).then(()=>{if(S.err)spFail('Não foi possível tocar. Verifique o aparelho ativo.');else{S.m.play=true}view()});return}
+ if(a==='musFaixaFila'){const uri=t.dataset.uri;if(!uri)return;spApi(spPlayPath(),{method:'PUT',headers:{'Content-Type':'application/json'},body:JSON.stringify({uris:[uri]})}).then(()=>{if(S.err)spFail('Não foi possível tocar. Verifique o aparelho ativo.');else{S.m.play=true}view()});return}
+ if(a==='musPlayer'){view();return}
  if(a==='musTela'){S.musTela=t.dataset.t;view();return}
  if(a==='musFilaAtalho'){S.musTela='menu';S.musSec='fila';S.musBusca='';view();return}
- if(a==='musMaisAtalho'){S.musTela='player';S.musMaisOpen=true;view();return}
+ if(a==='musMaisAtalho'){S.musMaisOpen=true;view();return}
  if(a==='musVolAtalho'){S.musVolOpen=!S.musVolOpen;view();return}
  if(a==='musCurtidas'){S.musSec='musicas';S.musBusca='';view();return}
  if(a==='musMenu'){S.musTela='menu';view();return}
@@ -2388,7 +2387,7 @@ async function musCarregarRec(){if(!S.tok||S.musRecAt)return;S.musRecAt=Date.now
  S.musRec=out;if(S.tab==='music')view()}
 async function musCarregarFaixas(id,kind){S.musFaixas=S.musFaixas||{};if(S.musFaixas[id])return;const path=kind==='album'?'/albums/'+id+'/tracks?limit=50':'/playlists/'+id+'/tracks?limit=100';const r=await spApi(path);
  S.musFaixas[id]=(r&&Array.isArray(r.items))?r.items.map(x=>x&&(x.track||x)).filter(t=>t&&t.uri):[]}
-function musCarregarHistorico(){if(!S.tok||S.musHistAt)return;S.musHistAt=Date.now();spApi('/me/player/recently-played?limit=20').then(r=>{S.musHist=(r&&Array.isArray(r.items))?r.items.map(it=>it&&it.track).filter(t=>t&&t.uri):[];if(S.tab==='music'&&S.musTela==='player')view()})}
+
 function musCapaUrl(o){return (o&&o.album&&o.album.images&&o.album.images[0]&&o.album.images[0].url)||(o&&o.images&&o.images[0]&&o.images[0].url)||''}
 function musMenuHtml(){const sec=S.musSec||'playlists';const q=livNorm(S.musBusca||'');
 const icoM=(d)=>'<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">'+d+'</svg>';
@@ -2409,31 +2408,17 @@ const icoM=(d)=>'<svg viewBox="0 0 24 24" width="18" height="18" fill="none" str
  return '<div class="mus-menu"><aside class="mus-glass mus-side" aria-label="Biblioteca"><h2 class="mus-h">Biblioteca</h2><nav class="mus-navs">'+nav+'</nav></aside><section class="mus-glass mus-main" aria-label="'+esc(titulo)+'"><h3 class="mus-h">'+esc(titulo)+'</h3>'+corpo+'</section></div>'}
 /* Carrossel 3D da tela de reprodução: 2 faixas anteriores à esquerda, a atual no centro e 2 próximas à direita */
 const MUS_DEMO_FAIXAS=[{t:'Sounds of Summer',a:'The Beach Boys',c:'#e8a33d'},{t:'Blue Jean',a:'Lo-fi Beats',c:'#3d6f9e'},{t:'Kakorro',a:'The Beach Boys',c:'#b84a5f'},{t:'F1 Theme',a:'Adam Tyler',c:'#c0392b'}];
-function musCartaoHtml(o,d){const a=Math.abs(d);const tx=d*(a===0?0:(a===1?92:150)),tz=a===0?0:(a===1?-55:-120),ry=(d===0?0:(d<0?1:-1)*(a===1?26:34)),sc=a===0?1:(a===1?0.9:0.8),op=a===0?1:(a===1?0.95:0.75),z=3-a;
- const img=o.img||musCapaUrl(o);const titulo=o.t||o.name||'';const artista=o.a||(o.artists&&o.artists[0]&&o.artists[0].name)||'';
- const capa=img?'<span class="cf-img" style="background-image:url(\''+esc(img)+'\')" aria-hidden="true"></span>':'<span class="cf-img" style="background:'+esc(o.c||'#555')+'" aria-hidden="true"></span>';
- return '<div class="cf-card'+(a===0?' cf-atual':'')+'" style="transform:translate(-50%,-50%) translateX('+tx+'px) translateZ('+tz+'px) rotateY('+ry+'deg) scale('+sc+');opacity:'+op+';z-index:'+z+'">'+capa+'<span class="cf-meta"><b>'+esc(titulo)+'</b><span>'+esc(artista)+'</span></span></div>'}
-function musCarrosselHtml(tr,anteriores,proximas){
- let ant=anteriores,prox=proximas;if(!ant.length&&!prox.length&&!S.tok){ant=MUS_DEMO_FAIXAS.slice(0,2);prox=MUS_DEMO_FAIXAS.slice(2,4)}
- const cartoes=[...ant.slice(0,2).map((o,k)=>musCartaoHtml(o,-(k+1))),...prox.slice(0,2).map((o,k)=>musCartaoHtml(o,k+1)),musCartaoHtml({t:tr.t,a:tr.a,img:tr.img,c:tr.img?'':'linear-gradient(160deg,#f6b26b 0%,#c8553d 100%)'},0)];
- return '<div class="mus-stage cf-stage" aria-label="Faixas próximas">'+cartoes.join('')+'</div>'}
-function musPlayerHtml(tr,m){
-  musCarregarHistorico();const atualUri=(S.m.list[S.m.i]||{}).uri;const anteriores=(S.musHist||[]).filter(t=>t.uri!==atualUri).slice(0,2);const proximas=(S.queue||[]).slice(0,2);
-  const palco=musCarrosselHtml(tr,anteriores,proximas);
- return '<div class="mus-player"><button type="button" class="chip" data-a="musMenu">‹ Menu de música</button>'+palco+
-  '<div class="mus-info"><b>'+esc(tr.t||'Nada tocando')+'</b><span class="sub">'+esc(tr.a||'')+'</span></div>'+
-  '<div class="np-state" role="status">'+(!S.tok?(m.play?'Simulação em andamento':'Simulação pausada'):m.play?'Tocando':((S.devs||[]).some(x=>x.is_active)?(m.pos>0?'Pausada':'Última música ouvida'):'Nenhuma reprodução ativa'))+'</div>'+
-  '<div class="prog"><span id="mpos">'+fmt(m.pos)+'</span><input class="seek" id="mseek" type="range" min="0" max="'+(tr.d||0)+'" step="1" value="'+m.pos+'" aria-label="Posição da faixa" aria-valuetext="'+fmt(m.pos)+' de '+fmt(tr.d||0)+'" style="--p:'+((tr.d?m.pos/tr.d*100:0).toFixed(1))+'%"><span id="mdur">'+fmt(tr.d||0)+'</span></div>'+
-  '<div class="ctrl"><button class="ib" data-a="shuf" aria-pressed="'+m.shuf+'" aria-label="Aleatório">'+ic('shuf')+'</button><button class="ib" data-a="rep" aria-pressed="'+m.rep+'" aria-label="'+(!m.rep?'Repetição desligada':(m.repState==='track'?'Repetir faixa':'Repetir lista'))+'">'+ic('rep')+'</button>'+(S.tok?'<button class="ib sm like" data-a="like" aria-pressed="'+!!m.liked+'" aria-label="Favoritar faixa">'+ic(m.liked?'heartf':'heart')+'</button>':'')+'</div>'+
-  '<details class="dt" id="musMais" style="margin:0.5rem 0"><summary>Mais opções e outras seções</summary>'+plsSection()+'</details></div>'}
+
+
+
 /* Ícones da barra da Música (Letra, Fila e três pontos) */
 function musIcone(path){return '<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">'+path+'</svg>'}
 function musIcoBtn(a,rotulo,icone){return '<button type="button" class="chip mus-ico" data-a="'+a+'" aria-label="'+rotulo+'" title="'+rotulo+'">'+icone+'</button>'}
 function musPontosIcone(){return musIcone('<circle cx="5" cy="12" r="1.6" fill="currentColor"/><circle cx="12" cy="12" r="1.6" fill="currentColor"/><circle cx="19" cy="12" r="1.6" fill="currentColor"/>')}
 function musBarraHtml(tr,m){const pct=(tr.d?m.pos/tr.d*100:0).toFixed(1);return '<div class="mus-bar" role="region" aria-label="Reprodução"><button type="button" class="mus-barra-capa" data-a="musPlayer" aria-label="Abrir tela de reprodução">'+(tr.img?'<span style="background-image:url(\''+esc(tr.img)+'\')" aria-hidden="true"></span>':'')+'</button><div class="mus-barra-txt"><b>'+esc(tr.t||'Nada tocando')+'</b><span class="sub">'+esc(tr.a||'')+'</span><button type="button" class="mus-ponto" data-a="musMaisAtalho" aria-label="Mais opções" title="Mais opções">'+musPontosIcone()+'</button></div><div class="mus-barra-ctl"><button class="ib" data-a="prev" aria-label="Faixa anterior">'+ic('prev')+'</button><button class="ib big" data-a="play" aria-label="'+(m.play?'Pausar':'Tocar')+'">'+ic(m.play?'pause':'play')+'</button><button class="ib" data-a="next" aria-label="Próxima faixa">'+ic('next')+'</button></div>'+musIcoBtn('musLetraAtalho','Letra',musIcone('<path d="M21 12a8 8 0 0 1-11.6 7.1L4 20l1-4.2A8 8 0 1 1 21 12z"/>'))+musIcoBtn('musFilaAtalho','Fila',musIcone('<path d="M4 6h12M4 12h12M4 18h8"/><path d="M17 15v6M14 18h6"/>'))+'<button type="button" class="mus-vol" data-a="musMaisAtalho" aria-label="Volume e mais opções" title="Volume e mais opções"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M11 5L6 9H2v6h4l5 4V5z"/><path d="M15.5 8.5a5 5 0 0 1 0 7"/></svg></button><div class="mus-barra-prog" id="mbarprog" aria-hidden="true"><span style="width:'+pct+'%"></span></div></div>'}
-function musDots(t){return '<div class="rad-dots" role="tablist" aria-label="Telas da música">'+[['menu','Biblioteca'],['player','Reprodução']].map(([k,l])=>'<button type="button" role="tab" class="rad-dot'+(t===k?' on':'')+'" data-a="musTela" data-t="'+k+'" aria-selected="'+(t===k)+'" aria-label="'+l+'"></button>').join('')+'</div>'}
+function musDots(t){return ''}
 function musicoHtml(){const m=S.m,tr=m.list[m.i]||{t:'',a:'',al:'',d:0,img:''};
- const tela=S.musTela||'menu';const corpo=tela==='player'?musPlayerHtml(tr,m):musMenuHtml();
+ const tela=S.musTela||'menu';const corpo=musMenuHtml();
  return '<section class="npc mus-root" aria-label="Música" style="'+musFundo()+'"><div class="mus-fundo-ctl"><label class="chip mus-fundo-btn">Imagem de fundo<input id="musBgFile" type="file" accept="image/*" class="sr"></label>'+(S.musBgImg||ls.get('mus_bg')?'<button type="button" class="chip" data-a="musBgRemover">Usar fundo automático</button>':'')+'</div>'+(S.tok?'':'<div class="sp-box" role="note" style="margin:0 0 0.6rem"><b>Modo de demonstração</b><p class="sub" style="margin:0.25rem 0">Conecte o Spotify para ouvir e controlar suas músicas.</p></div>')+corpo+spDev()+spBox()+musBarraHtml(tr,m)+musDots(tela)+'</section>'}
 /* ações da nova aba Música */
 document.addEventListener('change',e=>{const t2=e.target;if(!t2)return;
@@ -2603,7 +2588,7 @@ function corAjustes(){if(S.tab!=='set')return;const v=$('#view');if(!v||v.queryS
  box.querySelector('#corFundoOutra').addEventListener('change',e=>{ls.set('app_cor_fundo',e.target.value);corAplicar();view()});
  box.querySelector('#corLetraOutra').addEventListener('change',e=>{ls.set('app_cor_letra',e.target.value);corAplicar();view()});
 }
-function musCapaNaCapsula(){document.querySelectorAll('#view .mus-bar').forEach(b=>{const capa=b.querySelector(':scope > .mus-barra-capa'),txt=b.querySelector(':scope > .mus-barra-txt'),prog=b.querySelector(':scope > #mbarprog');if(capa&&txt&&capa.parentElement!==txt)txt.prepend(capa);if(prog&&txt&&prog.parentElement!==txt)txt.appendChild(prog)})}
+function musCapaNaCapsula(){/* a capa e o progresso ficam como filhos diretos da barra (layout em uma linha) */}
 (function setasObservadas(){const v=document.getElementById('view');const acompanha=()=>{navBaixoMontar();RADIO.radFimMontar();musCapaNaCapsula();musAjustesBarra();musCurtidasFixo();RADIO.radFundoAplicar();RADIO.radBarraAjustes();RADIO.radLayoutAjustes();RADIO.radOrdemPagina($('#view'));RADIO.radModoBusca($('#view'));transpAjustes();corAjustes();corAplicar()};acompanha();if(v)new MutationObserver(acompanha).observe(v,{childList:true});})();
 /* Gesto de arrastar: esquerda = próxima aba, direita = aba anterior (ignora listas com rolagem lateral e campos) */
 (function gestoAbas(){let x0=0,y0=0,t0=0,ativo=false;
