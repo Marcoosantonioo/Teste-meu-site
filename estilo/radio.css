@@ -810,3 +810,11 @@ html .notch[data-tab="radio"] .sub,html .notch[data-tab="radio"] .dt summary,htm
  .rad-flutuante{min-height:52px!important;padding:4px 6px!important}
  #notch[data-tab="radio"] #view .rad-menu > section.mus-main{padding-bottom:200px!important}
 }
+
+/* Logo ocupando a largura do cartão (menos a margem interna), mantendo o formato quadrado */
+@media (pointer:fine), (max-width:699px){
+ #notch[data-tab="radio"] #view .rad-destaques .rad-card .rad-logo:not(.sem),
+ #notch[data-tab="radio"] #view .rad-todas:not(.lista) .rad-card .rad-logo:not(.sem),
+ #notch[data-tab="radio"] #view .rad-destaques .rad-card .rad-logo.sem,
+ #notch[data-tab="radio"] #view .rad-todas:not(.lista) .rad-card .rad-logo.sem{width:calc(100% - 28px)!important;min-width:0!important;max-width:calc(100% - 28px)!important;height:auto!important;aspect-ratio:1/1!important;flex:none!important}
+}
