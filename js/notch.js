@@ -2588,8 +2588,17 @@ function corAjustes(){if(S.tab!=='set')return;const v=$('#view');if(!v||v.queryS
  box.querySelector('#corFundoOutra').addEventListener('change',e=>{ls.set('app_cor_fundo',e.target.value);corAplicar();view()});
  box.querySelector('#corLetraOutra').addEventListener('change',e=>{ls.set('app_cor_letra',e.target.value);corAplicar();view()});
 }
+/* Música · layout: status do Spotify no cabeçalho e sanfonas agrupadas em Fila, Descobrir e Opções (idempotente) */
+function musLayoutTela(){const v=document.getElementById('view');if(!v||S.tab!=='music')return;
+ const h1=v.querySelector('h1'),sp=v.querySelector('.sp-box');
+ if(h1&&sp&&h1.nextElementSibling!==sp)h1.after(sp);
+ const dets=[...v.querySelectorAll('details.dt')];
+ if(dets.length&&!v.querySelector('.mus-grupo')){
+  const grupos=[['Fila',['Buscar e adicionar à fila','Próximas na fila']],['Descobrir',['Sugestões de playlists','Mais ouvidos','Faixas salvas','Histórico de faixas']],['Opções e letra',['Mais opções','Letra']]];
+  grupos.forEach(([titulo,nomes])=>{const itens=dets.filter(d=>{const s=d.querySelector('summary');return s&&nomes.includes(s.textContent.trim())});if(!itens.length)return;const g=document.createElement('section');g.className='mus-grupo';g.innerHTML='<h3 class="mus-grupo-tit">'+titulo+'</h3>';itens[0].before(g);itens.forEach(d=>g.appendChild(d))});
+ }}
 function musCapaNaCapsula(){/* a capa e o progresso ficam como filhos diretos da barra (layout em uma linha) */}
-(function setasObservadas(){const v=document.getElementById('view');const acompanha=()=>{navBaixoMontar();RADIO.radFimMontar();musCapaNaCapsula();musAjustesBarra();musCurtidasFixo();RADIO.radFundoAplicar();RADIO.radBarraAjustes();RADIO.radLayoutAjustes();RADIO.radOrdemPagina($('#view'));RADIO.radModoBusca($('#view'));transpAjustes();corAjustes();corAplicar()};acompanha();if(v)new MutationObserver(acompanha).observe(v,{childList:true});})();
+(function setasObservadas(){const v=document.getElementById('view');const acompanha=()=>{navBaixoMontar();RADIO.radFimMontar();musCapaNaCapsula();musLayoutTela();musAjustesBarra();musCurtidasFixo();RADIO.radFundoAplicar();RADIO.radBarraAjustes();RADIO.radLayoutAjustes();RADIO.radOrdemPagina($('#view'));RADIO.radModoBusca($('#view'));transpAjustes();corAjustes();corAplicar()};acompanha();if(v)new MutationObserver(acompanha).observe(v,{childList:true});})();
 /* Gesto de arrastar: esquerda = próxima aba, direita = aba anterior (ignora listas com rolagem lateral e campos) */
 (function gestoAbas(){let x0=0,y0=0,t0=0,ativo=false;
  const ignora=alvo=>{for(let e=alvo;e&&e.id!=='view';e=e.parentElement){if(!e.tagName)continue;const tg=e.tagName;if(tg==='INPUT'||tg==='TEXTAREA'||tg==='SELECT'||tg==='CANVAS'||e.isContentEditable)return true;const cs=getComputedStyle(e);if(/(auto|scroll)/.test(cs.overflowX)&&e.scrollWidth>e.clientWidth+2)return true}return false};
