@@ -1440,3 +1440,54 @@ body.dev-computador #quick{top:auto!important;bottom:calc(4.75rem + env(safe-are
 /* Título da aba com a mesma largura e o mesmo alinhamento do conteúdo */
 #notch[data-tab="music"] #view h1,#notch[data-tab="music"] #view .tela-titulo{max-width:1240px!important;margin-left:auto!important;margin-right:auto!important;width:100%!important;box-sizing:border-box!important}
 @media (max-width:640px){#notch[data-tab="music"] #view h1,#notch[data-tab="music"] #view .tela-titulo{max-width:100%!important}}
+
+/* ===================================================================
+   Música · layout (itens 1 a 6 da análise)
+   =================================================================== */
+/* 1 · Uma só coluna para a aba inteira: título, biblioteca, busca, sanfonas e pílula ocupam a mesma largura */
+#notch[data-tab="music"] #view{max-width:1240px!important;width:100%!important;margin-left:auto!important;margin-right:auto!important;box-sizing:border-box!important;padding-left:16px!important;padding-right:16px!important}
+#notch[data-tab="music"] #view .mus-root{max-width:100%!important;width:100%!important}
+/* 2 · Biblioteca com largura fixa e legível (240 px), sem rótulos quebrando em três linhas */
+#notch[data-tab="music"] #view .mus-menu{grid-template-columns:240px minmax(0,1fr)!important;gap:16px!important}
+#notch[data-tab="music"] #view .mus-side{width:auto!important;min-width:0!important}
+/* 3 · Biblioteca e conteúdo com a mesma altura (esticados na linha da grade) */
+#notch[data-tab="music"] #view .mus-menu{align-items:stretch!important}
+#notch[data-tab="music"] #view .mus-side,#notch[data-tab="music"] #view .mus-main{align-self:stretch!important;height:auto!important}
+/* 4 · Álbuns e playlists em grade responsiva, ocupando a largura do cartão */
+#notch[data-tab="music"] #view .mus-grid{display:grid!important;grid-template-columns:repeat(auto-fill,minmax(150px,1fr))!important;gap:16px!important;align-items:start!important}
+#notch[data-tab="music"] #view .mus-grid > .mus-card{width:auto!important;max-width:none!important;min-width:0!important}
+#notch[data-tab="music"] #view .mus-grid .mus-capa{width:100%!important;height:auto!important;aspect-ratio:1/1!important}
+/* 5 · Busca unificada: campo e seleção de tipo lado a lado, botão alinhado ao campo */
+#notch[data-tab="music"] #view form.add{display:grid!important;grid-template-columns:minmax(0,1fr) 220px!important;gap:8px 10px!important;align-items:center!important}
+#notch[data-tab="music"] #view form.add > select{grid-column:2!important;grid-row:1!important;width:100%!important;margin:0!important}
+#notch[data-tab="music"] #view form.add > p.sub{grid-column:1!important;grid-row:1!important;margin:0!important}
+#notch[data-tab="music"] #view form.add > input{grid-column:1!important;grid-row:2!important;width:100%!important;margin:0!important}
+#notch[data-tab="music"] #view form.add > button{grid-column:2!important;grid-row:2!important;justify-self:stretch!important;margin:0!important}
+/* 6 · Pílula de reprodução como bloco próprio: largura da coluna, título completo e progresso visível */
+#notch[data-tab="music"] #view .mus-bar{width:100%!important;max-width:none!important;margin:12px 0!important;border-radius:18px!important}
+#notch[data-tab="music"] #view .mus-barra-txt b{white-space:normal!important;overflow:visible!important;text-overflow:clip!important}
+#notch[data-tab="music"] #view .mus-barra-prog{height:4px!important;opacity:1!important}
+@media (max-width:700px){
+ #notch[data-tab="music"] #view{padding-left:10px!important;padding-right:10px!important}
+ #notch[data-tab="music"] #view .mus-menu{grid-template-columns:minmax(0,1fr)!important}
+ #notch[data-tab="music"] #view .mus-grid{grid-template-columns:repeat(auto-fill,minmax(120px,1fr))!important}
+ #notch[data-tab="music"] #view form.add{grid-template-columns:minmax(0,1fr)!important}
+ #notch[data-tab="music"] #view form.add > select,#notch[data-tab="music"] #view form.add > p.sub,#notch[data-tab="music"] #view form.add > input,#notch[data-tab="music"] #view form.add > button{grid-column:1!important;grid-row:auto!important}
+}
+
+/* ===================================================================
+   Música · itens 7 a 11 (hierarquia, alinhamento, agrupamento, status e textos)
+   =================================================================== */
+/* 7 · Hierarquia: títulos de seção maiores e mais fortes */
+#notch[data-tab="music"] #view .mus-main h2,#notch[data-tab="music"] #view .mus-main h3{font-size:19px!important;font-weight:700!important;line-height:1.25!important;margin-bottom:6px!important}
+/* 8 · Título alinhado com a borda dos cartões */
+#notch[data-tab="music"] #view h1{padding-left:12px!important;padding-right:12px!important}
+/* 9 · Sanfonas agrupadas: cada grupo com um rótulo discreto */
+#notch[data-tab="music"] #view .mus-grupo{margin:14px 0 4px!important;display:block!important}
+#notch[data-tab="music"] #view .mus-grupo-tit{font-size:13px!important;font-weight:700!important;color:#6E6E73!important;text-transform:uppercase!important;letter-spacing:.06em!important;margin:0 0 6px 4px!important}
+/* 10 · Status do Spotify no cabeçalho, em linha com o botão Desconectar */
+#notch[data-tab="music"] #view .sp-box{display:flex!important;align-items:center!important;justify-content:space-between!important;gap:12px!important;margin:4px 12px 12px!important}
+#notch[data-tab="music"] #view .sp-box .sub{font-size:13px!important;color:#6E6E73!important}
+/* 11 · Textos com tamanho mínimo de 13 px e cor com contraste adequado */
+#notch[data-tab="music"] #view .mus-card > span,#notch[data-tab="music"] #view .mus-card > div:not(.mus-capa){font-size:13px!important;color:#6E6E73!important}
+#notch[data-tab="music"] #view form.add > p.sub,#notch[data-tab="music"] #view .sub{font-size:13px!important;color:#6E6E73!important}
