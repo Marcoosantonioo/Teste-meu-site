@@ -1417,3 +1417,26 @@ body.dev-computador #quick{top:auto!important;bottom:calc(4.75rem + env(safe-are
 #notch[data-tab="music"] #view .mus-bar .mus-barra-txt{flex-flow:column nowrap!important;flex-direction:column!important;background:transparent!important;border-radius:0!important;padding:0!important;color:#1D1D1F!important;box-shadow:none!important}
 #notch[data-tab="music"] #view .mus-bar .mus-barra-txt > b,#notch[data-tab="music"] #view .mus-bar .mus-barra-txt > .sub{color:inherit!important;display:block!important}
 #notch[data-tab="music"] #view .mus-bar .mus-barra-txt,#notch[data-tab="music"] #view .mus-bar .mus-barra-txt > b,#notch[data-tab="music"] #view .mus-bar .mus-barra-txt > .sub{text-align:left!important}
+
+/* ===================================================================
+   Música · layout organizado em telas largas e legibilidade dos textos
+   =================================================================== */
+/* Conteúdo limitado em largura e centralizado (a busca e a pílula não se espalham pela tela toda) */
+#notch[data-tab="music"] #view .mus-root{max-width:1240px!important;margin-left:auto!important;margin-right:auto!important;width:100%!important;box-sizing:border-box!important}
+#notch[data-tab="music"] #view input[type="search"],#notch[data-tab="music"] #view input[type="text"]{max-width:none}
+/* Textos secundários com tamanho mínimo legível (12 px) */
+#notch[data-tab="music"] #view .sub,#notch[data-tab="music"] #view .mus-card .sub,#notch[data-tab="music"] #view .mus-card small{font-size:13px!important;line-height:1.35!important}
+#notch[data-tab="music"] #view .mus-card b{font-size:14px!important;line-height:1.25!important}
+/* Álbuns e playlists com a mesma largura de cartão, alinhados no topo da grade */
+#notch[data-tab="music"] #view .mus-main .mus-card{width:150px!important;max-width:150px!important;vertical-align:top}
+#notch[data-tab="music"] #view .mus-main .mus-capa{width:150px!important;height:150px!important;aspect-ratio:auto!important}
+/* Pílula centralizada na mesma coluna do conteúdo */
+#notch[data-tab="music"] #view .mus-bar{margin-left:auto!important;margin-right:auto!important}
+@media (max-width:640px){
+ #notch[data-tab="music"] #view .mus-root{max-width:100%!important}
+ #notch[data-tab="music"] #view .mus-main .mus-card,#notch[data-tab="music"] #view .mus-main .mus-capa{width:120px!important;max-width:120px!important;height:auto!important}
+ #notch[data-tab="music"] #view .mus-main .mus-capa{height:120px!important}
+}
+/* Título da aba com a mesma largura e o mesmo alinhamento do conteúdo */
+#notch[data-tab="music"] #view h1,#notch[data-tab="music"] #view .tela-titulo{max-width:1240px!important;margin-left:auto!important;margin-right:auto!important;width:100%!important;box-sizing:border-box!important}
+@media (max-width:640px){#notch[data-tab="music"] #view h1,#notch[data-tab="music"] #view .tela-titulo{max-width:100%!important}}
