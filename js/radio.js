@@ -100,7 +100,7 @@ function radToast(t){let h=document.getElementById('radHud');if(!h){h=document.c
  h.classList.add('on');clearTimeout(h._t);h._t=setTimeout(()=>h.classList.remove('on'),1600)}
 function radMenuContexto(i){const x=RADIO.s.list[i];if(!x)return;document.querySelectorAll('.rad-ctx').forEach(e=>e.remove());
  const era=isFav(x.u);const o=document.createElement('div');o.className='rad-ctx';o.setAttribute('role','dialog');o.setAttribute('aria-modal','true');o.setAttribute('aria-label','Ações da emissora '+(x.n||''));
- o.innerHTML='<div class="rad-ctx-card"><div class="rad-ctx-prev"><span class="rad-ctx-logo" aria-hidden="true">'+(x.img?'<span style="background-image:url(\''+esc(x.img)+'\')"></span>':esc((x.n||'Em').slice(0,2).toUpperCase()))+'</span><span class="rad-ctx-txt"><b>'+esc(x.n||'Emissora')+'</b><span class="sub">'+esc(x.g||'')+'</span></span></div><button type="button" class="rad-ctx-op" data-ctx="tocar">Tocar agora</button><button type="button" class="rad-ctx-op" data-ctx="aleatoria">Tocar uma aleatória</button><button type="button" class="rad-ctx-op" data-ctx="sono15">Parar em 15 min</button><button type="button" class="rad-ctx-op" data-ctx="sono30">Parar em 30 min</button><button type="button" class="rad-ctx-op" data-ctx="sono60">Parar em 60 min</button><button type="button" class="rad-ctx-op" data-ctx="sonoCancel">Cancelar temporizador</button><button type="button" class="rad-ctx-op" data-ctx="favTopo">Mover para o início das favoritas</button><button type="button" class="rad-ctx-op" data-ctx="fav">'+(era?'Remover dos favoritos':'Adicionar aos favoritos')+'</button><button type="button" class="rad-ctx-op rad-ctx-cancel" data-ctx="fechar">Cancelar</button></div>';
+ o.innerHTML='<div class="rad-ctx-card"><div class="rad-ctx-prev"><span class="rad-ctx-logo" aria-hidden="true">'+(x.img?'<span style="background-image:url(\''+esc(x.img)+'\')"></span>':esc((x.n||'Em').slice(0,2).toUpperCase()))+'</span><span class="rad-ctx-txt"><b>'+esc(x.n||'Emissora')+'</b><span class="sub">'+esc(x.g||'')+'</span></span></div><button type="button" class="rad-ctx-op" data-ctx="tocar">Tocar agora</button><button type="button" class="rad-ctx-op" data-ctx="aleatoria">Tocar uma aleatória</button><button type="button" class="rad-ctx-op" data-ctx="sono15">Parar em 15 min</button><button type="button" class="rad-ctx-op" data-ctx="sono30">Parar em 30 min</button><button type="button" class="rad-ctx-op" data-ctx="sono60">Parar em 60 min</button><button type="button" class="rad-ctx-op" data-ctx="sonoCancel">Cancelar temporizador</button><button type="button" class="rad-ctx-op" data-ctx="favTopo">Mover para o início das favoritas</button><button type="button" class="rad-ctx-op" data-ctx="histRem">Remover do histórico</button><button type="button" class="rad-ctx-op" data-ctx="favSobe">Mover para cima nas favoritas</button><button type="button" class="rad-ctx-op" data-ctx="favDesce">Mover para baixo nas favoritas</button><button type="button" class="rad-ctx-op" data-ctx="sonoMais">Estender temporizador em 15 min</button><button type="button" class="rad-ctx-op" data-ctx="fav">'+(era?'Remover dos favoritos':'Adicionar aos favoritos')+'</button><button type="button" class="rad-ctx-op rad-ctx-cancel" data-ctx="fechar">Cancelar</button></div>';
  document.body.appendChild(o);const origem=document.activeElement;const primeiro=o.querySelector('button');if(primeiro)primeiro.focus();
  const tecla=e=>{if(e.key==='Escape'){e.preventDefault();fechar();return}if(e.key==='Tab'){const f=[...o.querySelectorAll('button')];if(!f.length)return;const k=f.indexOf(document.activeElement);if(e.shiftKey&&k<=0){e.preventDefault();f[f.length-1].focus()}else if(!e.shiftKey&&(k===f.length-1||k<0)){e.preventDefault();f[0].focus()}}};
  const fechar=()=>{o.remove();document.removeEventListener('keydown',tecla,true);if(origem&&origem.focus&&document.contains(origem))origem.focus()};
@@ -110,6 +110,9 @@ function radMenuContexto(i){const x=RADIO.s.list[i];if(!x)return;document.queryS
   if(op==='tocar'){const c=document.querySelector('#view .rad-card[data-i="'+i+'"]');if(c)c.click()}
   if(op==='aleatoria'){const al=document.querySelector('#radFlutuante [data-a="rrand"]');if(al)al.click()}
   if(op==='sono15')radSonoIniciar(15);if(op==='sono30')radSonoIniciar(30);if(op==='sono60')radSonoIniciar(60);if(op==='sonoCancel')radSonoCancelar();
+  if(op==='sonoMais'){if(radSonoFim>Date.now()){radSonoArmar(radSonoFim+15*60000);radToast('Temporizador estendido em 15 min');view()}else radToast('Nenhum temporizador ativo')}
+  if(op==='histRem'){const u=x.u;ls.set('rd_hist',JSON.stringify(radListaLS('rd_hist').filter(q=>q!==u)));radToast('Removida do histórico');view()}
+  if(op==='favSobe'||op==='favDesce'){const ok=radFavMover(x.u,op==='favSobe'?-1:1);radToast(ok?'Ordem das favoritas atualizada':'Já está no limite da lista de favoritas');if(ok)view()}
   if(op==='favTopo'){const u=x.u;const o=radListaLS('rd_fav_ord').filter(q=>q!==u);o.unshift(u);ls.set('rd_fav_ord',JSON.stringify(o));radToast('Movida para o início das favoritas')}
   fechar()})}
 /* 10 · cor de destaque tirada da emissora (campo de cor da emissora, ou da arte quando o navegador permite) */
@@ -282,14 +285,27 @@ function radPolimento(v){
  v.querySelectorAll('.rad-menu > section.mus-main h2').forEach(h=>{if(/^(Sugestões|Ouvidas recentemente)/.test(h.textContent.trim()))h.textContent=hist.length?'Ouvidas recentemente':'Sugestões'});
  /* 15 · conexão lenta: depois de 8 s conectando, a pílula avisa */
  const flc=document.getElementById('radFlutuante');const stc=flc&&flc.querySelector('.rf-txt span');
- if(RADIO.s.st==='load'){if(!window.radLoadDesde)window.radLoadDesde=Date.now();const lento=Date.now()-window.radLoadDesde>8000;if(stc)stc.textContent=lento?'Conexão lenta, aguarde…':'Conectando…';if(!lento&&!window.radLoadT)window.radLoadT=setTimeout(()=>{window.radLoadT=null;view()},8200)}else{window.radLoadDesde=0}
+ {const tent=flc&&flc.querySelector('.rf-tentar');if(RADIO.s.st==='err'&&flc&&!tent){const bt=document.createElement('button');bt.type='button';bt.className='chip rf-tentar';bt.dataset.a='rplay';bt.textContent='Tentar de novo';const info=flc.querySelector('.rf-txt');if(info)info.after(bt)}else if(RADIO.s.st!=='err'&&tent)tent.remove()}
+  if(RADIO.s.st==='load'){if(!window.radLoadDesde)window.radLoadDesde=Date.now();const lento=Date.now()-window.radLoadDesde>8000;if(stc)stc.textContent=lento?'Conexão lenta, aguarde…':'Conectando…';if(!lento&&!window.radLoadT)window.radLoadT=setTimeout(()=>{window.radLoadT=null;view()},8200)}else{window.radLoadDesde=0}
  radTrilhoIpad(v);
 }
 /* Acabamento de DOM (pílula, ícones sem logo, contagem de gêneros): roda depois de cada desenho da aba */
 function radAcabamentoDom(v){
+ /* 8 · sincronização: situação e botão para sincronizar agora (tela Gerenciar) */
+ {const mm2=v.querySelector('.rad-menu > section.mus-main');if(mm2&&!mm2.querySelector('#radSyncDet')){const t=+(ls.get('rd_sync_ok')||0);const txt=t?'Última sincronização: '+new Date(t).toLocaleString('pt-BR',{dateStyle:'short',timeStyle:'short'}):'Ainda não sincronizado';const d=document.createElement('details');d.className='dt';d.id='radSyncDet';d.innerHTML='<summary>Sincronização com o OneDrive</summary><p class="sub" style="margin:0.375rem 0">'+txt+'</p><button type="button" class="chip" data-a="radSyncAgora">Sincronizar agora</button>';mm2.appendChild(d)}}
+ /* 10 · o título da aba é um h1 (estrutura de cabeçalhos) */
+ {const tg0=v.querySelector('.rad-titulo-grande');if(tg0&&tg0.tagName!=='H1'){const h1=document.createElement('h1');h1.className=tg0.className;h1.textContent=tg0.textContent;tg0.replaceWith(h1)}}
+ /* 3 · barra superior do iPad: marca quando há itens fora da área visível e leva o item ativo para a vista */
+ {const nv=v.querySelector('.rad-menu aside.mus-side .mus-navs');if(nv){const sobra=nv.scrollWidth>nv.clientWidth+2;nv.classList.toggle('tem-mais',sobra);const on=nv.querySelector('.on');if(on&&sobra)on.scrollIntoView({inline:'nearest',block:'nearest'})}}
+ /* 14 · limpar histórico e buscas recentes, na tela Gerenciar */
+ {const mm1=v.querySelector('.rad-menu > section.mus-main');if(mm1&&!mm1.querySelector('#radHistDet')){const d=document.createElement('details');d.className='dt';d.id='radHistDet';d.innerHTML='<summary>Histórico e buscas recentes</summary><div style="display:flex;flex-wrap:wrap;gap:0.5rem;margin:0.5rem 0 0.75rem"><button type="button" class="chip" data-a="radLimparHist">Limpar tocadas recentes</button><button type="button" class="chip" data-a="radLimparBuscas">Limpar buscas recentes</button></div>';mm1.appendChild(d)}}
+ /* 13 · país e idioma das emissoras, editáveis na tela Gerenciar */
+ {const mm0=v.querySelector('.rad-menu > section.mus-main');if(mm0&&RADIO.s.list.length&&!mm0.querySelector('#radPiDet')){const d=document.createElement('details');d.className='dt';d.id='radPiDet';d.innerHTML='<summary>País e idioma das emissoras</summary><p class="sub" style="margin:0.375rem 0">Preencha a lista de uma vez e salve. Os filtros de país e idioma aparecem na busca.</p><div class="radPiLista"></div><button type="button" class="chip" data-a="radPiSalvarTodas" style="margin-top:0.5rem">Salvar país e idioma</button>';const piLista=d.querySelector('.radPiLista');RADIO.s.list.forEach((s,k)=>{const linha=document.createElement('div');linha.style.cssText='display:grid;grid-template-columns:minmax(0,1.4fr) minmax(0,1fr) minmax(0,1fr);gap:0.5rem;align-items:center;margin:0.375rem 0';const nome=esc(s.n||'Emissora');linha.innerHTML='<span>'+nome+'</span><input type="text" autocomplete="off" data-pi="pais" data-i="'+k+'" aria-label="País de '+nome+'" value="'+esc(s.pais||'')+'" placeholder="País"><input type="text" autocomplete="off" data-pi="idioma" data-i="'+k+'" aria-label="Idioma de '+nome+'" value="'+esc(s.idioma||'')+'" placeholder="Idioma">';piLista.appendChild(linha)});
+ mm0.appendChild(d)}}
  /* 15 · conexão lenta (última etapa de desenho da pílula) */
   {const flc=document.getElementById('radFlutuante');const stc=flc&&flc.querySelector('.rf-txt span');
-   if(RADIO.s.st==='load'){if(!window.radLoadDesde)window.radLoadDesde=Date.now();const lento=Date.now()-window.radLoadDesde>8000;if(stc)stc.textContent=(lento?'Conexão lenta, aguarde…':'Conectando…')+(radSonoFim>Date.now()?' · para em '+Math.ceil((radSonoFim-Date.now())/60000)+' min':'');if(!lento&&!window.radLoadT)window.radLoadT=setTimeout(()=>{window.radLoadT=null;view()},8200)}else{window.radLoadDesde=0}}
+   {const tent=flc&&flc.querySelector('.rf-tentar');if(RADIO.s.st==='err'&&flc&&!tent){const bt=document.createElement('button');bt.type='button';bt.className='chip rf-tentar';bt.dataset.a='rplay';bt.textContent='Tentar de novo';const info=flc.querySelector('.rf-txt');if(info)info.after(bt)}else if(RADIO.s.st!=='err'&&tent)tent.remove()}
+  if(RADIO.s.st==='load'){if(!window.radLoadDesde)window.radLoadDesde=Date.now();const lento=Date.now()-window.radLoadDesde>8000;if(stc)stc.textContent=(lento?'Conexão lenta, aguarde…':'Conectando…')+(radSonoFim>Date.now()?' · para em '+radSonoTxt():'');if(lento&&!window.radLentoAvisado){window.radLentoAvisado=true;say('Conexão lenta, aguarde.')}if(!lento&&!window.radLoadT)window.radLoadT=setTimeout(()=>{window.radLoadT=null;view()},8200)}else{window.radLoadDesde=0;window.radLentoAvisado=false}}
  v.querySelectorAll('details').forEach(d=>{const sm=d.querySelector('summary');if(sm&&sm.textContent.trim()==='Programar horário')d.remove()});
  v.querySelectorAll('[data-a="radVerTodas"]').forEach(b=>{b.dataset.a='radIrTodas'});
  const pf=document.getElementById('radFlutuante');const mais=pf&&pf.querySelector('button.rf-mais:not(.rf-info)');if(mais){mais.innerHTML='<svg viewBox="0 0 24 24" width="18" height="18" fill="currentColor" aria-hidden="true" focusable="false"><circle cx="5" cy="12" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="19" cy="12" r="2"/></svg>'};
@@ -342,9 +358,10 @@ document.addEventListener('change',e=>{const s=e.target.closest&&e.target.closes
 /* Rádio · temporizador de encerramento, controles do sistema, histórico e buscas recentes */
 let radSonoFim=0,radSonoT=null,radSonoI=null,radMidiaOk=false;
 const RAD_ICONE_RADIO='<svg viewBox="0 0 24 24" width="30" height="30" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="2.2"/><path d="M7.8 7.8a6 6 0 0 0 0 8.4M16.2 7.8a6 6 0 0 1 0 8.4M4.9 4.9a10 10 0 0 0 0 14.2M19.1 4.9a10 10 0 0 1 0 14.2"/></svg>';
+function radSonoTxt(){const s=Math.max(0,Math.round((radSonoFim-Date.now())/1000));return String(Math.floor(s/60)).padStart(2,'0')+':'+String(s%60).padStart(2,'0')}
 function radSonoArmar(fim){clearTimeout(radSonoT);clearInterval(radSonoI);radSonoFim=fim;try{ls.set('rd_sono_fim',String(fim))}catch(_){}
  radSonoT=setTimeout(()=>{const estava=RADIO.s.on;if(estava)document.querySelector('#radFlutuante [data-a="rplay"]')?.click();radSonoFim=0;clearInterval(radSonoI);try{ls.set('rd_sono_fim','0')}catch(_){}radToast(estava?'Rádio encerrada pelo temporizador':'Temporizador encerrado');view()},Math.max(0,fim-Date.now()));
- radSonoI=setInterval(()=>{if(radSonoFim>Date.now())view();else clearInterval(radSonoI)},30000)}
+ radSonoI=setInterval(()=>{if(radSonoFim>Date.now()){const sp=document.querySelector('#radFlutuante .rf-txt span');if(sp)sp.textContent=sp.textContent.replace(/ · para em [^·]*$/,'')+' · para em '+radSonoTxt()}else{clearInterval(radSonoI);view()}},1000)}
 function radSonoIniciar(min){radSonoArmar(Date.now()+min*60000);radToast('A rádio para em '+min+' min');view()}
 function radSonoCancelar(){clearTimeout(radSonoT);clearInterval(radSonoI);radSonoFim=0;try{ls.set('rd_sono_fim','0')}catch(_){}radToast('Temporizador cancelado');view()}
 function radMidia(){if(!('mediaSession' in navigator))return;const x=RADIO.s.list&&RADIO.s.list[RADIO.s.cur];
@@ -360,7 +377,7 @@ function radListaLS(chave){try{const v=JSON.parse(ls.get(chave)||'[]');return Ar
 /* Rádio · sincronização do histórico, da ordem das favoritas e da última emissora pelo OneDrive (radio.json) */
 let radSyncEm=false,radSyncT=null;
 function radMesclaLista(a,b){const out=[];[...(Array.isArray(b)?b:[]),...(Array.isArray(a)?a:[])].forEach(u=>{if(u&&!out.includes(u))out.push(u)});return out}
-async function radSyncNuvem(){if(radSyncEm||typeof msOn!=='function'||!msOn())return;radSyncEm=true;
+async function radSyncNuvem(manual){if(typeof msOn!=='function'||!msOn()){if(manual)radToast('Conecte a conta Microsoft em Ajustes para sincronizar');return}if(radSyncEm)return;radSyncEm=true;
  try{if(!await msEnsure())return;
   const r0=await gj('/me/drive/special/approot:/radio.json:/content');
   if(!r0.ok&&r0.status!==404)return;
@@ -371,12 +388,17 @@ async function radSyncNuvem(){if(radSyncEm||typeof msOn!=='function'||!msOn())re
   ls.set('rd_hist',JSON.stringify(hist));ls.set('rd_fav_ord',JSON.stringify(fav));if(ultima)ls.set('rd_ultima_url',ultima);
   await gj('/me/drive/special/approot:/radio.json:/content',{method:'PUT',body:JSON.stringify({hist,fav_ord:fav,ultima}),headers:{'Content-Type':'application/json'}});
   if(S.tab==='radio')view();
- }catch(_){}finally{radSyncEm=false}}
+ ls.set('rd_sync_ok',String(Date.now()));if(manual)radToast('Sincronizado com o OneDrive');if(S.tab==='radio')view();
+ }catch(_){if(manual)radToast('Não foi possível sincronizar agora. Tente de novo.')}finally{radSyncEm=false}}
 function radAgendaSync(){clearTimeout(radSyncT);radSyncT=setTimeout(()=>{radSyncNuvem()},3000)}
 function radRegistraTocada(x){if(!x||!x.u)return;try{ls.set('rd_ultima_url',x.u);ls.set('rd_hist',JSON.stringify([x.u,...radListaLS('rd_hist').filter(u=>u!==x.u)].slice(0,6)));radAgendaSync()}catch(_){}}
 function radSalvaBusca(q){q=(q||'').trim();if(q.length<2)return;try{ls.set('rd_buscas',JSON.stringify([q,...radListaLS('rd_buscas').filter(t=>t!==q)].slice(0,5)))}catch(_){}}
 document.addEventListener('focusout',e=>{const t=e.target;if(t&&t.dataset&&t.dataset.a==='radBusca')radSalvaBusca(t.value)},true);
 /* iPad: "Ouça agora" mostra uma fileira de emissoras (como a seção de rádio da Apple) em vez de um cartão único */
+const RAD_ICO_GRANDE='<svg viewBox="0 0 24 24" width="40" height="40" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="2"/><path d="M16.2 7.8a6 6 0 0 1 0 8.4M7.8 16.2a6 6 0 0 1 0-8.4M19.1 4.9a10 10 0 0 1 0 14.2M4.9 19.1a10 10 0 0 1 0-14.2"/></svg>';
+
+function radFavOrdem(){const favs=RADIO.s.list.map(s=>s.u).filter(u=>isFav(u));const o=radListaLS('rd_fav_ord');return favs.sort((a,b)=>{const ia=o.indexOf(a),ib=o.indexOf(b);return (ia<0?999:ia)-(ib<0?999:ib)})}
+function radFavMover(u,d){const ord=radFavOrdem();const i=ord.indexOf(u),j=i+d;if(i<0||j<0||j>=ord.length)return false;[ord[i],ord[j]]=[ord[j],ord[i]];ls.set('rd_fav_ord',JSON.stringify(ord));return true}
 function radTrilhoIpad(v){
  const ag=v.querySelector('.rad-agora'); if(!ag) return;
  const antigo=ag.querySelector('.rad-agora-trilho');
@@ -386,7 +408,7 @@ function radTrilhoIpad(v){
  const idxs=[]; for(let k=0;k<Math.min(5,n);k++) idxs.push((ini+k)%n);
  const t=document.createElement('div'); t.className='rad-agora-trilho';
  t.innerHTML=idxs.map(i=>{const x=RADIO.s.list[i]; const inic=esc((x.n||'Em').slice(0,2).toUpperCase());
-   const logo=x.img?'<span class="rad-agora-tile-logo"><span style="background-image:url(\''+esc(x.img)+'\')"></span></span>':'<span class="rad-agora-tile-logo sem">'+inic+'</span>';
+   const logo=x.img?'<span class="rad-agora-tile-logo"><span style="background-image:url(\''+esc(x.img)+'\')"></span></span>':'<span class="rad-agora-tile-logo sem">'+RAD_ICO_GRANDE+'</span>';
    return '<button type="button" class="rad-agora-tile" data-a="rpick" data-i="'+i+'">'+logo+'<b>'+esc(x.n||'Emissora')+'</b><span class="sub">Ouça agora</span></button>';}).join('');
  ag.appendChild(t);
 }
@@ -548,6 +570,10 @@ function radioAct(a,i,b){const R=RADIO.s;
  if(a==='radSono'){radSonoIniciar(+b.dataset.m||15);return true}
  if(a==='radSonoCancel'){radSonoCancelar();return true}
  if(a==='radFiltroPi'){const k=b.dataset.k,v=b.dataset.v;RADIO.s.filtroPi={k,v};view();return true}
+ if(a==='radLimparHist'){ls.set('rd_hist','[]');radToast('Histórico de tocadas limpo');view();return true}
+ if(a==='radLimparBuscas'){ls.set('rd_buscas','[]');radToast('Buscas recentes apagadas');view();return true}
+ if(a==='radPiSalvarTodas'){document.querySelectorAll('#radPiDet [data-pi]').forEach(inp=>{const s=RADIO.s.list[+inp.dataset.i];if(s)s[inp.dataset.pi]=inp.value.trim()});rdSaveList();radToast('País e idioma salvos');view();return true}
+ if(a==='radSyncAgora'){radSyncNuvem(true);return true}
  if(a==='radLimpar'){S.radBusca='';S.radGen='';RADIO.s.onlyFav=false;RADIO.s.filtroPi=null;view();return true}
  if(a==='radVista'){ls.set('rd_vista',b&&b.dataset?b.dataset.v:'lista');view();return true}
  if(a==='radMais'){const d=document.querySelector('#view details.rad-mais-pop');if(d){d.open=!d.open;if(b&&b.setAttribute)b.setAttribute('aria-expanded',String(d.open))}return true}
