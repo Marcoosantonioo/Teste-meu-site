@@ -216,23 +216,22 @@ w.eval("RADIO.s.radTela='menu';RADIO.s.radSec='salvas';view()");await sl(40);
  ok(w.eval('RADIO.s.cur')===2,'escolher uma rádio salva a seleciona e toca');
 }
 
-// 19) rádio: controles numa linha; desligar em com Personalizado
+// 19) rádio: pílula de reprodução e temporizador no menu "…" (tela de reprodução removida)
 {const {w,d}=abrir();await sl(300);d.querySelector('#pill').click();await sl(30);
  w.eval("RADIO.s.list=[{n:'Alfa',u:'https://a.fm/s'}];RADIO.s.cur=0");
  abaClick(d,'radio');await sl(40);
-w.eval("RADIO.s.radTela='player';view()");await sl(40);
-const secundaria=d.querySelector('#view .ctrl2');
-  const barraCtl=d.querySelectorAll('.rad-bar .mus-barra-ctl button');ok(barraCtl.length===3&&d.querySelectorAll('.rad-bar [data-a="rfav"], .rad-bar [data-a="rrand"]').length===2,'três controles na barra inferior e favorita/aleatória dentro da pílula');
-  const rp=d.querySelector('.rad-bar [data-a="rplay"]');ok(!!rp&&/Ouvir|Pausar/.test(rp.getAttribute('aria-label')||rp.textContent),'botão de reproduzir da barra diz a ação disponível');
-w.eval("RADIO.s.radTela='player';view()");await sl(40);
- ok(!!d.querySelector('details summary')&&[...d.querySelectorAll('summary')].some(s=>/Mais opções/.test(s.textContent)),'temporizador e edição ficam em Mais opções');
-w.eval("RADIO.s.radTela='player';view()");await sl(40);
- const sel=d.querySelector('#rsleep');
- ok(!!sel&&[...sel.options].some(o=>o.value==='-1'&&/Personalizado/.test(o.textContent)),'opção Personalizado no desligar em');
- sel.value='-1';sel.dispatchEvent(new w.Event('change',{bubbles:true}));await sl(40);
- ok(!d.querySelector('#rscm').hidden,'escolher Personalizado mostra o campo de minutos');
- const c=d.querySelector('#rscm');c.value='7';c.dispatchEvent(new w.Event('change',{bubbles:true}));await sl(40);
- ok(w.eval('RADIO.s.sleepM')===7,'minutos personalizados definem o temporizador');
+ const pilula=d.querySelector('#radFlutuante');
+ ok(!!pilula&&!!pilula.querySelector('[data-a="rplay"]')&&!!pilula.querySelector('[data-a="rprev"]')&&!!pilula.querySelector('[data-a="rnext"]'),'pílula da rádio tem reproduzir, anterior e próxima');
+ const rp=d.querySelector('#radFlutuante [data-a="rplay"]');ok(!!rp&&/Ouvir|Pausar/.test(rp.getAttribute('aria-label')||rp.textContent),'botão de reproduzir da pílula diz a ação disponível');
+ ok(!!d.querySelector('#radFlutuante .rf-mais'),'pílula tem o botão "…" com as opções da emissora');
+ d.querySelector('#radFlutuante .rf-mais').click();await sl(30);
+ const opcoes=[...d.querySelectorAll('.rad-ctx [data-ctx]')].map(b=>b.dataset.ctx);
+ ok(['sono15','sono30','sono60','sonoCancel'].every(k=>opcoes.includes(k)),'menu "…" oferece temporizador de 15, 30 e 60 minutos e cancelar');
+ d.querySelector('.rad-ctx [data-ctx="sono30"]').click();await sl(40);
+ ok(w.eval('radSonoFim>Date.now()'),'escolher 30 minutos define o encerramento');
+ ok(Number(w.localStorage.getItem('notch:rd_sono_fim'))>Date.now(),'o horário do encerramento fica guardado para retomar depois');
+ w.eval('radSonoCancelar()');await sl(20);
+ ok(w.eval('radSonoFim')===0,'cancelar o temporizador limpa o encerramento');
 }
 
 // 20) Tempo: cidades salvas com deslizar (sem comparação)
@@ -418,6 +417,7 @@ if(false){//OBSOLETO: aba Tarefas removida (tarefas agora na Agenda e no Kanban)
  const {w,d}=abrir({before(w){w.localStorage.setItem('notch:tv_sched',JSON.stringify({t:hm,i:0,last:''}))}});
  await sl(300);w.eval("S.tv.list=[{n:'Canal A',u:'https://www.youtube.com/embed/abc'}];S.tv.cur=0");
  d.querySelector('#pill').click();await sl(30);abaClick(d,'set');await sl(30);
+ {const n2=new Date();const hm2=String(n2.getHours()).padStart(2,'0')+':'+String(n2.getMinutes()).padStart(2,'0');w.localStorage.setItem('notch:tv_sched',JSON.stringify({t:hm2,i:0,last:''}))}
  w.eval('tvSchedCheck()');await sl(40);
  ok(w.eval('S.tab')==='tv','programação de TV abre a aba TV no horário marcado');
  abaClick(d,'tv');await sl(40);
@@ -950,11 +950,10 @@ w.eval("RADIO.s.radSec='salvas';view()");await sl(40);
 }
 {const {w,d}=abrir({before(w){w.localStorage.setItem('notch:sp_at','TOKEN')}});await sl(300);d.querySelector('#pill').click();await sl(30);
  abaClick(d,'music');await sl(120);
- w.eval("S.musTela='player';view()");await sl(40);
+ w.eval("S.tab='music';view()");await sl(40);
  ok(!d.querySelector('#filaatalho'),'atalho da fila removido');
- ok(!!d.querySelector('[data-a="more"]'),'botão … na linha de controles');
- d.querySelector('[data-a="more"]').click();await sl(60);
- ok(!!d.querySelector('#moremenu [data-mm="album"]')&&!!d.querySelector('#moremenu [data-mm="artista"]'),'menu … com ir ao álbum e ir ao artista');
+ ok(!d.querySelector('#view .rad-dots'),'página Reprodução removida (sem pontos de página)');
+ ok(!!d.querySelector('#view .mus-bar [data-a="musMaisAtalho"]'),'botão de mais opções na barra de reprodução');
 }
 
 // 62) livros EPUB: adicionar, ler, andamento salvo, remover
