@@ -291,6 +291,10 @@ function radPolimento(v){
 }
 /* Acabamento de DOM (pílula, ícones sem logo, contagem de gêneros): roda depois de cada desenho da aba */
 function radAcabamentoDom(v){
+ /* 4 · rótulos curtos na navegação da rádio */
+ {const nvl=v.querySelector('.rad-menu aside.mus-side .mus-navs');if(nvl)nvl.querySelectorAll('.mus-nav-tx').forEach(t=>{const m={'Todas as estações':'Todas','Minhas rádios':'Minhas','Configurações':'Ajustes'};const want=m[t.textContent.trim()];if(want&&t.textContent!==want)t.textContent=want})}
+ /* F4 · aviso de falha e etiqueta "Tocando" na emissora atual (sem alterar o DOM quando já está certo) */
+ {const iAtual=RADIO.s.i,falha=RADIO.s.st==='err',tocando=!!RADIO.s.on&&!falha;v.querySelectorAll('.rad-card[data-i]').forEach(c=>{const want=(+c.dataset.i===iAtual)?(falha?'Falha ao conectar':(tocando?'Tocando':'')):'';const old=c.querySelector(':scope > .rad-etiq');if(old&&old.textContent===want)return;if(old)old.remove();if(want){const s=document.createElement('span');s.className='rad-etiq '+(falha?'rad-etiq-falha':'rad-etiq-tocando');s.textContent=want;c.appendChild(s)}})}
  /* 12 · setas para reordenar as favoritas, abaixo de cada cartão */
  v.querySelectorAll('.rad-favs-home .rad-item').forEach(it=>{if(it.querySelector(':scope > .rad-ord-row'))return;const c=it.querySelector('.rad-card');const i=c?+c.dataset.i:-1;const s=RADIO.s.list[i];if(!s)return;const row=document.createElement('div');row.className='rad-ord-row';row.innerHTML='<button type="button" data-a="radFavSobeBt" data-u="'+esc(s.u)+'" aria-label="Mover '+esc(s.n||'emissora')+' para cima nas favoritas">&#9650;</button><button type="button" data-a="radFavDesceBt" data-u="'+esc(s.u)+'" aria-label="Mover '+esc(s.n||'emissora')+' para baixo nas favoritas">&#9660;</button>';it.appendChild(row)});
  /* 1 · um único h1 por página: o título genérico da aba vira um div; o da rádio continua como h1 */
@@ -406,10 +410,12 @@ const RAD_ICO_GRANDE='<svg viewBox="0 0 24 24" width="40" height="40" fill="none
 function radFavOrdem(){const favs=RADIO.s.list.map(s=>s.u).filter(u=>isFav(u));const o=radListaLS('rd_fav_ord');return favs.sort((a,b)=>{const ia=o.indexOf(a),ib=o.indexOf(b);return (ia<0?999:ia)-(ib<0?999:ib)})}
 function radFavMover(u,d){const ord=radFavOrdem();const i=ord.indexOf(u),j=i+d;if(i<0||j<0||j>=ord.length)return false;[ord[i],ord[j]]=[ord[j],ord[i]];ls.set('rd_fav_ord',JSON.stringify(ord));return true}
 document.addEventListener('input',e=>{if(e.target&&e.target.id==='rfVolR'){const q=+e.target.value;RADIO.s.vol=q;const o=document.getElementById('rfVolOut');if(o)o.textContent=Math.round(q*100)+'%';try{RA.volume=q;ls.set('rd_vol',String(q))}catch(_){}}});
+function radPhoneTela(){try{return window.matchMedia('(max-width:640px)').matches}catch(_){return false}}
+function radTrilhoTela(){return radIpadTela()||radPhoneTela()}
 function radTrilhoIpad(v){
  const ag=v.querySelector('.rad-agora'); if(!ag) return;
  const antigo=ag.querySelector('.rad-agora-trilho');
- if(!radIpadTela()){ if(antigo) antigo.remove(); return; }
+ if(!radTrilhoTela()){ if(antigo) antigo.remove(); return; }
  if(antigo||!RADIO.s.list||!RADIO.s.list.length) return;
  const n=RADIO.s.list.length, ini=RADIO.s.cur;
  const idxs=[]; for(let k=0;k<Math.min(5,n);k++) idxs.push((ini+k)%n);
@@ -454,7 +460,7 @@ function radVisualApple(v){
  /* 1 · cartões de estação coloridos, com o nome grande dentro */
  v.querySelectorAll('.rad-destaques .rad-card,.rad-todas .rad-card').forEach(c=>{if(c.dataset.rc)return;const x=RADIO.s.list&&RADIO.s.list[+c.dataset.i];const cor=radCorDe(x&&x.n,x&&x.c);c.dataset.rc=cor;c.style.setProperty('--rc',cor)});
  /* 1 · textos dos cartões coloridos em branco (prioridade máxima, sobre as cores do tema) */
- v.querySelectorAll('.rad-destaques .rad-card,.rad-todas .rad-card').forEach(c=>{if(c.closest('.rad-todas')&&(ls.get('rd_vista')||'grade')==='lista')return;if(!radIpadTela())c.querySelectorAll('b,span,p,.rad-logo').forEach(e=>{e.style.setProperty('color',e.classList.contains('sub')?'rgba(255,255,255,.9)':'#fff','important')})});
+ v.querySelectorAll('.rad-destaques .rad-card,.rad-todas .rad-card').forEach(c=>{if(c.closest('.rad-todas')&&(ls.get('rd_vista')||'grade')==='lista')return;if(!radIpadTela()&&!radPhoneTela())c.querySelectorAll('b,span,p,.rad-logo').forEach(e=>{e.style.setProperty('color',e.classList.contains('sub')?'rgba(255,255,255,.9)':'#fff','important')})});
  /* 1 · cartões de gênero coloridos (lugar das abas de gênero) */
  v.querySelectorAll('.rad-gen-tabs .chip').forEach(b=>{if(b.dataset.rc)return;const cor=radCorDe(b.textContent.trim());b.dataset.rc=cor;b.style.setProperty('--rc',cor)});
  /* 3 · setas de carrossel (anterior e próxima) */
@@ -808,4 +814,5 @@ document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest
 /* Busca ao vivo (padrão Apple): filtra enquanto a pessoa digita, mantendo o foco e o cursor no campo */
 let radBuscaT=null;
 document.addEventListener('input',e=>{const t=e.target;if(!t||t.dataset.a!=='radBusca')return;clearTimeout(radBuscaT);const pos=t.selectionStart;
- radBuscaT=setTimeout(()=>{S.radBusca=t.value;view();const n=document.querySelector('#view input[data-a="radBusca"]');if(n){n.focus();try{n.setSelectionRange(pos,pos)}catch(_){}}},250)});
+ radBuscaT=setTimeout(()=>{S.radBusca=t.value;view();const n=document.querySelector('#view input[data-a="radBusca"]');if(n){n.focus();try{n.setSelectionRange(pos,pos)}catch(_){}}},120)});
+(function(){let x0=null,y0=null;document.addEventListener('touchstart',e=>{const p=e.target.closest&&e.target.closest('#radFlutuante');if(!p||(e.target.closest&&e.target.closest('button,input'))){x0=null;return}x0=e.touches[0].clientX;y0=e.touches[0].clientY},{passive:true});document.addEventListener('touchend',e=>{if(x0===null)return;const t=e.changedTouches[0];const dx=t.clientX-x0,dy=t.clientY-y0;x0=null;if(Math.abs(dx)>50&&Math.abs(dx)>Math.abs(dy)*1.5){const b=document.querySelector('#radFlutuante [data-a="'+(dx<0?'rnext':'rprev')+'"]');if(b)b.click()}},{passive:true})})();
