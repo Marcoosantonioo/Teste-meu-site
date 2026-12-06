@@ -165,9 +165,6 @@ label.opt span{flex:1 1 auto;min-width:0}
 /* Aba Música: cartão de reprodução, inspirado no player do Spotify */
 .np{margin-bottom:0.75rem}
 .np-art{width:6rem;height:6rem;border-radius:0.75rem;flex:none;background:linear-gradient(135deg,#3b4bff,#ff5a8a 60%,#ffb35a);background-size:cover;background-position:center}
-.np-state{display:inline-block;margin-top:0.25rem;font-size:0.75rem;font-weight:600;color:var(--mute);background:var(--chip);border-radius:0.625rem;padding:0.125rem 0.5rem}
-.np-bottom{display:flex;align-items:center;gap:0.75rem;margin-top:0.25rem}
-.np-bottom .rvol{flex:1;margin:0}
 .dev{position:relative}
 .dev .dot-on{position:absolute;bottom:0.5rem;left:50%;transform:translateX(-50%);width:0.375rem;height:0.375rem;border-radius:50%;background:var(--green)}
 .devl{background:var(--row);border-radius:0.875rem;padding:0.5rem 0.625rem;margin-top:0.25rem}
@@ -247,7 +244,6 @@ main{max-width:none!important;padding:0!important;margin:0!important;height:100%
 .notch[data-tab="music"] #view{padding:1.5rem 0.625rem 0 1.125rem}
 .notch[data-tab="music"] .np{display:grid!important;grid-template-columns:minmax(0,1fr) minmax(0,42%);gap:1.125rem 1.75rem;align-items:center;max-width:none}
 .notch[data-tab="music"] .np-art{grid-column:2;grid-row:1/span 4;width:100%;height:auto;aspect-ratio:1;border-radius:1.125rem}
-.notch[data-tab="music"] .np-state{display:none}
 
 /* ===== Fundo da reprodução: capa da música desfocada em toda a tela ===== */
 .notch{transition:background-color .6s}
@@ -618,7 +614,7 @@ a{color:#0645ad}
 .hint{color:#b3b3b3!important}
 
 /* ===== Música no estilo CarPlay: fundo da cor da capa, texto branco, controles sem contorno ===== */
-.np.npc{background:var(--npbg,#c8102e);color:#fff;transition:background .6s ease}.np.npc .np-state{color:#fff;opacity:.85}
+.np.npc{background:var(--npbg,#c8102e);color:#fff;transition:background .6s ease}
 .np.npc .prog{color:#fff}
 .np.npc .prog input.seek{accent-color:#fff;height:0.35rem}
 .np.npc .ctrl{gap:1.25rem;justify-content:center;align-items:center}
@@ -851,7 +847,6 @@ button.tr-bar:focus-visible{outline:2px solid var(--blue);outline-offset:2px;bor
 .mus-faixa:hover{background:rgba(255,255,255,.08)}
 .mus-player{display:flex;flex-direction:column;align-items:center;gap:0.75rem;text-align:center}
 .mus-capa-grande{display:block;width:min(100%,19rem,max(10rem,calc(100vh - 36rem)));aspect-ratio:1;border-radius:1.25rem;background:linear-gradient(135deg,#3b3b44,#18181b) center/cover no-repeat;box-shadow:0 18px 40px rgba(0,0,0,.45)}
-.mus-info b{display:block;font-size:1.15rem;overflow-wrap:anywhere}
 .mus-player .prog,.mus-player .ctrl{width:100%;max-width:32rem}
 .mus-bar{position:sticky;bottom:0;display:flex;align-items:center;gap:0.6rem;background:rgba(18,18,22,.72);backdrop-filter:blur(20px);-webkit-backdrop-filter:blur(20px);border:1px solid rgba(255,255,255,.14);border-radius:1rem;padding:0.5rem 0.6rem;color:#fff;z-index:2}
 .mus-barra-capa{width:2.75rem;height:2.75rem;border-radius:0.5rem;border:0;padding:0;background:#2a2a2f;cursor:pointer;flex:none;overflow:hidden}
@@ -892,11 +887,9 @@ button.tr-bar:focus-visible{outline:2px solid var(--blue);outline-offset:2px;bor
 .notas-root .mus-top input[type="search"]{flex:1;min-width:0}
 .notas-root .mus-top{display:flex;gap:0.5rem;align-items:center;flex-wrap:wrap}
 .notas-root .mus-top input{width:auto;flex:1 1 12rem}
-@media (max-width:640px){.rad-stage{--sp:5.5rem;height:min(40vh,13rem)}.rad-viz{width:5.5rem}.rad-stage .rad-hero{width:9.5rem;max-width:9.5rem}
-}.mus-nav{display:flex}
+.mus-nav{display:flex}
 .mus-nav-sub{font-size:0.72rem;font-weight:400;opacity:.75;overflow-wrap:anywhere}
-@media (prefers-reduced-motion: reduce){.rad-eq.on i{animation:none;height:70%}
-}.mus-nav{flex-direction:row;align-items:center;gap:0.6rem}
+.mus-nav{flex-direction:row;align-items:center;gap:0.6rem}
 .mus-nav-ic{display:inline-flex;flex:none;opacity:.9}
 .mus-nav-tx{display:flex;flex-direction:column;align-items:flex-start;gap:0.1rem;min-width:0}
 @media (max-width:640px){.mus-nav-tx{flex-direction:row;align-items:center;gap:0.35rem;white-space:nowrap}
@@ -906,12 +899,8 @@ button.tr-bar:focus-visible{outline:2px solid var(--blue);outline-offset:2px;bor
   .rad-root{overflow:hidden}
 
 
-}/* ===== Música: capas em leque, progresso na barra e atalhos (ajuste à referência) ===== */
-.mus-stage{position:relative;width:100%;height:min(50vh,17rem);display:flex;align-items:center;justify-content:center;overflow:hidden;--sp:9.5rem}
-.mus-stage .mus-capa-grande{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);z-index:3;width:min(40vw,13rem);max-width:13rem;margin:0;box-shadow:0 18px 40px rgba(0,0,0,.5)}
-.mus-leque{position:absolute;left:50%;top:50%;width:7rem;aspect-ratio:1;border-radius:1rem;background:#2a2a2f center/cover no-repeat;box-shadow:0 10px 24px rgba(0,0,0,.4);transform:translate(calc(-50% + var(--d) * var(--sp)),-50%) scale(var(--s));opacity:var(--o);z-index:var(--z);transition:transform .35s ease,opacity .35s ease}
-@media (max-width:640px){.mus-stage{--sp:5.5rem;height:min(42vh,13rem)}.mus-leque{width:5.5rem}.mus-stage .mus-capa-grande{width:9.5rem;max-width:9.5rem}
-}.mus-barra-prog{position:absolute;left:0.6rem;right:0.6rem;bottom:0;height:3px;border-radius:2px;background:rgba(255,255,255,.2);overflow:hidden}
+}
+.mus-barra-prog{position:absolute;left:0.6rem;right:0.6rem;bottom:0;height:3px;border-radius:2px;background:rgba(255,255,255,.2);overflow:hidden}
 .mus-barra-prog span{display:block;height:100%;background:#fff;border-radius:2px;width:0}
 .mus-bar{padding-bottom:0.7rem;flex-wrap:wrap}
 .mus-bar .chip{white-space:nowrap;background:rgba(255,255,255,.92);color:#111}
@@ -1214,10 +1203,7 @@ body.dev-computador #quick{top:auto!important;bottom:calc(4.75rem + env(safe-are
 #notch #view .mus-bar *{color:#fff!important}
 #notch #view .mus-bar .mus-barra-txt{background:rgba(0,0,0,.5)!important}
 #notch #view .mus-bar .chip{background:transparent!important;border:0!important;color:#fff!important}
-#notch[data-tab="music"] #view .mus-player .mus-info,#notch[data-tab="music"] #view .mus-player .mus-info *{color:#fff!important}
 #notch[data-tab="music"] #view .mus-player > .chip{background:#ffffff!important;color:#111111!important;border:0!important}
-#notch[data-tab="music"] #view .mus-player .mus-info:not(.a):not(.b):not(.c),#notch[data-tab="music"] #view .mus-player .mus-info:not(.a):not(.b):not(.c) *:not(.a):not(.b):not(.c){color:#fff!important}
-#notch #view:has(.mus-player) .mus-info{display:none!important}
 
 /* ===== Música: barra em pílula com ícones, três pontos na sub-cápsula, barra de arrasto e botão auxiliar ===== */
 #notch[data-tab="music"] #view .mus-bar .mus-ico{min-width:40px;min-height:40px;width:40px;height:40px;padding:0;border-radius:50%;display:inline-flex;align-items:center;justify-content:center}
@@ -1506,3 +1492,113 @@ body.dev-computador #quick{top:auto!important;bottom:calc(4.75rem + env(safe-are
 #notch[data-tab="treino"] #view input[type="date"]::-webkit-calendar-picker-indicator{filter:invert(1)!important;opacity:.9!important}
 #notch[data-tab="treino"] #view button:disabled{opacity:1!important;background:#3A3A3C!important;color:#C7C7CC!important;border-color:#48484A!important;cursor:not-allowed}
 #notch[data-tab="treino"] #view input[type="date"]::-webkit-datetime-edit,#notch[data-tab="treino"] #view input[type="date"]::-webkit-datetime-edit-fields-wrapper,#notch[data-tab="treino"] #view input[type="date"]::-webkit-datetime-edit-text,#notch[data-tab="treino"] #view input[type="date"]::-webkit-datetime-edit-month-field,#notch[data-tab="treino"] #view input[type="date"]::-webkit-datetime-edit-day-field,#notch[data-tab="treino"] #view input[type="date"]::-webkit-datetime-edit-year-field{color:#F5F5F7!important}
+
+/* ===================================================================
+   Música · itens de layout da análise (duas barras, busca, divisória, contagens, status)
+   =================================================================== */
+/* 7 · Celular: pílula compacta, sem a linha de artista, acima da barra do app */
+@media (max-width:640px){
+ #notch[data-tab="music"] #view .mus-bar{min-height:50px!important;padding:4px 8px 8px!important;margin-bottom:0!important}
+ #notch[data-tab="music"] #view .mus-barra-txt > .sub{display:none!important}
+ #notch[data-tab="music"] #view .mus-bar .ib{width:38px!important;height:38px!important;min-width:38px!important}
+}
+/* 9 · Sem a linha divisória redundante na aba */
+#notch[data-tab="music"] #view hr{display:none!important}
+/* 10 · Cartões sem contagem de faixas não reservam espaço */
+#notch[data-tab="music"] #view .mus-card > span:empty:not(.mus-capa){display:none!important}
+/* 11 · Status do Spotify com tamanho e cor de leitura */
+#notch[data-tab="music"] #view .sp-box > span.sub{font-size:15px!important;font-weight:600!important;color:#1D1D1F!important}
+/* Celular: barra de reprodução em uma só linha (capa decorativa oculta, título com reticências) */
+@media (max-width:640px){
+ #notch[data-tab="music"] #view .mus-bar{flex-wrap:nowrap!important;justify-content:flex-start!important;height:auto!important;min-height:52px!important;padding:6px 8px!important;gap:4px!important}
+ #notch[data-tab="music"] #view .mus-barra-capa{display:none!important}
+ #notch[data-tab="music"] #view .mus-barra-txt{flex:1 1 0!important;min-width:0!important;order:0!important;width:auto!important}
+ #notch[data-tab="music"] #view .mus-barra-txt b{white-space:nowrap!important;overflow:hidden!important;text-overflow:ellipsis!important;max-width:100%!important}
+ #notch[data-tab="music"] #view .mus-barra-ctl{order:1!important;width:auto!important;justify-content:flex-end!important;gap:2px!important;flex:0 0 auto!important}
+ #notch[data-tab="music"] #view .mus-bar > .mus-ico,#notch[data-tab="music"] #view .mus-bar > #musDevBtn,#notch[data-tab="music"] #view .mus-bar > .mus-vol{order:2!important;width:34px!important;height:34px!important;min-width:34px!important;margin:0!important}
+ #notch[data-tab="music"] #view .mus-bar .ib{width:36px!important;height:36px!important;min-width:36px!important}
+ #notch[data-tab="music"] #view .mus-bar .mus-barra-prog{bottom:2px!important;left:8px!important;right:8px!important}
+}
+/* Linha sob o título da aba removida */
+#notch[data-tab="music"] #view h1,#notch[data-tab="music"] #view .tela-titulo{border-bottom:0!important;text-decoration:none!important}
+/* Sem conta Spotify conectada não há o que controlar: a barra de reprodução fica oculta */
+#notch.mus-sem-sessao[data-tab="music"] #view .mus-bar{display:none!important}
+
+/* ===================================================================
+   Música · itens 15 a 19 (avisos, tempo, aparelho, estado vazio, indicação de ação)
+   =================================================================== */
+/* 16 · Tempo decorrido e restante no canto da barra, e progresso que aceita toque */
+#notch[data-tab="music"] #view .mus-bar{position:relative}
+#notch[data-tab="music"] #view .mus-tempo{position:absolute!important;right:14px!important;bottom:10px!important;font-size:12px!important;color:#6E6E73!important;font-variant-numeric:tabular-nums;line-height:1}
+#notch[data-tab="music"] #view .mus-barra-prog{cursor:pointer!important;height:6px!important;bottom:4px!important;left:14px!important;right:14px!important;border-radius:3px!important}
+#notch[data-tab="music"] #view .mus-barra-prog span{transition:none}
+/* 19 · Álbuns e playlists com indicação visível de ação (botão de reprodução sobre a capa) */
+#notch[data-tab="music"] #view [data-a="musAbrirPl"] .mus-capa,#notch[data-tab="music"] #view [data-a="musAbrirItem"] .mus-capa{position:relative!important}
+#notch[data-tab="music"] #view [data-a="musAbrirPl"] .mus-capa::after,#notch[data-tab="music"] #view [data-a="musAbrirItem"] .mus-capa::after{content:"";position:absolute;right:8px;bottom:8px;width:34px;height:34px;border-radius:50%;background:#FFFFFF url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24'%3E%3Cpath d='M7 4.5v15l12-7.5z' fill='%231D1D1F'/%3E%3C/svg%3E") center no-repeat;box-shadow:0 2px 8px rgba(0,0,0,.25)}
+#notch[data-tab="music"] #view [data-a="musAbrirPl"]:focus-visible,#notch[data-tab="music"] #view [data-a="musAbrirItem"]:focus-visible{outline:3px solid #0071E3!important;outline-offset:3px}
+/* 15 · Aviso de falha do Spotify visível e com cor de atenção */
+#radToast,.rad-toast{font-weight:600}
+#notch[data-tab="music"] #view [data-a="musCurtidas"] .mus-capa{position:relative!important}
+#notch[data-tab="music"] #view [data-a="musCurtidas"] .mus-capa::after{content:"";position:absolute;right:8px;bottom:8px;width:34px;height:34px;border-radius:50%;background:#FFFFFF url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24'%3E%3Cpath d='M7 4.5v15l12-7.5z' fill='%231D1D1F'/%3E%3C/svg%3E") center no-repeat;box-shadow:0 2px 8px rgba(0,0,0,.25)}
+
+/* ===================================================================
+   Música · layout (itens 1 a 14 da análise de layout)
+   =================================================================== */
+/* 1 · cabeçalho mais compacto */
+#notch[data-tab="music"] #view h1.tela-titulo{margin:0 0 2px!important;padding:0!important;border:0!important;font-size:28px!important}
+#notch[data-tab="music"] #view > .sp-box{margin:0 0 8px!important;padding:0!important}
+/* 2 · grupos na lateral (Biblioteca, Descobrir, Fila) */
+#notch[data-tab="music"] #view .mus-nav-grupo-tit{font-size:12px;font-weight:700;letter-spacing:.04em;text-transform:uppercase;color:#6E6E73;margin:12px 10px 4px}
+#notch[data-tab="music"] #view .mus-nav-grupo-tit:first-child{margin-top:4px}
+/* 13 · sem o rótulo repetido dentro da lateral (os grupos o substituem) */
+#notch[data-tab="music"] #view .mus-side > h2.mus-h{display:none!important}
+/* 4 · poucos itens: lista de linhas, com a capa à esquerda */
+#notch[data-tab="music"] #view .mus-grid.mus-lista-linhas{grid-template-columns:1fr!important;gap:8px!important}
+#notch[data-tab="music"] #view .mus-grid.mus-lista-linhas .mus-card{display:grid!important;grid-template-columns:56px 1fr!important;column-gap:12px!important;row-gap:2px!important;align-items:center!important;width:100%!important;max-width:none!important;text-align:left!important;padding:6px!important}
+#notch[data-tab="music"] #view .mus-grid.mus-lista-linhas .mus-card .mus-capa{grid-row:1 / 3!important;width:56px!important;height:56px!important;aspect-ratio:auto!important}
+#notch[data-tab="music"] #view .mus-grid.mus-lista-linhas .mus-card > b{grid-column:2!important;align-self:end!important}
+#notch[data-tab="music"] #view .mus-grid.mus-lista-linhas .mus-card > .sub{grid-column:2!important;align-self:start!important}
+/* 5 · barra do player alinhada à largura do conteúdo */
+#notch[data-tab="music"] #view .mus-bar.mus-bar{left:50%!important;transform:translateX(-50%)!important;width:min(calc(100vw - 92px),1188px)!important}
+/* 7 · tempo abaixo do título, sem colidir com a barra de progresso */
+#notch[data-tab="music"] #view .mus-bar.mus-bar .mus-barra-txt .mus-tempo{position:static!important;display:block!important;font-size:11px!important;color:#6E6E73!important}
+/* 6 · hierarquia: controles principais em destaque; secundários discretos */
+#notch[data-tab="music"] #view .mus-bar.mus-bar .mus-ico{background:transparent!important;border:0!important;box-shadow:none!important;opacity:.85}
+#notch[data-tab="music"] #view .mus-bar .mus-ico:hover,#notch[data-tab="music"] #view .mus-bar .mus-ico:focus-visible{opacity:1}
+/* 8 · capa vazia com ícone de música (capas reais continuam aparecendo) */
+#notch[data-tab="music"] #view .mus-bar.mus-bar .mus-barra-capa:not([style*="url("]){background:linear-gradient(135deg,#E5E5EA,#C7C7CC)!important;display:flex!important;align-items:center!important;justify-content:center!important;color:#6E6E73!important;font-size:22px!important}
+#notch[data-tab="music"] #view .mus-bar .mus-barra-capa:not([style*="url("])::after{content:'\266A'}
+/* 10 · o conteúdo termina acima da barra do player */
+#notch[data-tab="music"] #view{padding-bottom:150px!important}
+/* 11 e 12 · celular: barra colada na barra do app; secundários só no "…" */
+@media (max-width:640px){
+ #notch[data-tab="music"] #view .mus-bar.mus-bar{bottom:calc(64px + env(safe-area-inset-bottom,0px))!important;width:min(calc(100vw - 32px),640px)!important}
+ #notch[data-tab="music"] #view .mus-bar.mus-bar .mus-ico{display:none!important}
+ #notch.mus-bar-abre[data-tab="music"] #view .mus-bar.mus-bar .mus-ico{display:inline-flex!important}
+}
+/* 9 · celular: biblioteca em faixa rolável de chips */
+@media (max-width:640px){
+ #notch[data-tab="music"] #view .mus-side .mus-navs{display:flex!important;flex-wrap:nowrap!important;overflow-x:auto!important;gap:8px!important;padding:4px 0 8px!important;grid-template-columns:none!important;scrollbar-width:none}
+ #notch[data-tab="music"] #view .mus-side .mus-navs::-webkit-scrollbar{display:none}
+ #notch[data-tab="music"] #view .mus-side .mus-nav{flex:0 0 auto!important;border-radius:999px!important;padding:8px 14px!important;background:#FFFFFF!important;border:1px solid #E5E5EA!important;white-space:nowrap!important}
+ #notch[data-tab="music"] #view .mus-side .mus-nav.on{background:#1D1D1F!important;color:#FFFFFF!important;border-color:#1D1D1F!important}
+ #notch[data-tab="music"] #view .mus-side .mus-nav-ic{display:none!important}
+ #notch[data-tab="music"] #view .mus-nav-grupo-tit{display:none!important}
+}
+/* 14 · ação "Nova playlist": sinal de "+" e borda tracejada */
+#notch[data-tab="music"] #view .mus-card-acao .mus-capa-acao{background:transparent!important;border:2px dashed #C7C7CC!important;color:#8E8E93!important;display:flex!important;align-items:center!important;justify-content:center!important;font-size:44px!important;font-weight:300!important;line-height:1!important}
+/* Barra do player: uma única linha de informação abaixo do título; altura contida */
+#notch[data-tab="music"] #view .mus-bar.mus-bar{max-width:none!important}
+#notch[data-tab="music"] #view .mus-bar.mus-bar .mus-barra-txt{gap:0!important;line-height:1.2!important}
+#notch[data-tab="music"] #view .mus-bar.mus-bar #sdevtxt{font-size:11px!important;line-height:1.2!important;margin:0!important;color:#6E6E73!important}
+#notch[data-tab="music"] #view .mus-bar.mus-bar .mus-tempo{font-size:11px!important;line-height:1.2!important;margin:0!important}
+@media (max-width:640px){
+ #notch[data-tab="music"] #view .mus-bar.mus-bar #sdevtxt{display:none!important}
+}
+/* Celular: o botão de dispositivo também fica no "…" */
+@media (max-width:640px){
+ #notch[data-tab="music"] #view .mus-bar.mus-bar #musDevBtn{display:none!important}
+ #notch.mus-bar-abre[data-tab="music"] #view .mus-bar.mus-bar #musDevBtn{display:inline-flex!important}
+}
+/* Cabeçalho da Música: sem a linha separadora que sobrava sob o título */
+#notch[data-tab="music"] #view > .sp-box{border-top:0!important;border-bottom:0!important}
