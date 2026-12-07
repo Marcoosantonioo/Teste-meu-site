@@ -2974,31 +2974,24 @@ async function musIrParaRadio(){
  const uris=[];const falhas=[];
  const pega=(lista)=>{(lista||[]).forEach(t=>{const u=t&&t.uri;if(u&&u!==uri&&!uris.includes(u))uris.push(u)})};
  const passo=async(nome,path)=>{S.err=0;const r=await spApi(path);if(S.err&&S.err!==0){falhas.push(nome+': erro '+S.err);return null}if(!r){falhas.push(nome+': sem resultado');return null}return r};
- // 1 · recomendações do Spotify (podem ser restritas para alguns apps)
- const rec=await passo('recomendações','/recommendations?seed_tracks='+encodeURIComponent(id)+'&limit=20&market=BR');
- if(rec)pega(rec.tracks);
- // 2 · faixas populares do artista da música
+ // Só entram faixas do próprio artista e de artistas que o Spotify indica como parecidos
  const tr=await passo('dados da faixa','/tracks/'+encodeURIComponent(id));
  const art=tr&&tr.artists&&tr.artists[0];
- if(art&&art.id){
-   const top=await passo('populares do artista','/artists/'+encodeURIComponent(art.id)+'/top-tracks?market=BR');
-   if(top)pega(top.tracks);
- }
- // 3 · busca pelo nome do artista e pelo gênero
- if(uris.length<10&&art&&art.name){
-   const b=await passo('busca do artista','/search?'+new URLSearchParams({q:'artist:"'+art.name+'"',type:'track',limit:'20',market:'BR'}));
-   if(b)pega(b.tracks&&b.tracks.items);
- }
- // 4 · suas músicas mais tocadas (último recurso, com a permissão que o painel já pede)
- if(uris.length<5){
-   const mine=await passo('suas músicas mais tocadas','/me/top/tracks?limit=20&time_range=medium_term');
-   if(mine)pega(mine.items);
- }
+ if(!art||!art.id){radToast('Não consegui identificar o artista desta música. Detalhes: '+(falhas.join('; ')||'sem resposta'));return}
+ // 1 · faixas populares do próprio artista
+ const top=await passo('populares do artista','/artists/'+encodeURIComponent(art.id)+'/top-tracks?market=BR');
+ if(top)pega(top.tracks);
+ // 2 · artistas parecidos (indicados pelo Spotify) e as faixas populares de cada um
+ const rel=await passo('artistas parecidos','/artists/'+encodeURIComponent(art.id)+'/related-artists');
+ const parecidos=((rel&&rel.artists)||[]).filter(a=>a&&a.id).slice(0,5);
+ const populares=await Promise.all(parecidos.map(a=>passo('populares de '+(a.name||'artista parecido'),'/artists/'+encodeURIComponent(a.id)+'/top-tracks?market=BR')));
+ populares.forEach(p=>{if(p)pega(p.tracks.slice(0,4))});
  const lista=uris.slice(0,20);
- if(!lista.length){radToast('Não encontrei faixas. Detalhes: '+(falhas.join('; ')||'nenhuma resposta'));return}
+ if(!lista.length){radToast('Não encontrei faixas parecidas para esta música. Detalhes: '+(falhas.join('; ')||'nenhuma resposta'));return}
+ const origem=parecidos.length?'artistas parecidos':'faixas do artista';
  let ok=0;
  for(const u of lista){S.err=0;await spApi('/me/player/queue?uri='+encodeURIComponent(u),{method:'POST'});if(S.err&&S.err!==0){radToast(S.err===404?'Não foi possível adicionar à fila: abra o Spotify em um aparelho':'Não foi possível adicionar à fila (erro '+S.err+')');break}ok++}
- if(ok)radToast('Rádio: '+ok+' faixas adicionadas à fila');
+ if(ok)radToast('Rádio: '+ok+' faixas de '+origem+' na fila');
 }
 document.addEventListener('click',e=>{
  const b=e.target.closest&&e.target.closest('[data-a^="spSug"],[data-a="musRadioAtalho"]');if(!b)return;
