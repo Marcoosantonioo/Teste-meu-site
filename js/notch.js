@@ -2964,8 +2964,12 @@ async function spSugCarregar(q,mais){
  c.innerHTML=cabeca+grade+maisBt;
 }
 async function musIrParaRadio(){
- const uri=S.m&&S.m.uri;if(!uri){say('Nenhuma faixa tocando');return}
- const id=spIdDoUri(uri);say('Montando a rádio…');
+ let uri=S.m&&S.m.uri;
+ if(!uri){const cp=await spApi('/me/player/currently-playing');uri=cp&&cp.item&&cp.item.uri;if(!uri){radToast('Nenhuma faixa tocando. Toque em uma música e tente de novo.');return}}
+ const dv=await spApi('/me/player/devices');
+ const ativo=!!(dv&&Array.isArray(dv.devices)&&dv.devices.some(d=>d&&d.is_active));
+ if(!ativo){radToast('Nenhum aparelho com o Spotify ativo. Abra o Spotify em um aparelho e toque em Tocar.');return}
+ const id=spIdDoUri(uri);radToast('Montando a rádio…');
  let uris=[];
  const rec=await spApi('/recommendations?seed_tracks='+encodeURIComponent(id)+'&limit=20&market=BR');
  if(rec&&Array.isArray(rec.tracks)&&rec.tracks.length){uris=rec.tracks.map(t=>t&&t.uri).filter(Boolean)}
@@ -2981,10 +2985,10 @@ async function musIrParaRadio(){
    }
  }
  uris=[...new Set(uris)].filter(u=>u&&u!==uri).slice(0,20);
- if(!uris.length){say('Não encontrei faixas parecidas');return}
+ if(!uris.length){radToast('Não encontrei faixas parecidas para esta música');return}
  let ok=0;
- for(const u of uris){await spApi('/me/player/queue?uri='+encodeURIComponent(u),{method:'POST'});if(S.err&&S.err!==0)break;ok++}
- say(ok?'Rádio: '+ok+' faixas na fila':'Não foi possível adicionar à fila. Abra o Spotify em um aparelho');
+ for(const u of uris){await spApi('/me/player/queue?uri='+encodeURIComponent(u),{method:'POST'});if(S.err&&S.err!==0){radToast(S.err===404?'Não foi possível adicionar à fila: abra o Spotify em um aparelho':'Não foi possível adicionar à fila (erro '+S.err+')');break}ok++}
+ if(ok)radToast('Rádio: '+ok+' faixas adicionadas à fila');
 }
 document.addEventListener('click',e=>{
  const b=e.target.closest&&e.target.closest('[data-a^="spSug"],[data-a="musRadioAtalho"]');if(!b)return;
