@@ -2969,25 +2969,35 @@ async function musIrParaRadio(){
  const dv=await spApi('/me/player/devices');
  const ativo=!!(dv&&Array.isArray(dv.devices)&&dv.devices.some(d=>d&&d.is_active));
  if(!ativo){radToast('Nenhum aparelho com o Spotify ativo. Abra o Spotify em um aparelho e toque em Tocar.');return}
- const id=spIdDoUri(uri);radToast('Montando a rádio…');
- let uris=[];
- const rec=await spApi('/recommendations?seed_tracks='+encodeURIComponent(id)+'&limit=20&market=BR');
- if(rec&&Array.isArray(rec.tracks)&&rec.tracks.length){uris=rec.tracks.map(t=>t&&t.uri).filter(Boolean)}
- else{
-   const tr=await spApi('/tracks/'+encodeURIComponent(id));const art=tr&&tr.artists&&tr.artists[0];
-   if(art&&art.id){
-     const top=await spApi('/artists/'+encodeURIComponent(art.id)+'/top-tracks?market=BR');
-     ((top&&top.tracks)||[]).forEach(t=>{if(t&&t.uri)uris.push(t.uri)});
-     const ar=await spApi('/artists/'+encodeURIComponent(art.id));
-     const termo=(ar&&ar.genres&&ar.genres[0])||art.name;
-     const b=await spApi('/search?'+new URLSearchParams({q:termo,type:'track',limit:'20',market:'BR'}));
-     ((b&&b.tracks&&b.tracks.items)||[]).forEach(t=>{if(t&&t.uri)uris.push(t.uri)});
-   }
+ const id=spIdDoUri(uri);
+ radToast('Montando a rádio…');
+ const uris=[];const falhas=[];
+ const pega=(lista)=>{(lista||[]).forEach(t=>{const u=t&&t.uri;if(u&&u!==uri&&!uris.includes(u))uris.push(u)})};
+ const passo=async(nome,path)=>{S.err=0;const r=await spApi(path);if(S.err&&S.err!==0){falhas.push(nome+': erro '+S.err);return null}if(!r){falhas.push(nome+': sem resultado');return null}return r};
+ // 1 · recomendações do Spotify (podem ser restritas para alguns apps)
+ const rec=await passo('recomendações','/recommendations?seed_tracks='+encodeURIComponent(id)+'&limit=20&market=BR');
+ if(rec)pega(rec.tracks);
+ // 2 · faixas populares do artista da música
+ const tr=await passo('dados da faixa','/tracks/'+encodeURIComponent(id));
+ const art=tr&&tr.artists&&tr.artists[0];
+ if(art&&art.id){
+   const top=await passo('populares do artista','/artists/'+encodeURIComponent(art.id)+'/top-tracks?market=BR');
+   if(top)pega(top.tracks);
  }
- uris=[...new Set(uris)].filter(u=>u&&u!==uri).slice(0,20);
- if(!uris.length){radToast('Não encontrei faixas parecidas para esta música');return}
+ // 3 · busca pelo nome do artista e pelo gênero
+ if(uris.length<10&&art&&art.name){
+   const b=await passo('busca do artista','/search?'+new URLSearchParams({q:'artist:"'+art.name+'"',type:'track',limit:'20',market:'BR'}));
+   if(b)pega(b.tracks&&b.tracks.items);
+ }
+ // 4 · suas músicas mais tocadas (último recurso, com a permissão que o painel já pede)
+ if(uris.length<5){
+   const mine=await passo('suas músicas mais tocadas','/me/top/tracks?limit=20&time_range=medium_term');
+   if(mine)pega(mine.items);
+ }
+ const lista=uris.slice(0,20);
+ if(!lista.length){radToast('Não encontrei faixas. Detalhes: '+(falhas.join('; ')||'nenhuma resposta'));return}
  let ok=0;
- for(const u of uris){await spApi('/me/player/queue?uri='+encodeURIComponent(u),{method:'POST'});if(S.err&&S.err!==0){radToast(S.err===404?'Não foi possível adicionar à fila: abra o Spotify em um aparelho':'Não foi possível adicionar à fila (erro '+S.err+')');break}ok++}
+ for(const u of lista){S.err=0;await spApi('/me/player/queue?uri='+encodeURIComponent(u),{method:'POST'});if(S.err&&S.err!==0){radToast(S.err===404?'Não foi possível adicionar à fila: abra o Spotify em um aparelho':'Não foi possível adicionar à fila (erro '+S.err+')');break}ok++}
  if(ok)radToast('Rádio: '+ok+' faixas adicionadas à fila');
 }
 document.addEventListener('click',e=>{
