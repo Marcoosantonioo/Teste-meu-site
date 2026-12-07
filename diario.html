@@ -2423,7 +2423,15 @@
   renderSettings();
   renderAll();
   if (cfg.pinHash) lockApp();
-})();
+  /* Sincronização entre aparelhos: quando o painel grava dados novos no armazenamento, o Diário relê e redesenha */
+  window.addEventListener("storage", function (e) {
+    if (!e || !e.key) return;
+    if (e.key !== KEY && e.key !== CFG_KEY && e.key !== TRASH_KEY) return;
+    var antes = JSON.stringify([entries, cfg, trash]);
+    load();
+    if (JSON.stringify([entries, cfg, trash]) !== antes) renderAll();
+  });
+ })();
 </script>
 </body>
 </html>
