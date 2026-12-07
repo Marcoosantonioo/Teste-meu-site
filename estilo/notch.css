@@ -1622,3 +1622,34 @@ body.dev-computador #quick{top:auto!important;bottom:calc(4.75rem + env(safe-are
 
 /* Correção M-01 (Música): espaço inferior suficiente para o último conteúdo sair de trás da barra do player */
 #notch[data-tab="music"] #view{padding-bottom:180px!important}
+
+/* ===================================================================
+   Música · iPad e celular: menu de seções no topo, igual à aba Rádio
+   =================================================================== */
+/* iPad: barra de seções no topo, com o conteúdo abaixo */
+@media (min-width:641px) and (max-width:1400px) and (pointer:coarse){
+ #notch[data-tab="music"] #view .mus-menu{display:flex!important;flex-direction:column!important;gap:10px!important}
+ #notch[data-tab="music"] #view .mus-side{order:-1!important;display:block!important;width:100%!important;max-width:100%!important;margin:0!important;padding:8px!important;background:#FFFFFF!important;border-radius:22px!important;box-shadow:0 1px 3px rgba(0,0,0,.08)!important}
+ #notch[data-tab="music"] #view .mus-side h2.mus-h{display:none!important}
+ #notch[data-tab="music"] #view .mus-side .mus-nav-grupo-tit{display:none!important}
+ #notch[data-tab="music"] #view .mus-side nav.mus-navs{display:flex!important;flex-direction:row!important;flex-wrap:wrap!important;justify-content:center!important;align-items:center!important;gap:6px!important;grid-template-columns:none!important}
+ #notch[data-tab="music"] #view .mus-side .mus-nav{flex:0 0 auto!important;width:auto!important;min-height:40px!important;padding:0 12px!important;border-radius:999px!important;font-size:14px!important;white-space:nowrap!important}
+ #notch[data-tab="music"] #view .mus-side .mus-nav.on{background:#1D1D1F!important;color:#FFFFFF!important}
+ #notch[data-tab="music"] #view .mus-side .mus-busca-side{flex:0 0 100%!important;width:100%!important;max-width:none!important}
+ #notch[data-tab="music"] #view .mus-main{width:100%!important;max-width:100%!important}
+}
+/* Celular: faixa de seções no topo, rolável, sem o cartão de fundo */
+@media (max-width:640px){
+ #notch[data-tab="music"] #view .mus-menu{display:flex!important;flex-direction:column!important;gap:8px!important}
+ #notch[data-tab="music"] #view .mus-side{order:-1!important;display:block!important;background:transparent!important;box-shadow:none!important;border:0!important;border-radius:0!important;padding:0 0 4px!important;margin:0!important;width:100%!important;max-width:100%!important}
+ #notch[data-tab="music"] #view .mus-side nav.mus-navs{display:flex!important;flex-wrap:nowrap!important;overflow-x:auto!important;gap:8px!important;padding:4px 0 8px!important;grid-template-columns:none!important;scrollbar-width:none}
+ #notch[data-tab="music"] #view .mus-side nav.mus-navs::-webkit-scrollbar{display:none}
+ #notch[data-tab="music"] #view .mus-side .mus-busca-side{flex:0 0 100%!important;width:100%!important;margin:0 0 6px!important}
+ #notch[data-tab="music"] #view .mus-side .mus-nav{flex:0 0 auto!important;min-height:40px!important;padding:0 14px!important;border-radius:999px!important;background:#FFFFFF!important;border:1px solid #E5E5EA!important;white-space:nowrap!important;font-size:14px!important}
+ #notch[data-tab="music"] #view .mus-side .mus-nav.on{background:#1D1D1F!important;color:#FFFFFF!important;border-color:#1D1D1F!important}
+}
+/* Busca do Spotify no topo (iPad e celular): campos com a mesma aparência */
+@media (min-width:641px) and (max-width:1400px) and (pointer:coarse),(max-width:640px){
+ #notch[data-tab="music"] #view .mus-side #spBuscaTipo{border:1px solid #C7C7CC!important;border-radius:12px!important;min-height:40px!important;background:#FFFFFF!important;color:#1D1D1F!important;padding:0 10px!important}
+ #notch[data-tab="music"] #view .mus-side #spBuscaQ{min-height:40px!important;border-radius:12px!important}
+}
