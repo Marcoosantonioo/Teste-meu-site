@@ -48,7 +48,7 @@ if(S.tab==='music')v.innerHTML=musicoHtml();
  
  if(S.tab==='livros'){v.innerHTML=livrosView()+anotacoesHtml();livrosAfter();livAtivoDom()}
     if(S.tab==='metas'){v.innerHTML=metasView()}
- if(S.tab==='diario'){v.innerHTML=diarioView()}
+ if(S.tab==='diario'){v.innerHTML=diarioView();diarioAbrirSync()}
 
  if(S.tab==='set')v.innerHTML=setView();tick(true)}
 function drawClip(){const v=$('#view');const f=S.clip.filter(c=>!q||(c.t+c.a).toLowerCase().includes(q));
@@ -510,7 +510,7 @@ function miscAct(a,b){
  if(a==='rpre'){const p=RS_PRE[+b.dataset.k];if(p){$('#rsq').value=p.q;RADIO.s.rsQ=p.q;$('#rsbr').checked=!!p.br;RADIO.rsRun(p)}return true}
  if(a==='rsprev'){radPrevia(b.dataset.u);return true}
   if(a==='rsadd'||a==='rsplay'){const u=b.dataset.u,n=b.dataset.n,L=RADIO.s.list;let k=L.findIndex(x=>x.u===u);
-  if(k<0){if(L.length>=200){say('Limite de 200 emissoras');return true}L.push({n:n.slice(0,40),u,g:'Busca',img:b.dataset.img||'',pais:b.dataset.pais||'',idioma:b.dataset.idi||''});ls.set('radios',JSON.stringify(L));k=L.length-1;say('Adicionada à lista: '+n)}else say('Já está na lista: '+n);
+  if(k<0){if(L.length>=200){say('Limite de 200 emissoras');return true}L.push({n:n.slice(0,40),u,g:'Busca',img:b.dataset.img||'',pais:b.dataset.pais||'',idioma:b.dataset.idi||''});ls.set('radios',JSON.stringify(L));k=L.length-1;try{ls.set('rd_excl',JSON.stringify((JSON.parse(ls.get('rd_excl')||'[]')||[]).filter(x=>x!==u)))}catch(_){};say('Adicionada à lista: '+n)}else say('Já está na lista: '+n);
   if(k>=0&&!L[k].img&&b.dataset.img){L[k].img=b.dataset.img;ls.set('radios',JSON.stringify(L))}
   if(a==='rsplay')RADIO.rdPlay(k);else{b.textContent='Na lista';b.setAttribute('aria-disabled','true')}return true}
  if(window.notchApp&&notchApp.clip&&(a==='ccopy'||a==='cpin'||a==='cdel'||a==='cclr')){
@@ -2540,7 +2540,7 @@ function dispAjusteDom(){const v=$('#view');if(!v||v.querySelector('#dispdet'))r
  v.insertAdjacentHTML('beforeend','<details class="dt" id="dispdet" style="margin-top:0.75rem"><summary>Dispositivo e layout</summary><fieldset class="disp-campos"><legend>Layout para este navegador</legend>'+DISP_OPCOES.map(([k,l,d])=>'<label class="disp-linha"><input type="radio" name="dispRadio" value="'+k+'"'+(atual===k?' checked':'')+'> <span><b>'+l+'</b> · '+d+'</span></label>').join('')+'</fieldset><div class="tr-acoes"><button type="button" class="chip" data-a="dispSalvar">Aplicar layout</button></div></details>')}
 /* ===== Diário: página separada (diario.html), carregada dentro da aba ===== */
 function diarioView(){return '<section class="diario-root" aria-label="Diário">'+
- '<div class="diario-top"><h2 class="tr-h">Diário</h2><a class="chip" href="diario.html" target="_blank" rel="noopener">Abrir em nova aba</a></div>'+
+ '<div class="diario-top"><h2 class="tr-h">Diário</h2><a class="chip" href="diario.html" target="_blank" rel="noopener">Abrir em nova aba</a></div>'+'<div class="sub" role="status" style="margin:0.25rem 0 0.5rem;display:flex;gap:0.5rem;align-items:center;flex-wrap:wrap"><span>'+esc(diarioEstadoSync())+'</span><button type="button" class="chip" data-a="diarioSincAgora">Sincronizar agora</button></div>'+
  '<iframe class="diario-frame" src="diario.html" title="Diário" loading="lazy"></iframe>'+
  '</section>'}
 /* Setas ‹ Início / Música › no fim do conteúdo (sem faixa superior) */
@@ -2611,9 +2611,20 @@ function musExtrasDom(){
  const nt=document.getElementById('notch');const v=document.getElementById('view');if(!nt||!v)return;
  /* 2 · grupos na lateral: Biblioteca, Descobrir e Fila */
  const nav=v.querySelector('.mus-side nav.mus-navs');
- if(nav){[['Biblioteca',['adicionadas','albuns','musicas','artistas','playlists','podcasts']],['Descobrir',['novos','recentes','estatisticas']],['Fila',['fila']]].forEach(([nome,chaves])=>{
+ if(nav){[['Biblioteca',['adicionadas','albuns','musicas','artistas','playlists','podcasts','fila']],['Descobrir',['novos','recentes','estatisticas']]].forEach(([nome,chaves])=>{
    const primeiro=chaves.map(k=>nav.querySelector('[data-s="'+k+'"]')).find(Boolean);if(!primeiro)return;
    if(!nav.querySelector('.mus-nav-grupo-tit[data-g="'+nome+'"]')){const t=document.createElement('div');t.className='mus-nav-grupo-tit';t.dataset.g=nome;t.setAttribute('role','presentation');t.textContent=nome;primeiro.before(t)}})}
+ /* Campo de busca do Spotify: fica na lateral, acima de "Adicionadas". No computador, dentro do grupo Biblioteca;
+    no celular, acima da faixa de chips, para não empurrar os chips para fora da tela. Os resultados ficam no conteúdo. */
+ {const linhaBusca=document.querySelector('#spBusca > div');const aside=v.querySelector('.mus-side');const nvB=aside&&aside.querySelector('nav.mus-navs');const alvoB=nvB&&nvB.querySelector('[data-s="adicionadas"]');
+  if(linhaBusca&&aside&&nvB&&alvoB){let w=document.getElementById('spBuscaSide');if(!w){w=document.createElement('div');w.id='spBuscaSide';w.className='mus-busca-side';w.setAttribute('role','group');w.setAttribute('aria-label','Pesquisar no Spotify')}
+   const celular=!!(window.matchMedia&&window.matchMedia('(max-width:640px)').matches);
+   if(celular){if(w.parentElement!==aside||w.nextElementSibling!==nvB)nvB.before(w)}
+   else{if(w.parentElement!==nvB||w.nextElementSibling!==alvoB)alvoB.before(w)}
+   if(linhaBusca.parentElement!==w)w.appendChild(linhaBusca);const histB=document.getElementById('spHist');if(histB&&histB.parentElement!==w)w.appendChild(histB);const resB=document.getElementById('spBuscaRes'),secB=document.getElementById('spBusca');if(resB&&secB&&resB.parentElement!==secB)secB.appendChild(resB)}}
+ /* Fila dentro de Biblioteca: o item da lateral fica depois de Podcasts e a seção FILA vai para o painel da biblioteca */
+ if(nav){nav.querySelectorAll('.mus-nav-grupo-tit[data-g="Fila"]').forEach(x=>x.remove());const bFila=nav.querySelector('[data-s="fila"]'),bPod=nav.querySelector('[data-s="podcasts"]');if(bFila&&bPod&&bPod.nextElementSibling!==bFila)bPod.after(bFila)}
+ {const secF=document.getElementById('spFila')&&document.getElementById('spFila').closest('section.mus-grupo');const painel=v.querySelector('.mus-main');if(secF&&painel&&!painel.contains(secF))painel.appendChild(secF)}
  /* 4 · poucos itens na grade: viram lista de linhas */
  const grid=v.querySelector('.mus-grid');
  if(grid){const n=grid.querySelectorAll(':scope > .mus-card').length;const quer=n>0&&n<=4;if(grid.classList.contains('mus-lista-linhas')!==quer)grid.classList.toggle('mus-lista-linhas',quer)}
@@ -2653,6 +2664,8 @@ function diarioMesclar(loc,rem){
  return {registros,lixeira:Object.values(lix),config:cfg}}
 window._diarioBusy=false;window._diarioT=null;
 const DIARIO_CAMINHO='/me/drive/special/approot:/diario.json:/content';
+function diarioEstadoSync(){if(!msOn())return 'Conecte a Microsoft em Ajustes para sincronizar entre aparelhos.';if(!ls.get('diario_senha'))return 'Defina a senha de sincronização em Ajustes para sincronizar.';const t=+(ls.get('diario_sync_ok')||0);return t?'Sincronizado às '+new Date(t).toLocaleTimeString('pt-BR',{hour:'2-digit',minute:'2-digit'}):'Ainda não sincronizado.'}
+function diarioAbrirSync(){if(!msOn()||!ls.get('diario_senha'))return;if(window._diarioUlt&&Date.now()-window._diarioUlt<60000)return;window._diarioUlt=Date.now();diarioSyncNuvem(true)}
 async function diarioSyncNuvem(auto){
  if(!msOn()||window._diarioBusy)return;window._diarioBusy=true;
  try{if(!await msEnsure())return;
@@ -2675,7 +2688,7 @@ async function diarioSyncNuvem(auto){
   const payload=JSON.stringify({registros:m.registros,lixeira:m.lixeira,config:Object.fromEntries(Object.entries(m.config).filter(([k])=>!DIARIO_CONFIG_LOCAL.includes(k)))});
   const cifrado=await bkCifrarTxt(payload,senha);
   const w=await gj(DIARIO_CAMINHO,{method:'PUT',body:cifrado,headers:{'Content-Type':'application/json'}});
-  if(!w.ok&&!auto)say('Não foi possível enviar o Diário');
+  if(w.ok){ls.set('diario_sync_ok',String(Date.now()))}else if(!auto)say('Não foi possível enviar o Diário');
  }catch(e){logErr('diario sync: '+(e&&e.message))}finally{window._diarioBusy=false}}
 /* Ajustes: definir ou trocar a senha da sincronização do Diário (guardada no cofre do aparelho) */
 function diarioSenhaDom(){const v=$('#view');if(!v||S.tab!=='set'||v.querySelector('#diarioSenha'))return;
@@ -4080,3 +4093,4 @@ function textoMinimoCelular(){const n=document.getElementById('notch');if(!n||!(
 let textoAgendado=0;const obsTexto=new MutationObserver(()=>{if(textoAgendado)return;textoAgendado=requestAnimationFrame(()=>{textoAgendado=0;textoMinimoCelular()})});
 const viewEl=document.getElementById('view');if(viewEl)obsTexto.observe(viewEl,{childList:true,subtree:true});
 document.addEventListener('click',e=>{const bp=e.target&&e.target.closest?e.target.closest('#mbarprog'):null;if(!bp||!S.tok||!S.m||!S.m.list[S.m.i])return;const d=S.m.list[S.m.i].d||0;if(!d)return;const r=bp.getBoundingClientRect();const f=Math.min(1,Math.max(0,(e.clientX-r.left)/r.width));spSeek(f*d)});
+document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-a="diarioSincAgora"]');if(!b)return;window._diarioUlt=Date.now();diarioSyncNuvem(false)});
