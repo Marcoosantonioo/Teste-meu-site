@@ -559,6 +559,7 @@ const RAD_ICO_GRANDE='<svg viewBox="0 0 24 24" width="40" height="40" fill="none
 function radFavOrdem(){const favs=RADIO.s.list.map(s=>s.u).filter(u=>isFav(u));const o=radListaLS('rd_fav_ord');return favs.sort((a,b)=>{const ia=o.indexOf(a),ib=o.indexOf(b);return (ia<0?999:ia)-(ib<0?999:ib)})}
 function radFavMover(u,d){const ord=radFavOrdem();const i=ord.indexOf(u),j=i+d;if(i<0||j<0||j>=ord.length)return false;[ord[i],ord[j]]=[ord[j],ord[i]];ls.set('rd_fav_ord',JSON.stringify(ord));return true}
 document.addEventListener('input',e=>{if(e.target&&e.target.id==='rfVolR'){const q=+e.target.value;RADIO.s.vol=q;RADIO.s.mudo=false;const o=document.getElementById('rfVolOut');if(o)o.textContent=Math.round(q*100)+'%';try{RA.volume=q;ls.set('rd_vol',String(q))}catch(_){}}});
+function radDesktopClaro(){try{return window.matchMedia('(min-width:1025px) and (pointer:fine)').matches}catch(_){return false}}
 function radPhoneTela(){try{return window.matchMedia('(max-width:640px)').matches}catch(_){return false}}
 function radTrilhoTela(){return radIpadTela()||radPhoneTela()}
 document.addEventListener('change',e=>{if(e.target&&e.target.id==='radGradeSel'){const s=RADIO.s.list[+e.target.value]||{};const t=document.getElementById('radGradeTxt');if(t)t.value=(s.grade||[]).map(g=>g.a+'-'+g.b+'; '+g.n).join('\n')}});
@@ -610,7 +611,7 @@ function radVisualApple(v){
  /* 1 · cartões de estação coloridos, com o nome grande dentro */
  v.querySelectorAll('.rad-destaques .rad-card,.rad-todas .rad-card').forEach(c=>{if(c.dataset.rc)return;const x=RADIO.s.list&&RADIO.s.list[+c.dataset.i];const cor=radCorDe(x&&x.n,x&&x.c);c.dataset.rc=cor;c.style.setProperty('--rc',cor)});
  /* 1 · textos dos cartões coloridos em branco (prioridade máxima, sobre as cores do tema) */
- v.querySelectorAll('.rad-destaques .rad-card,.rad-todas .rad-card').forEach(c=>{if(c.closest('.rad-todas')&&(ls.get('rd_vista')||'grade')==='lista')return;if(!radIpadTela()&&!radPhoneTela())c.querySelectorAll('b,span,p,.rad-logo').forEach(e=>{e.style.setProperty('color',e.classList.contains('sub')?'rgba(255,255,255,.9)':'#fff','important')})});
+ v.querySelectorAll('.rad-destaques .rad-card,.rad-todas .rad-card').forEach(c=>{if(c.closest('.rad-todas')&&(ls.get('rd_vista')||'grade')==='lista')return;if(!radIpadTela()&&!radPhoneTela()&&!radDesktopClaro())c.querySelectorAll('b,span,p,.rad-logo').forEach(e=>{e.style.setProperty('color',e.classList.contains('sub')?'rgba(255,255,255,.9)':'#fff','important')})});
  /* 1 · cartões de gênero coloridos (lugar das abas de gênero) */
  v.querySelectorAll('.rad-gen-tabs .chip').forEach(b=>{if(b.dataset.rc)return;const cor=radCorDe(b.textContent.trim());b.dataset.rc=cor;b.style.setProperty('--rc',cor)});
  /* 3 · setas de carrossel (anterior e próxima) */
