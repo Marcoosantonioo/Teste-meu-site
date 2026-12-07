@@ -1602,3 +1602,23 @@ body.dev-computador #quick{top:auto!important;bottom:calc(4.75rem + env(safe-are
 }
 /* Cabeçalho da Música: sem a linha separadora que sobrava sob o título */
 #notch[data-tab="music"] #view > .sp-box{border-top:0!important;border-bottom:0!important}
+/* Campo de busca do Spotify na biblioteca da lateral, acima de "Adicionadas" */
+#notch[data-tab="music"] #view .mus-busca-side{display:flex;flex-direction:column;gap:8px;margin:0 0 10px;width:100%;flex:0 0 100%}
+#notch[data-tab="music"] #view .mus-busca-side > div:first-child{display:grid!important;grid-template-columns:1fr 1fr!important;gap:6px!important;margin:0!important;align-items:stretch!important}
+#notch[data-tab="music"] #view .mus-busca-side #spBuscaQ{grid-column:1 / -1!important;width:100%!important;min-height:40px}
+#notch[data-tab="music"] #view .mus-busca-side #spBuscaTipo{width:100%!important;min-height:40px}
+#notch[data-tab="music"] #view .mus-busca-side > div:first-child > button{width:100%!important;min-height:40px}
+#notch[data-tab="music"] #view .mus-busca-side #spHist{margin:0!important;display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+
+/* ===================================================================
+   Contraste · abas Treino e Casa (textos que ficavam invisíveis)
+   =================================================================== */
+#notch[data-tab="treino"] #view summary{color:#F5F5F7!important}
+#notch[data-tab="casa"] #view h1,#notch[data-tab="casa"] #view .ttl{color:#F5F5F7!important}
+#notch[data-tab="casa"] #view input,#notch[data-tab="casa"] #view select,#notch[data-tab="casa"] #view textarea{color:#F5F5F7!important}
+#notch[data-tab="casa"] #view .ib,#notch[data-tab="casa"] #view .ib span,#notch[data-tab="casa"] #view .nav-baixo{color:#F5F5F7!important}
+#notch[data-tab="casa"] #view input::placeholder,#notch[data-tab="casa"] #view textarea::placeholder,#notch[data-tab="treino"] #view input::placeholder{color:#A1A1AA!important;opacity:1!important}
+#notch[data-tab="casa"] #view .tr-intro{color:#C7C7CC!important}
+
+/* Correção M-01 (Música): espaço inferior suficiente para o último conteúdo sair de trás da barra do player */
+#notch[data-tab="music"] #view{padding-bottom:180px!important}
