@@ -2040,38 +2040,17 @@ document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest
 function spFiltrosEContinuar(){spFiltrosDom();spSugestoesDom();spBuscaDom();spFilaDom()}
 /* ===== Treinos: exercícios, séries (repetições e peso), histórico e evolução ===== */
 S.trProg=S.trProg||null;
-function trEx(){try{return JSON.parse(ls.get('treino_ex')||'[]')||[]}catch(_){return []}}
-function trHist(){try{return JSON.parse(ls.get('treino_hist')||'[]')||[]}catch(_){return []}}
-function trAtual(){try{return JSON.parse(ls.get('treino_atual')||'null')||{nome:'',data:feriadoChave(new Date()),series:[]}}catch(_){return {nome:'',data:feriadoChave(new Date()),series:[]}}}
-function trSalvarAtual(a){ls.set('treino_atual',JSON.stringify(Object.assign({},a,{em:Date.now()})))}
-function trVolume(series){return series.reduce((t,x)=>t+(x.reps*x.kg),0)}
-function trCartao(titulo,corpo){return '<section class="tr-card"><h2 class="tr-h">'+titulo+'</h2>'+corpo+'</section>'}
-function trProgressoHtml(){const ex=S.trProg||(trEx()[0]||'');if(!ex)return '<p class="sub">Cadastre um exercício na lista de exercícios e registre séries para ver a evolução.</p>';
- const sess=trHist().filter(s=>s.series.some(x=>x.ex===ex)).sort((a,b)=>((a.data||'')<(b.data||'')?-1:(a.data||'')>(b.data||'')?1:((a.id||0)-(b.id||0)))).slice(-10);
- if(!sess.length)return '<p class="sub">Ainda não há registros de '+esc(ex)+'.</p>';
- const max=Math.max(...sess.map(s=>Math.max(...s.series.filter(x=>x.ex===ex).map(x=>x.kg))),1);
- const sel=Math.min(sess.length-1,S.trProgPt==null?sess.length-1:S.trProgPt);const sd=sess[sel];const sdSer=sd.series.filter(x=>x.ex===ex);
-  const det='<p class="sub" role="status" style="margin:0.5rem 0 0">Treino de '+esc(sd.data.split('-').reverse().join('/'))+': '+sdSer.length+' série(s): '+sdSer.map(x=>x.reps+'×'+x.kg+' kg').join(', ')+'. Maior carga: '+Math.max(...sdSer.map(x=>x.kg))+' kg.</p>';
-  return '<div class="tr-bars" role="list" tabindex="0" aria-label="Carga máxima por treino de '+esc(ex)+'">'+sess.map((s,k)=>{const kg=Math.max(...s.series.filter(x=>x.ex===ex).map(x=>x.kg));return '<div role="listitem"><button type="button" class="tr-bar" data-a="trprogpt" data-i="'+k+'" aria-pressed="'+(k===sel)+'" aria-label="Treino de '+esc(s.data)+': maior carga '+kg+' kg"><span class="tr-bv">'+kg+' kg</span><span class="tr-bb" style="height:'+Math.max(6,Math.round(kg/max*100))+'%"></span><span class="tr-bd">'+esc(s.data.slice(5))+'</span></button></div>'}).join('')+'</div>'+det}
-function trHistHtml(h){const lim=S.histLim||30;const q=livNorm(S.trHistBusca||'');const per=S.trHistPer||'todos';const corte=Date.now()-30*864e5;
- const filtrado=h.map((s,i)=>[s,i]).filter(([s])=>(per==='todos'||(typeof s.id==='number'&&s.id>=corte))&&(!q||s.series.some(x=>livNorm(x.ex).includes(q))));
- const lista=filtrado.slice(0,lim).map(([s,i])=>'<li><div><b>'+esc(s.nome||'Treino')+'</b><div class="sub" style="font-size:0.8rem">'+esc(s.data)+' · '+s.series.length+' séries · '+Math.round(trVolume(s.series))+' kg</div><details class="dt"><summary>Ver séries</summary><ul class="sub" style="font-size:0.8rem;margin:0.25rem 0 0 1rem">'+s.series.map(x=>'<li>'+esc(x.ex)+' · '+x.reps+' reps · '+x.kg+' kg</li>').join('')+'</ul></details></div><button type="button" class="chip tr-mini" data-a="trsessdel" data-i="'+i+'" aria-label="Apagar treino de '+esc(s.data)+'">×</button></li>').join('');
- const controles='<div class="tr-form" style="margin:0 0 0.5rem"><label>Buscar exercício<input type="search" value="'+esc(S.trHistBusca||'')+'" data-a="trHistBusca"></label><label>Período<select data-a="trHistPer"><option value="todos"'+(per==='todos'?' selected':'')+'>Todo o histórico</option><option value="30"'+(per==='30'?' selected':'')+'>Últimos 30 dias</option></select></label></div>';
- const mais=filtrado.length>lim?'<div class="tr-acoes"><button type="button" class="chip" data-a="histMais">Mostrar mais '+Math.min(30,filtrado.length-lim)+' (de '+filtrado.length+')</button></div>':'';
- return trCartao('Histórico',h.length?controles+(lista?'<ul class="tr-lista">'+lista+'</ul>':'<p class="sub">Nenhum treino corresponde a este filtro.</p>')+mais:'<p class="sub">Nenhum treino salvo ainda. Adicione séries em Treino de hoje e toque em Salvar treino.</p>')}
-function trDetalhes(titulo,html){return '<details class="dt" style="margin:0.5rem 0"><summary>'+titulo+'</summary>'+html+'</details>'}
-function trExemplosHtml(){return '<details class="dt" id="trExemplos"><summary>Exemplos de plano semanal e treino em casa</summary><p class="sub" style="margin:0.25rem 0 0.5rem">Exemplos fixos como ponto de partida. Adapte às suas necessidades e limitações.</p>'+trPlanoHtml()+trCasaHtml()+'</details>'}
-function treinoView(){const ex=trEx(),a=trAtual(),h=trHist();const editando=(S.trEdit!=null&&a.series[S.trEdit])||null;
- const opts=ex.map((e,_i)=>'<option value="'+esc(e)+'">'+esc(e)+'</option>').join('');
- const series=a.series.map((x,i)=>'<li class="tr-set"><span class="tr-sx">'+esc(x.ex)+'</span><span>'+x.reps+' reps</span><span>'+x.kg+' kg</span><button type="button" class="chip tr-mini" data-a="trsetedit" data-i="'+i+'" aria-label="Editar série de '+esc(x.ex)+'">Editar</button><button type="button" class="chip tr-mini" data-a="trsetdel" data-i="'+i+'" aria-label="Remover série">×</button></li>').join('');
- const vol=trVolume(a.series);
- const novo=trCartao('Treino de hoje','<div class="tr-form"><label>Nome do treino<input id="trNome" value="'+esc(a.nome)+'" placeholder="Ex.: Peito e tríceps" autocomplete="off"></label><label>Data<input id="trData" type="date" value="'+esc(a.data)+'"></label></div>'+
-   (ex.length?'<div class="tr-form"><label>Exercício<select id="trEx">'+(S.trUltima?opts.replace('value="'+esc(S.trUltima.ex)+'"','value="'+esc(S.trUltima.ex)+'" selected'):opts)+'</select></label><label>Repetições<input id="trReps" type="number" inputmode="numeric" min="1" max="200" value="'+(editando?editando.reps:(S.trUltima?S.trUltima.reps:10))+'"></label><label>Peso (kg)<input id="trKg" type="number" inputmode="decimal" min="0" step="0.5" value="'+(editando?editando.kg:(S.trUltima?S.trUltima.kg:0))+'"></label></div><div class="tr-acoes">'+(editando?'<button type="button" class="chip" data-a="trsetsave">Salvar alteração</button><button type="button" class="chip" data-a="trsetcancel">Cancelar edição</button>':'<button type="button" class="chip" data-a="trset">Adicionar série</button>')+''+(a.series.length?'<button type="button" class="chip" data-a="trRepetir">Repetir última série</button>':'')+'</div>':'<p class="sub">Cadastre seus exercícios abaixo para registrar séries.</p>')+
-   '<ol class="tr-sets" aria-label="Séries registradas">'+(series||'<li class="sub">Nenhuma série ainda.</li>')+'</ol><p class="sub" role="status" style="margin:0.25rem 0">'+(a.series.length?'Em andamento: '+a.series.length+' série(s) registrada(s) neste aparelho. Pendente: este treino ainda não foi salvo no histórico.':(S.trSalvoEm&&Date.now()-S.trSalvoEm<6e5?'Concluído: treino salvo no histórico.':'Nenhuma série registrada.'))+'</p><div class="tr-resumo"><span><b>'+a.series.length+'</b> séries</span><span title="Soma de repetições × carga informada. Séries com 0 kg não entram no cálculo."><b>'+Math.round(vol)+'</b> kg (repetições × carga)</span></div><div class="tr-acoes"><button type="button" class="chip" data-a="trfim" '+(a.series.length?'':'disabled')+'>Salvar treino</button></div>');
- const biblioteca=trCartao('Meus exercícios','<div class="tr-form"><label>Novo exercício<input id="trNovoEx" placeholder="Ex.: Supino reto" autocomplete="off"></label></div><div class="tr-acoes"><button type="button" class="chip" data-a="trexadd">Adicionar exercício</button></div><ul class="tr-lista">'+(ex.map((e,i)=>'<li><span>'+esc(e)+'</span><button type="button" class="chip tr-mini" data-a="trexdel" data-i="'+i+'" aria-label="Remover '+esc(e)+'">×</button></li>').join('')||'<li class="sub">Nenhum exercício cadastrado.</li>')+'</ul>');
- const prog=trCartao('Evolução de carga','<div class="tr-form"><label>Exercício<select id="trProgEx" data-a="trprogsel">'+ex.map(e=>'<option value="'+esc(e)+'"'+(e===(S.trProg||ex[0])?' selected':'')+'>'+esc(e)+'</option>').join('')+'</select></label></div><p class="sub" style="margin:0 0 0.4rem">Maior carga registrada por treino (até 10 sessões).</p>'+trProgressoHtml());
-  const hist=trHistHtml(h);
-return '<h1 class="ttl">Treinos</h1><p class="sub tr-intro">Registre exercícios, repetições e peso. Seus dados ficam salvos no aparelho.</p><div class="tr-grid">'+guiaHtml()+novo+cardioHtml()+pesoHtml()+prog+hist+trDetalhes('Metas por exercício',trMetasHtml())+trDetalhes('Lista de exercícios',biblioteca)+trExemplosHtml()+trSyncHtml()+'</div>'}
+
+
+
+
+
+
+
+
+
+
+
 document.addEventListener('click',e=>{const t=e.target.closest&&e.target.closest('[data-a]');if(!t)return;const a=t.dataset.a;
  if(a==='cardioMet'){S.cardioMet=t.dataset.m;view();return}
   if(a==='cardioMais'){S.cardioLim=(S.cardioLim||5)+5;view();return}
@@ -2259,8 +2238,8 @@ cardioImportar();
 
 /* ===== Treino guiado, sugestão de carga, leitura confortável e backup semanal ===== */
 const GUIA_PASSO=2.5;
-function trTopoReps(r){const n=(String(r||'').match(/\d+/g)||[]).map(Number);return n.length?Math.max(...n):12}
-function trSugestaoCarga(ex,hist){hist=hist||trHist();const m=trMetas()[ex]||{};const sets=m.s||3,topo=trTopoReps(m.r);const ult=hist.find(s=>Array.isArray(s.series)&&s.series.some(x=>x.ex===ex));if(!ult)return null;const ser=ult.series.filter(x=>x.ex===ex);const kg=Math.max(...ser.map(x=>+x.kg||0));const ok=ser.length>=sets&&ser.slice(0,sets).every(x=>(+x.reps||0)>=topo);return {kg,topo,sets,sugerido:ok?Math.round((kg+GUIA_PASSO)*10)/10:null}}
+
+
 function guiaExs(g){return TR_MUSC[g.dia]||[]}
 function guiaSetsDe(ex){return (trMetas()[ex]||{}).s||3}
 function guiaFeitasDe(g,ex){return (g.prog&&g.prog[ex])||0}
@@ -2407,6 +2386,41 @@ function musLibExtraHtml(x){
  if(x.kind==='show'||x.kind==='showRes'){const id=esc(x.id);const acao=x.kind==='show'?'<button type="button" class="chip" data-a="musPodDeixar" data-id="'+id+'">Deixar de seguir</button>':'<button type="button" class="chip" data-a="musPodSeguir" data-id="'+id+'">Seguir</button>';return '<div class="mus-card" role="group" aria-label="'+esc(x.n)+'">'+capa+'<b>'+esc(x.n)+'</b><span class="sub">'+esc(x.sub||'')+'</span><span style="display:flex;gap:6px;flex-wrap:wrap;margin-top:4px"><a class="chip" href="https://open.spotify.com/show/'+encodeURIComponent(x.id)+'" target="_blank" rel="noopener" aria-label="Abrir '+esc(x.n)+' no Spotify">Abrir no Spotify</a>'+acao+'</span></div>'}
  if(x.kind==='stat')return '<div class="mus-card" role="status">'+capa+'<b>'+esc(x.n)+'</b><span class="sub">'+esc(x.sub||'')+'</span></div>';
  return null}
+/* Estações e paradas: artistas recentes, artistas mais ouvidos e paradas oficiais do Spotify */
+const SP_PARADAS=[['Os maiores hits do momento','37i9dQZF1DXcBWIGoYBM5M','Hits do momento'],['Top 50 Brasil','37i9dQZEVXbMXbN3EUUhlg','Parada'],['Top 50 Global','37i9dQZEVXbMDoHDwVN2tF','Parada']];
+async function spEstCarregar(){
+ if(!S.tok||S.spEstBusy)return;
+ if(S.spEst&&Date.now()-S.spEst.at<300000)return;
+ S.spEstBusy=true;
+ const erros=[];
+ const passo=async(nome,path)=>{S.err=0;const r=await spApi(path);if(S.err&&S.err!==0){erros.push(nome+': erro '+S.err);return null}return r};
+ const rp=await passo('ouvidas recentemente','/me/player/recently-played?limit=50');
+ const rec=[];((rp&&rp.items)||[]).forEach(it=>{const a=it&&it.track&&it.track.artists&&it.track.artists[0];if(a&&a.id&&!rec.some(x=>x.id===a.id)&&rec.length<8)rec.push(a)});
+ const tp=await passo('artistas mais ouvidos','/me/top/artists?time_range=short_term&limit=8');
+ const top=((tp&&tp.items)||[]).filter(a=>a&&a.id).slice(0,8);
+ const estacao=a=>({name:a.name,sub:'Estação de artista',ctx:'spotify:artist:'+a.id,img:(a.images&&a.images[0]&&a.images[0].url)||''});
+ const paradas=SP_PARADAS.map(([nome,id,sub])=>({name:nome,sub:sub,ctx:'spotify:playlist:'+id,img:''}));
+ S.spEst={at:Date.now(),erros:erros,grupos:[
+   {t:'Com base no que você ouviu recentemente',itens:rec.map(estacao)},
+   {t:'Estações recomendadas',itens:top.map(estacao)},
+   {t:'Estações de rádio popular',itens:paradas.slice(0,1)},
+   {t:'Paradas: Top 50 Brasil e Global',itens:paradas.slice(1)}
+ ]};
+ S.spEstBusy=false;
+}
+function spEstHtml(){
+ const e=S.spEst;if(!e)return '';
+ const linha=g=>'<div class="sp-est-grupo"><h3 class="sp-est-tit">'+esc(g.t)+'</h3>'+(g.itens.length?'<div class="sp-est-linha">'+g.itens.map(c=>'<div class="sp-est-card"><span class="sp-est-capa"'+(c.img?' style="background-image:url(\''+esc(c.img)+'\')"':'')+'></span><b>'+esc(c.name)+'</b><span class="sub">'+esc(c.sub)+'</span><button type="button" class="chip" data-a="spEstTocar" data-ctx="'+esc(c.ctx)+'">Tocar</button></div>').join('')+'</div>':'<p class="sub">Sem resultados.</p>')+'</div>';
+ return '<h2 class="sp-est-h">Estações e paradas</h2>'+e.grupos.map(linha).join('')+(e.erros.length?'<p class="sub">Detalhes: '+esc(e.erros.join('; '))+'</p>':'');
+}
+document.addEventListener('click',e=>{
+ const b=e.target.closest&&e.target.closest('[data-a="spEstTocar"]');if(!b)return;
+ const ctx=b.dataset.ctx;if(!ctx)return;
+ spApi(spPlayPath(),{method:'PUT',headers:{'Content-Type':'application/json'},body:JSON.stringify({context_uri:ctx})}).then(()=>{
+   if(S.err&&S.err!==0)spFail(S.err===404?'Nenhum aparelho ativo. Abra o Spotify e toque uma faixa':'Não foi possível tocar esta estação (erro '+S.err+')');
+   else{S.m.play=true;radToast('Tocando estação')}
+ });
+});
 function musMenuHtml(){const sec=S.musSec||'playlists';const q=livNorm(S.musBusca||'');
 const icoM=(d)=>'<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">'+d+'</svg>';
  const ICM={novos:icoM('<circle cx=\"12\" cy=\"12\" r=\"9\"/><path d=\"M12 8v8M8 12h8\"/>'),podcasts:icoM('<circle cx=\"12\" cy=\"12\" r=\"3\"/><path d=\"M7 12a5 5 0 0 1 10 0M4 12a8 8 0 0 1 16 0\"/>'),estatisticas:icoM('<path d=\"M4 20V10M10 20V4M16 20v-7M22 20H2\"/>'),adicionadas:icoM('<circle cx="12" cy="12" r="9"/><path d="M12 8v4l2 2"/>'),albuns:icoM('<rect x="4" y="4" width="16" height="16" rx="2"/><circle cx="12" cy="12" r="3"/>'),musicas:icoM('<path d="M9 18V5l11-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="17" cy="16" r="3"/>'),artistas:icoM('<circle cx="12" cy="8" r="4"/><path d="M4 21c1-4 4-6 8-6s7 2 8 6"/>'),playlists:icoM('<path d="M4 6h12M4 12h12M4 18h8"/><path d="M18 15v6M15 18h6"/>'),recentes:icoM('<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>'),fila:icoM('<path d="M4 6h16M4 12h10M4 18h7"/><path d="M17 14l4 3-4 3z"/>')};
@@ -2625,6 +2639,9 @@ function musExtrasDom(){
  /* Fila dentro de Biblioteca: o item da lateral fica depois de Podcasts e a seção FILA vai para o painel da biblioteca */
  if(nav){nav.querySelectorAll('.mus-nav-grupo-tit[data-g="Fila"]').forEach(x=>x.remove());const bFila=nav.querySelector('[data-s="fila"]'),bPod=nav.querySelector('[data-s="podcasts"]');if(bFila&&bPod&&bPod.nextElementSibling!==bFila)bPod.after(bFila)}
  {const secF=document.getElementById('spFila')&&document.getElementById('spFila').closest('section.mus-grupo');const painel=v.querySelector('.mus-main');if(secF&&painel&&!painel.contains(secF))painel.appendChild(secF)}
+ /* Estações e paradas: seção no topo de Descobrir, antes de "Sugestões de playlists" */
+ {const sug=document.getElementById('spSug');if(sug&&S.tok){let sec=document.getElementById('spEst');if(!sec){sec=document.createElement('section');sec.id='spEst';sec.className='sp-est';sug.before(sec)}
+   if(!S.spEst){spEstCarregar().then(()=>{if(S.tab==='music')view()})}else{const k=String(S.spEst.at);if(sec.dataset.k!==k){sec.dataset.k=k;sec.innerHTML=spEstHtml()}}}}
  /* 4 · poucos itens na grade: viram lista de linhas */
  const grid=v.querySelector('.mus-grid');
  if(grid){const n=grid.querySelectorAll(':scope > .mus-card').length;const quer=n>0&&n<=4;if(grid.classList.contains('mus-lista-linhas')!==quer)grid.classList.toggle('mus-lista-linhas',quer)}
@@ -2738,49 +2755,23 @@ function ntfyAjusteDom(){const v=$('#view');if(!v||v.querySelector('#ntfydet'))r
  v.insertAdjacentHTML('beforeend','<details class="dt" id="ntfydet" style="margin-top:0.75rem"><summary>Notificações no celular (ntfy)</summary><div class="tr-form"><label>Tópico do ntfy<input id="nfTopico" type="text" autocomplete="off" value="'+esc(t)+'" placeholder="um nome difícil de adivinhar"></label></div><div class="tr-acoes"><button type="button" class="chip" data-a="ntfySalvar">Salvar tópico</button><button type="button" class="chip" data-a="ntfyTeste">Enviar teste</button></div><p class="sub">Instale o app ntfy no celular e assine este tópico. Quem souber o nome do tópico pode ler as mensagens, então use um nome difícil de adivinhar. Os avisos saem enquanto o painel estiver aberto em algum navegador.</p></details>')}
 
 /* ===== Treinos: sincronização entre aparelhos (OneDrive, pasta do aplicativo) ===== */
-function trDelLista(){try{const o=JSON.parse(ls.get('treino_del')||'{}');return o&&typeof o==='object'?o:{}}catch(_){return {}}}
-function trExDelLista(){try{const o=JSON.parse(ls.get('treino_ex_del')||'{}');return o&&typeof o==='object'?o:{}}catch(_){return {}}}
-function trExDelMarcar(n){const o=trExDelLista();o[n]=Date.now();ls.set('treino_ex_del',JSON.stringify(o))}
-function trExDesmarcar(n){const o=trExDelLista();delete o[n];ls.set('treino_ex_del',JSON.stringify(o))}
-function trMesclar(loc,rem){const arr=v=>Array.isArray(v)?v:[];
- const del=Object.assign({},(loc.del&&typeof loc.del==='object')?loc.del:{},(rem.del&&typeof rem.del==='object')?rem.del:{});
- const vivo=x=>x&&x.id!=null&&!del[String(x.id)];
- const uniao=(a,b)=>{const m=new Map();[...arr(a),...arr(b)].forEach(x=>{if(vivo(x)&&!m.has(String(x.id)))m.set(String(x.id),x)});return [...m.values()]};
- const hist=uniao(loc.hist,rem.hist).sort((a,b)=>(b.id||0)-(a.id||0)).slice(0,300);
- const cardio=uniao(loc.cardio,rem.cardio).slice(0,500);
- const exDel=Object.assign({},(loc.exDel&&typeof loc.exDel==='object')?loc.exDel:{},(rem.exDel&&typeof rem.exDel==='object')?rem.exDel:{});
- const ex=[...new Set([...arr(loc.ex),...arr(rem.ex)])].filter(n=>!exDel[n]);
- const emOf=x=>(x&&+x.em)||0;
-  const pm=new Map();[...arr(loc.peso),...arr(rem.peso)].forEach(x=>{if(!x||!x.d)return;const c=pm.get(x.d);if(!c||emOf(x)>emOf(c))pm.set(x.d,x)});
-  const peso=[...pm.values()].sort((a,b)=>a.d<b.d?-1:1).slice(-365);
-  const mL=(loc.metas&&typeof loc.metas==='object')?loc.metas:{},mR=(rem.metas&&typeof rem.metas==='object')?rem.metas:{};
-  const metas={};new Set([...Object.keys(mL),...Object.keys(mR)]).forEach(k=>{const a=mL[k],b=mR[k];metas[k]=!b?a:!a?b:(emOf(b)>emOf(a)?b:a)});
-  const aL=(loc.atual&&typeof loc.atual==='object')?loc.atual:{},aR=(rem.atual&&typeof rem.atual==='object')?rem.atual:null;
-  const atual=!aR?aL:(emOf(aR)>emOf(aL)?aR:aL);
-  return {hist,ex,cardio,del,exDel,peso,metas,atual}}
-function trDelMarcar(id){const o=trDelLista();o[String(id)]=Date.now();const k=Object.keys(o);if(k.length>2000)k.sort((a,b)=>o[a]-o[b]).slice(0,k.length-2000).forEach(x=>delete o[x]);ls.set('treino_del',JSON.stringify(o))}
-let trSyncEmAndamento=false;
-function trSyncHtml(){const on=msOn();return trCartao('Sincronização','<p class="sub" style="margin:0 0 0.5rem">'+(on?'Sincroniza com o OneDrive o histórico de treinos, a lista de exercícios, o cardio e as exclusões, mesclando entre aparelhos.':'Para sincronizar, ative o backup OneDrive em Ajustes. Os treinos continuam salvos neste aparelho.')+(trSyncEmAndamento?' Sincronizando…':(S.trSyncAt?' Última sincronização às '+hm(S.trSyncAt)+'.':(on?' Ainda não sincronizado nesta sessão.':'')))+(S.trSyncErr?' Falha na última sincronização. Tente novamente.':'')+'</p><div class="tr-acoes" style="margin:0"><button type="button" class="chip" data-a="trsync"'+(on?'':' disabled')+'>Sincronizar treinos</button>'+(on?'':'<button type="button" class="chip" data-a="irAjustes">Abrir Ajustes</button>')+'</div>')}
-async function trSyncNuvem(auto){if(!msOn()||trSyncEmAndamento)return;trSyncEmAndamento=true;window._trBusy=true;
- try{if(!await msEnsure())return;
-  const r=await gj('/me/drive/special/approot:/treinos.json:/content');
-  if(!r.ok&&r.status!==404){S.trSyncErr=true;syncMarcarErro('Não foi possível ler os treinos do OneDrive');if(!auto)say('Falha ao ler os treinos do OneDrive. Nada foi alterado. Tente novamente.');if(S.tab==='treino')view();return}
-  const rem=(r.ok&&r.j&&typeof r.j==='object')?r.j:{};
-  const {hist,ex,cardio,del,exDel,peso,metas,atual}=trMesclar({hist:trHist(),ex:trEx(),cardio:cardioLista(),del:trDelLista(),exDel:trExDelLista(),peso:pesoLista(),metas:trMetas(),atual:trAtual()},rem);
-  ls.set('treino_hist',JSON.stringify(hist));ls.set('treino_ex',JSON.stringify(ex));ls.set('treino_cardio',JSON.stringify(cardio));ls.set('treino_del',JSON.stringify(del));ls.set('treino_ex_del',JSON.stringify(exDel));ls.set('peso',JSON.stringify(peso));ls.set('treino_metas',JSON.stringify(metas));ls.set('treino_atual',JSON.stringify(atual));
-  const w=await gj('/me/drive/special/approot:/treinos.json:/content',{method:'PUT',body:JSON.stringify({hist,ex,cardio,del,exDel,peso,metas,atual}),headers:{'Content-Type':'application/json'}});
-  if(!w.ok){if(!auto)say('Ative o backup OneDrive em Ajustes para sincronizar os treinos');return}
-  S.trSyncAt=Date.now();S.trSyncErr=false;syncMarcarOk();if(S.tab==='treino')view();if(!auto)syncOk('Treinos sincronizados')
- }catch(e){S.trSyncErr=true;syncMarcarErro(erroCatch(e,'os treinos'));if(!auto)say(erroCatch(e,'os treinos'))}finally{trSyncEmAndamento=false;window._trBusy=false;if(S.tab==='treino')view()}}
+
+
+
+
+
+
+
+
+
 window._trBusy=false;window._trT=null;
 window._trAgendar=function(){if(window._trBusy||!msOn())return;clearTimeout(window._trT);window._trT=setTimeout(()=>trSyncNuvem(true),3000)};
 agendar(()=>{if(msOn()&&!window._trBusy&&document.visibilityState!=='hidden')trSyncNuvem(true)},60000);
 document.addEventListener('visibilitychange',()=>{if(!document.hidden&&msOn())trSyncNuvem(true)});
 
 /* ===== Treinos: plano semanal e treino em casa (conteúdo fixo) ===== */
-function trPlanoHtml(){return trCartao('Exemplo de plano semanal','<div class="tr-tabwrap"><table class="tr-tab"><caption class="sub" style="text-align:left;margin-bottom:0.4rem">Rotina da semana</caption><thead><tr><th scope="col">Dia</th><th scope="col">Treino</th><th scope="col">Como fazer</th></tr></thead><tbody>'+TR_PLANO.map(([d,t,c])=>'<tr><th scope="row">'+esc(d)+'</th><td>'+esc(t)+'</td><td>'+esc(c)+'</td></tr>').join('')+'</tbody></table></div>')}
-function trCasaHtml(){const lista=a=>'<ol class="tr-passos">'+a.map(x=>'<li>'+esc(x)+'</li>').join('')+'</ol>';
- return trCartao(esc(TR_CASA.titulo),'<p class="sub">'+esc(TR_CASA.nota)+'</p><details class="tr-det" open><summary><b>Treino A (corpo inteiro, terça)</b></summary>'+lista(TR_CASA.A)+'</details><details class="tr-det" open><summary><b>Treino B (corpo inteiro, quinta)</b></summary>'+lista(TR_CASA.B)+'</details><details class="tr-det"><summary><b>Cardio silencioso (substitui esteira e pular corda)</b></summary>'+lista(TR_CASA.cardio)+'</details>')}
+
+
 /* ===== Escuta entre dispositivos (OneDrive, pasta do aplicativo) ===== */
 
 async function listenSync(){if(!msOn()||S.listenBusy)return;S.listenBusy=true;S.listenAt=Date.now();
@@ -2846,10 +2837,10 @@ function diaOpcoesTreino(){const o=[['','Sem treino']];
  o.push(['a','Treino A (casa, terça)'],['b','Treino B (casa, quinta)']);
  trHist().slice(0,20).forEach((s,i)=>o.push(['h'+i,'Histórico · '+(s.nome||'Treino')+' ('+s.data+')']));
  return o}
-const TR_MUSC_ALL=[].concat(...Object.values(TR_MUSC));
-function trMetas(){try{const o=JSON.parse(ls.get('treino_metas')||'{}');return o&&typeof o==='object'?o:{}}catch(_){return {}}}
-function trMetaTxt(ex){const m=trMetas()[ex]||{};const s=m.s||3,r=m.r||'6 a 12';return ex+' · '+s+' séries · '+r+' repetições'+(m.kg?' · '+m.kg+' kg':'')}
-function trMetasHtml(){const m=trMetas();return trCartao('Séries, repetições e carga','<p class="sub" style="margin:0 0 0.5rem">Valores usados na lista de exercícios do Meu dia. Deixe em branco para usar o padrão (3 séries, 6 a 12 repetições).</p><div class="tr-tabwrap"><table class="tr-tab"><thead><tr><th scope="col">Exercício</th><th scope="col">Séries</th><th scope="col">Repetições</th><th scope="col">Carga (kg)</th></tr></thead><tbody>'+TR_MUSC_ALL.map((ex,i)=>{const v=m[ex]||{};return '<tr><th scope="row">'+esc(ex)+'</th><td><input id="mtS'+i+'" type="number" inputmode="numeric" min="1" max="10" value="'+esc(v.s||'')+'" placeholder="3" aria-label="Séries de '+esc(ex)+'"></td><td><input id="mtR'+i+'" value="'+esc(v.r||'')+'" placeholder="6 a 12" aria-label="Repetições de '+esc(ex)+'"></td><td><input id="mtK'+i+'" type="number" inputmode="decimal" min="0" step="0.5" value="'+esc(v.kg||'')+'" placeholder="0" aria-label="Carga de '+esc(ex)+'"></td></tr>'}).join('')+'</tbody></table></div><div class="tr-acoes"><button type="button" class="chip" data-a="metasSalvar">Salvar metas</button></div>')}
+
+
+
+
 function diaLinhasTreino(k){if(!k)return [];
  if(k==='a')return TR_CASA.A;if(k==='b')return TR_CASA.B;
  if(k[0]==='p'){const p=TR_PLANO[+k.slice(1)];if(!p)return [];const ex=TR_MUSC[p[1]];return ex?ex.map(trMetaTxt):[p[2]]}
@@ -3249,10 +3240,7 @@ document.addEventListener('toggle',async e=>{if(e.target.id!=='lfmBox'||!e.targe
  c.innerHTML=(t.length?'<p class="sub" style="margin:0 0 0.3rem">Escutadas recentemente</p><ol style="margin:0 0 0.6rem;padding-left:1.2rem">'+t.slice(0,10).map(x=>'<li>'+esc(x.name)+' <span class="sub">· '+esc((x.artist&&x.artist['#text'])||'')+'</span></li>').join('')+'</ol>':'<p class="sub">Sem histórico ainda.</p>')+(sim.length?'<p class="sub" style="margin:0 0 0.3rem">Parecidos com '+esc(tr.a.split(',')[0])+'</p><ul style="margin:0;padding-left:1.2rem">'+sim.map(a=>'<li>'+esc(a.name)+'</li>').join('')+'</ul>':'')},true);
 async function iqairAr(){const k=ls.get('iqair_key')||'';if(!k||!WX.loc)return null;try{const r=await fetch('https://api.airvisual.com/v2/nearest_city?'+new URLSearchParams({lat:WX.loc.lat,lon:WX.loc.lon,key:k}));if(!r.ok)return null;const j=await r.json();const p=j&&j.data&&j.data.current&&j.data.current.pollution;return p?{aqi:p.aqius,cidade:j.data.city}:null}catch(_){return null}}
 async function arLivreAlerta(){const a=await iqairAr();if(a&&a.aqi>100)say('Qualidade do ar ruim em '+a.cidade+' (AQI '+a.aqi+'). Prefira treinar em ambiente fechado.')}
-function treinoAlertaClima(){try{const d=WX.data;if(!d||!d.hourly||!d.hourly.time)return;const agora=new Date();
- diaLista().filter(it=>(it.tipo==='cardio'||it.tipo==='exercicio')&&it.h).forEach(it=>{const [hh,mm]=it.h.split(':').map(Number);const alvo=new Date();alvo.setHours(hh,mm||0,0,0);const dt=(alvo-agora)/60000;if(dt<0||dt>180)return;
-  const k=feriadoChave(alvo)+'T'+String(hh).padStart(2,'0')+':00';const i=d.hourly.time.indexOf(k);if(i<0)return;const p=(d.hourly.precipitation_probability||[])[i];
-  if(p>=50){const chave='tcl_'+it.id+'_'+k;if(!ls.get(chave)){ls.set(chave,'1');say('Chuva prevista perto de '+it.h+' ('+p+'%). Considere treinar em ambiente fechado')}}})}catch(_){}}
+
 agendar(treinoAlertaClima,600000);
 /* ===== Ligações: código de barras (Meu dia), filtros de rádio, Last.fm e qualidade do ar ===== */
 function offDom(){const v=$('#view');if(!v||S.tab!=='dia')return;v.querySelectorAll('.dia-card').forEach(card=>{if(!card.querySelector('textarea[data-k="ref"]')||card.querySelector('#offCod'))return;
