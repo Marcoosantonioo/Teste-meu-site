@@ -24,10 +24,8 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
 .panel{overflow:hidden}
 .notch[data-open="true"] .panel{visibility:visible;transition-delay:0s}
 
-
 .tab{display:flex}
 .tab svg{flex:none}
-
 
 .tab[aria-selected="true"] span{display:inline}
 .tab:hover{color:var(--ink)}
@@ -199,7 +197,6 @@ main{max-width:none!important;padding:0!important;margin:0!important;height:100%
 .tabs{grid-area:2/1;display:flex!important;flex-direction:column;overflow-y:auto;overflow-x:hidden;margin:0!important;padding:0 0.125rem 0 0;scrollbar-width:none;min-height:0}
 .tabs .sp{display:none}
 .tab{flex-direction:column;align-items:center;font-weight:600;white-space:normal!important;text-align:center}
-
 
 #view{grid-area:2/2;min-height:0;overflow-y:auto;padding:0 0.375rem 0 0.25rem}
 
@@ -399,21 +396,17 @@ img,svg,canvas,video,iframe,table{max-width:100%}
  .notch[data-tab="music"] .np-art{grid-column:1!important;grid-row:auto!important;width:62%!important;margin:0 auto!important}
  #grid{width:2.75rem;height:2.75rem;left:0.625rem;bottom:0.625rem}
 
-
  }@media (max-width:360px){.inner{grid-template-columns:3rem minmax(0,1fr)!important}
  .tab{width:2.625rem!important;height:2.625rem!important;min-height:2.625rem}
  .tab svg{width:1.25rem!important;height:1.25rem!important}
  #back span,#fwd span{display:none}
  .tp-temp{font-size:3.25rem!important}
 
-
  }@media (min-width:481px) and (max-width:900px){.inner{grid-template-columns:7.5rem minmax(0,1fr)!important}
  .tp-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
 
-
  }@media (min-width:1280px){#view{max-width:none;margin:0;width:100%}
  .inner{padding-left:0.75rem!important;padding-right:0.75rem!important}
-
 
  }@media (max-height:420px) and (orientation:landscape){.inner{padding-top:0.5rem!important;padding-bottom:0.5rem!important}
  .tabs{gap:0.25rem!important}
@@ -553,29 +546,6 @@ a{color:#0645ad}
 @media (prefers-color-scheme:light){:root:not([data-theme="dark"]) .chip[aria-pressed="true"]{background:#ffffff!important;color:#000000!important;box-shadow:inset 0 0 0 2px #000000!important}
 
 }/* ===== Treinos ===== */
-.tr-intro{margin:0.25rem 0 0.9rem}
-.tr-grid{display:grid;gap:0.9rem}
-@media (min-width:56rem){.tr-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
-}.tr-card{background:var(--row,rgba(0,0,0,.05));display:flex;flex-direction:column;min-width:0}
-.tr-h{font-weight:700}
-.tr-form{display:grid;gap:0.6rem;grid-template-columns:repeat(auto-fit,minmax(9rem,1fr))}
-.tr-form label{display:flex;flex-direction:column;gap:0.25rem;font-size:0.8rem;font-weight:600}
-.tr-form input,.tr-form select{font:inherit;padding:0.6rem 0.7rem;border-radius:0.8rem;border:1px solid rgba(0,0,0,.2);background:var(--bgc,#ffffff);color:var(--ink,#111111);min-width:0}
-.tr-acoes{display:flex;gap:0.5rem;flex-wrap:wrap}
-.tr-acoes .chip{min-height:2.75rem;padding:0 1.1rem;font-weight:700}
-.tr-acoes .chip:disabled{opacity:.45}
-.tr-sets,.tr-lista{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:0.45rem}
-.tr-set,.tr-lista li{display:grid;grid-template-columns:minmax(0,1fr) auto auto auto;align-items:center;gap:0.6rem;padding:0.55rem 0.75rem;border-radius:0.9rem;background:var(--bgc,#ffffff);font-size:0.92rem}
-.tr-lista li{grid-template-columns:minmax(0,1fr) auto}
-.tr-sx{font-weight:700;overflow-wrap:anywhere}
-.tr-mini{min-width:2.25rem;min-height:2.25rem;padding:0 0.6rem}
-.tr-resumo{display:flex;gap:1.25rem;font-size:0.9rem}
-.tr-resumo b{font-size:1.25rem;font-weight:800;margin-right:0.25rem}
-.tr-bars{display:flex;align-items:flex-end;gap:0.5rem;height:11rem;padding-top:0.5rem;overflow-x:auto}
-.tr-bar{flex:1 0 2.6rem;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;height:100%;gap:0.3rem;font-size:0.72rem}
-.tr-bb{width:100%;max-width:2.25rem;border-radius:0.7rem 0.7rem 0.3rem 0.3rem;background:linear-gradient(180deg,#ff9a2e,#ff6a00)}
-.tr-bv{font-weight:700;white-space:nowrap}
-.tr-bd{opacity:.7;white-space:nowrap}
 
 /* ===== Relógios com a fonte Anton (números altos e de impacto) ===== */
 #apres #apClock,#apres #apClock *,#apres #apSwV,#apres #apHm,#apres #apRel,#apres #apRel text,#apres #apClock text,#apres #apRel *{font-family:'Anton',Impact,'Arial Narrow',sans-serif!important;font-weight:400!important;font-variant-numeric:tabular-nums;letter-spacing:0.01em!important}
@@ -594,7 +564,6 @@ a{color:#0645ad}
  .np>.ctrl{grid-column:1}
  .np>.prog{grid-column:1}
 
-
 }/* ===== Emissora selecionada: texto preto no tema claro e branco no escuro ===== */
 .svd.cur .svdbtn{color:#000000!important;background:rgba(0,0,0,.06)!important}
 :root[data-theme="dark"] .svd.cur .svdbtn{color:#ffffff!important;background:rgba(255,255,255,.1)!important}
@@ -602,13 +571,6 @@ a{color:#0645ad}
 }:root[data-theme="light"] .svd{border-top-color:rgba(0,0,0,.1)}
 
 /* ===== Treinos: plano semanal e treino em casa ===== */
-.tr-tabwrap{overflow-x:auto;-webkit-overflow-scrolling:touch}
-.tr-tab{width:100%;border-collapse:collapse;font-size:0.9rem;min-width:28rem}
-.tr-tab th,.tr-tab td{padding:0.55rem 0.5rem;text-align:left;vertical-align:top;border-bottom:1px solid rgba(0,0,0,.12)}
-.tr-tab tbody th{font-weight:700;white-space:nowrap}
-.tr-passos{margin:0.4rem 0 0;padding-left:1.25rem;display:flex;flex-direction:column;gap:0.4rem;font-size:0.92rem}
-.tr-det{border-top:1px solid rgba(0,0,0,.12);padding-top:0.5rem}
-.tr-det summary{cursor:pointer;padding:0.25rem 0}
 
 /* ===== Dica sobre o fundo preto (contraste) ===== */
 .hint{color:#b3b3b3!important}
@@ -624,7 +586,6 @@ a{color:#0645ad}
 
  
  @media (min-width:56rem){.np.npc .np-art{width:100%;max-width:none}
-
 
 }/* ===== Dica do notch: texto claro sobre o fundo preto (axe 1.4.3) ===== */
 :root[data-theme="light"] .hint.sub,:root[data-theme="dark"] .hint.sub,:root .hint.sub,.hint.sub,.hint.sub.hint{color:#b3b3b3!important}
@@ -712,7 +673,6 @@ html.app .panel .inner{max-height:none!important;height:100%!important;overflow-
 .desfazer-box .chip{background:#fff;color:#111;border:0;font-weight:700}
 
 /* ===== Alvos de toque com pelo menos 44 px (WCAG 2.5.5) ===== */
-.tr-mini,.syncIco,.dia-acoes .chip,.casa-q .chip,.casa-est .chip{min-width:2.75rem;min-height:2.75rem}
 
 /* ===== Dica de teclado fora do layout (sem faixa), mantida para leitores de tela ===== */
 html .hint,html.app .hint,.notch .hint{position:absolute!important;width:1px!important;height:1px!important;margin:0!important;padding:0!important;overflow:hidden!important;clip:rect(0 0 0 0)!important;clip-path:inset(50%)!important;white-space:nowrap!important;border:0!important}
@@ -725,23 +685,17 @@ html .notch #view{align-self:stretch!important}
 .inner>.hdr{grid-column:2!important;grid-row:1!important;grid-area:auto!important;gap:0.5rem 0.75rem!important}
 .inner>#view{grid-column:2!important;grid-row:3!important;min-height:0}
 /* Cartões com o mesmo raio, borda sutil e respiro vertical */
-.tr-card{border-radius:1.125rem!important;border:1px solid var(--line,rgba(127,127,127,.18));padding:1rem 1.0625rem!important;gap:0.75rem!important}
-.tr-h{font-size:0.8125rem!important;letter-spacing:0.06em;text-transform:uppercase;color:var(--mute)!important;margin:0!important}
-.tr-card .sub{margin-top:0}
+
 /* Textos derivados do fundo real do cartão: legíveis em qualquer tema (medido em v87) */
-.notch .tr-card .sub{color:color-mix(in srgb,var(--ink) 74%,var(--row,#000))!important}
-.notch .tr-card label{color:var(--ink)!important}
-.notch .tr-card .tr-h{color:color-mix(in srgb,var(--ink) 62%,var(--row,#000))!important}
+
 /* Legendas gerais: derivadas do fundo do painel (fora dos cartões) */
-.notch .sub:not(.tr-card .sub){color:color-mix(in srgb,var(--ink) 70%,var(--bgc,#000))!important}
+
 /* Meu dia: título e ações quebram de linha em telas estreitas; campos em grade responsiva */
 .dia-top{flex-wrap:wrap}
 .dia-tx{flex:1 1 8rem;min-width:0}
 .dia-acoes{flex-wrap:wrap;justify-content:flex-end}
 .dia-campos,.dia-treino{display:grid!important;grid-template-columns:repeat(auto-fit,minmax(7.5rem,1fr));gap:0.5rem}
 .dia-campos label,.dia-treino label{min-width:0}
-
-
 
 .dia-h input{width:100%;min-width:3.5rem;font-variant-numeric:tabular-nums}
 
@@ -751,7 +705,7 @@ html .notch #view{align-self:stretch!important}
 
 }/* ===== Refinamento de controles: foco visível, campos e selects alinhados ===== */
 :focus-visible{outline:2px solid var(--blue);outline-offset:2px}
-.tr-form select{margin:0}
+
 /* ===== Cabeçalho: horário, Apresentação, sincronização e avisos agrupados à direita ===== */
 .inner>.hdr{display:flex!important;flex-wrap:nowrap!important;align-items:center!important;justify-content:flex-end!important;gap:0.5rem;margin:0 0 0.75rem!important}
 #hwx{margin-right:auto}
@@ -781,13 +735,12 @@ html .notch #view{align-self:stretch!important}
   .notch[data-tab="music"] .np .ctrl{order:3!important}
   .notch[data-tab="music"] .np>details,.notch[data-tab="music"] .np>.sp-box{order:4!important}
 
-
 }/* ===== Leitura confortável (por aparelho): fonte maior, espaçamento e alto contraste ===== */
 html[data-leit-fonte]{font-size:19px}
 html[data-leit-espaco] .notch{line-height:1.75}
 html[data-leit-espaco] .notch .chip{min-height:2.75rem}
 html[data-leit-contraste] .notch{--mute:#ffffff!important;--line:#ffffff!important}
-html[data-leit-contraste] .chip,html[data-leit-contraste] .tr-card,html[data-leit-contraste] input,html[data-leit-contraste] select{border:2px solid #ffffff!important}
+
 .pesoMedia{fill:none;stroke:var(--ink);stroke-width:2.5;stroke-linejoin:round;stroke-linecap:round}
 
 /* ===== Tempo: métricas compactas e cartões de resumo em grade (menos espaço vazio) ===== */
@@ -812,15 +765,8 @@ html .notch[data-tab="music"] .np [style*="color"]{color:#ffffff!important;text-
 
 /* ===== Treino: plano semanal em cartões verticais em telas estreitas ===== */
 
-  @media (max-width:480px){.tr-tabwrap{overflow:visible}
-  .tr-tab thead{display:none}
-  .tr-tab,.tr-tab tbody{display:block;width:100%}
-  .tr-tab tr{display:block;border:1px solid var(--line);border-radius:0.6rem;padding:0.5rem 0.6rem;margin:0 0 0.5rem}
-  .tr-tab th,.tr-tab td{display:block;border:0;padding:0.15rem 0;text-align:left}
-  .tr-tab tbody th{font-weight:700;margin-bottom:0.2rem}
+  button.tr-bar{background:none;border:0;padding:0;color:inherit;font:inherit;cursor:pointer;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;width:100%;height:100%}
 
-}button.tr-bar{background:none;border:0;padding:0;color:inherit;font:inherit;cursor:pointer;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;width:100%;height:100%}
-button.tr-bar[aria-pressed="true"] .tr-bb{background:var(--ink);opacity:1}
 button.tr-bar:focus-visible{outline:2px solid var(--blue);outline-offset:2px;border-radius:0.25rem}
 
 /* ===== Música: menu de biblioteca e tela de reprodução em painéis de vidro ===== */
@@ -862,7 +808,6 @@ button.tr-bar:focus-visible{outline:2px solid var(--blue);outline-offset:2px;bor
   .mus-grid{grid-template-columns:repeat(auto-fill,minmax(6.5rem,1fr))}
   .mus-root{padding:0.5rem}
 
-
 }.mus-fundo-ctl .chip,.mus-fundo-btn{background:rgba(0,0,0,.5)!important;color:#fff!important;border:1px solid rgba(255,255,255,.3)!important}
 .mus-root .ctrl .ib,.mus-bar .ib{color:#111}
 .mus-root .ctrl .ib.big,.mus-bar .ib.big{background:#ffffff;color:#111}
@@ -872,7 +817,6 @@ button.tr-bar:focus-visible{outline:2px solid var(--blue);outline-offset:2px;bor
   .mus-main{overflow:hidden}
   .mus-navs{max-width:100%}
   .rad-root,.mus-root{max-width:100%;overflow:hidden}
-
 
 }/* ===== Notas: grade de cartões coloridos, editor e barra de ações em painéis de vidro ===== */
 .notas-root .sub,.notas-root label{color:#ffffff!important;opacity:.92}
@@ -897,7 +841,6 @@ button.tr-bar:focus-visible{outline:2px solid var(--blue);outline-offset:2px;bor
   .mus-side{min-width:0;overflow:hidden}
   .mus-navs{width:100%;min-width:0;overflow-x:auto;-webkit-overflow-scrolling:touch}
   .rad-root{overflow:hidden}
-
 
 }
 .mus-barra-prog{position:absolute;left:0.6rem;right:0.6rem;bottom:0;height:3px;border-radius:2px;background:rgba(255,255,255,.2);overflow:hidden}
@@ -925,7 +868,7 @@ button.tr-bar:focus-visible{outline:2px solid var(--blue);outline-offset:2px;bor
 .tpdot{position:relative;min-width:24px;min-height:24px;background-clip:content-box;padding:0}
 .tpdot::before{content:"";position:absolute;inset:0}
 .add button{min-height:24px;min-width:24px}
-.tr-bars:focus-visible{outline:2px solid var(--acc,#fff);outline-offset:3px;border-radius:0.5rem}
+
 #notch .mus-fundo-ctl .mus-fundo-btn{background:rgba(0,0,0,.6)!important;color:#ffffff!important;border:1px solid rgba(255,255,255,.4)!important}
 #notch .mus-fundo-ctl .mus-fundo-btn:focus-within{outline:2px solid #ffffff;outline-offset:3px}
 
@@ -965,7 +908,6 @@ button.tr-bar:focus-visible{outline:2px solid var(--blue);outline-offset:2px;bor
 #notch.modo-foco #view{margin-left:0!important;left:0!important;padding-left:0.75rem!important;padding-right:0.75rem!important;width:auto!important}
 #notch.modo-foco .inner{display:block!important;grid-template-columns:none!important}
 
-
 /* ===== Dispositivo: escolha na primeira abertura ===== */
 .disp-overlay{position:fixed;inset:0;z-index:100;background:rgba(0,0,0,.6);display:flex;align-items:center;justify-content:center;padding:1rem;box-sizing:border-box}
 .disp-caixa{background:#1d1d24;color:#fff;border:1px solid rgba(255,255,255,.16);border-radius:1.25rem;padding:1.25rem;max-width:34rem;width:100%;box-sizing:border-box;box-shadow:0 20px 50px rgba(0,0,0,.5)}
@@ -987,7 +929,6 @@ button.tr-bar:focus-visible{outline:2px solid var(--blue);outline-offset:2px;bor
 .dev-celular .mus-nav{flex:0 1 auto;white-space:normal;min-height:44px;padding:0.45rem 0.6rem;font-size:0.85rem}
 .auto-celular .mus-nav{flex:0 1 auto;white-space:normal;min-height:44px;padding:0.45rem 0.6rem;font-size:0.85rem}
 
-
 .dev-celular #focoBtn{min-height:40px;padding:0 0.85rem;font-size:0.85rem}
 .auto-celular #focoBtn{min-height:40px;padding:0 0.85rem;font-size:0.85rem}
 .dev-celular .mus-nav-tx{flex-direction:column;align-items:flex-start}
@@ -996,10 +937,6 @@ button.tr-bar:focus-visible{outline:2px solid var(--blue);outline-offset:2px;bor
 .auto-celular .mus-nav-sub{white-space:normal;overflow-wrap:anywhere;display:block}
 
 /* ===== Celular: gráficos de barras com rolagem horizontal (Treino) ===== */
-.dev-celular .tr-bars{display:grid;grid-template-columns:none;grid-auto-flow:column;grid-auto-columns:2.75rem;gap:0.35rem;overflow-x:auto;overflow-y:hidden;padding-bottom:0.35rem;-webkit-overflow-scrolling:touch;max-width:100%}
-.auto-celular .tr-bars{display:grid;grid-template-columns:none;grid-auto-flow:column;grid-auto-columns:2.75rem;gap:0.35rem;overflow-x:auto;overflow-y:hidden;padding-bottom:0.35rem;-webkit-overflow-scrolling:touch;max-width:100%}
-.dev-celular .tr-bars > *{min-width:0}
-.auto-celular .tr-bars > *{min-width:0}
 
 /* ===== Celular: barra de abas na parte inferior ===== */
 .dev-celular .inner{display:block!important;padding:0.6rem 0.6rem calc(5.25rem + env(safe-area-inset-bottom,0px))!important}
@@ -1082,7 +1019,7 @@ body.dev-computador #quick{top:auto!important;bottom:calc(4.75rem + env(safe-are
 #notch.dev-celular #view button,#notch.auto-celular #view button{min-height:24px;min-width:24px}
 #notch.dev-celular #view input[type="checkbox"],#notch.auto-celular #view input[type="checkbox"]{width:1.5rem;height:1.5rem;min-width:24px;min-height:24px}
 #notch.dev-celular #view input[type="text"],#notch.auto-celular #view input[type="text"]{min-height:40px}
-#notch.dev-celular #view .tr-h,#notch.auto-celular #view .tr-h{font-size:11px!important}
+
 #notch.dev-celular #view .dia-sub,#notch.auto-celular #view .dia-sub{min-height:40px!important;height:auto!important}
 #notch.dev-celular #view a,#notch.auto-celular #view a{min-height:24px;display:inline-flex;align-items:center}
 
@@ -1090,7 +1027,7 @@ body.dev-computador #quick{top:auto!important;bottom:calc(4.75rem + env(safe-are
 .dev-tablet .kb-board{display:grid;grid-template-columns:repeat(auto-fit,minmax(9.5rem,1fr));gap:0.6rem;overflow:visible;align-items:start}
 .dev-tablet .kb-col{flex:none;min-width:0;width:auto}
 .dev-tablet .mus-menu{grid-template-columns:minmax(9.5rem,11rem) minmax(0,1fr)}
-.dev-tablet .tr-grid{grid-template-columns:repeat(2,minmax(0,1fr));align-items:start}
+
 :where(.dev-tablet) .agnd-ctrl label,:where(.dev-tablet) .agnd-ctrl span{color:var(--ink)!important;opacity:1!important}
 :where(.dev-tablet) textarea{background:var(--bgc,#f2f2f7);color:var(--ink);border:1px solid rgba(127,127,127,.35);border-radius:0.6rem;font:inherit;box-sizing:border-box;width:100%}
 #notch.dev-tablet #view input[type="time"]{min-width:7.5rem;width:auto}
@@ -1189,7 +1126,6 @@ body.dev-computador #quick{top:auto!important;bottom:calc(4.75rem + env(safe-are
 #notch #view .mus-root:has(.mus-player){background-color:transparent!important;border:0!important;box-shadow:none!important;padding:0!important;margin:0 auto;max-width:880px}
 #notch #view .mus-player{background:rgba(18,18,22,.55)!important;backdrop-filter:blur(18px) saturate(140%);-webkit-backdrop-filter:blur(18px) saturate(140%);border:1px solid rgba(255,255,255,.18)!important;border-radius:28px;box-shadow:0 22px 50px rgba(0,0,0,.35);padding:1.25rem 1rem 1rem}
 
-
 #notch #view .mus-bar{bottom:12px;width:min(94%,680px);margin:0.75rem auto 0;display:flex;align-items:center;gap:0.5rem;padding:0.45rem 0.7rem;border-radius:999px;backdrop-filter:blur(18px) saturate(140%);-webkit-backdrop-filter:blur(18px) saturate(140%);box-shadow:0 14px 34px rgba(0,0,0,.4)}
 #notch #view .mus-bar .mus-barra-txt{flex:1 1 auto;border-radius:999px;color:#fff}
 
@@ -1250,7 +1186,6 @@ body.dev-computador #quick{top:auto!important;bottom:calc(4.75rem + env(safe-are
 #notch[data-tab="music"] #view:has(.mus-player){position:relative}
 #notch[data-tab="music"] #view:has(.mus-player) .mus-root:not(.a):not(.b){position:absolute!important;top:0!important;left:0!important;right:0!important;bottom:0!important;width:auto!important;height:auto!important;min-height:0!important;overflow-y:auto!important;overscroll-behavior:contain}
 
-
 /* ===== Música (player): verificação do documento — transporte à esquerda, sub-cápsula no centro, ícones à direita ===== */
 #notch[data-tab="music"] #view:has(.mus-player) .mus-bar > .mus-barra-ctl{order:0}
 #notch[data-tab="music"] #view:has(.mus-player) .mus-bar > .mus-barra-txt{order:1}
@@ -1279,8 +1214,6 @@ body.dev-computador #quick{top:auto!important;bottom:calc(4.75rem + env(safe-are
 #notch[data-tab="music"] #view:has(.mus-player) details.dt > summary:not(.a):not(.b){font-weight:600;color:#1d1d1f!important;cursor:pointer;list-style:none}
 #notch[data-tab="music"] #view:has(.mus-player) details.dt > summary::-webkit-details-marker{display:none}
 /* Treinos: texto claro sobre o fundo escuro dos cartões (contraste WCAG 1.4.3); botões e campos mantêm o próprio estilo */
-#notch #view .tr-card,#notch #view .tr-card *:not(button):not(.chip):not(input):not(select):not(label.tr-x):not(.tr-bb):not(.tr-bar){color:#f5f5f7!important}
-#notch #view .tr-card .sub:not(button){color:#c8ccd6!important}
 
 /* Música (player): barra sempre em uma linha; em telas estreitas o texto secundário e a capa saem */
 #notch[data-tab="music"] #view:has(.mus-player) .mus-bar:not(.a):not(.b){flex-wrap:nowrap!important;gap:0.35rem!important;padding:0.4rem 0.55rem!important;min-width:0}
@@ -1293,14 +1226,8 @@ body.dev-computador #quick{top:auto!important;bottom:calc(4.75rem + env(safe-are
 #notch[data-tab="music"] #view:has(.mus-player) .mus-bar > .mus-barra-capa{display:none!important}
 #notch[data-tab="music"] #view:has(.mus-player) .mus-bar > .mus-barra-ctl .ib{width:36px!important;height:36px!important;min-width:36px!important}
 
-
 }/* Treinos: texto claro sobre o fundo escuro da aba (contraste WCAG 1.4.3); botões mantêm o próprio estilo */
-#notch[data-tab="treino"] #view,#notch[data-tab="treino"] #view *:not(button):not(.chip):not(input):not(select):not(textarea){color:#f5f5f7}
-#notch[data-tab="treino"] #view p,#notch[data-tab="treino"] #view .sub,#notch[data-tab="treino"] #view label{color:#d3d8e2!important}
-#notch[data-tab="treino"] #view input:not([type=checkbox]):not([type=radio]),#notch[data-tab="treino"] #view select,#notch[data-tab="treino"] #view textarea{color:#f5f5f7!important;background:#0c1426!important;border:1px solid #8a94a8!important}
-#notch[data-tab="treino"] #view ::placeholder{color:#aab3c5!important;opacity:1}
-#notch[data-tab="treino"] #view input[type=date]::-webkit-calendar-picker-indicator{filter:invert(1)}
-#notch[data-tab="treino"] #view input[type=date],#notch[data-tab="treino"] #view input[type=month],#notch[data-tab="treino"] #view input[type=time]{color-scheme:dark;color:#f5f5f7!important}
+
 /* Reduzir transparência (Ajustes): superfícies de vidro opacas em toda a aplicação */
 #notch.reduzir-transp .mus-volpop,#notch.reduzir-transp .mus-bar,#notch.reduzir-transp details.dt{background:#f4f5f8!important;border-color:#c9ced8!important}
 /* Música: o fundo é a cor escolhida em Ajustes (não há mais imagem de fundo) */
@@ -1339,9 +1266,6 @@ body.dev-computador #quick{top:auto!important;bottom:calc(4.75rem + env(safe-are
 #notch[data-tab="music"] #view .chip{min-height:40px;border-radius:999px;border:1px solid #D1D1D6;background:#FFFFFF;color:#1D1D1F;font-weight:600}
 /* Pílula de reprodução: uma superfície só, controles alinhados, play em destaque */
 #notch[data-tab="music"] #view .mus-bar{background:#FFFFFF!important;border:1px solid #E5E5EA!important;box-shadow:0 8px 24px rgba(0,0,0,.10)!important;color:#1D1D1F!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important}
-
-
-
 
 #notch[data-tab="music"] #view .mus-bar .ib svg{stroke-width:2}
 /* Pontos de telas: pequenos e discretos */
@@ -1452,7 +1376,6 @@ body.dev-computador #quick{top:auto!important;bottom:calc(4.75rem + env(safe-are
  #notch[data-tab="music"] #view form.add{grid-template-columns:minmax(0,1fr)!important}
  #notch[data-tab="music"] #view form.add > select,#notch[data-tab="music"] #view form.add > p.sub,#notch[data-tab="music"] #view form.add > input,#notch[data-tab="music"] #view form.add > button{grid-column:1!important;grid-row:auto!important}
 
-
 }/* ===================================================================
    Música · itens 7 a 11 (hierarquia, alinhamento, agrupamento, status e textos)
    =================================================================== */
@@ -1477,7 +1400,6 @@ body.dev-computador #quick{top:auto!important;bottom:calc(4.75rem + env(safe-are
  @media (min-width:1025px) and (pointer:fine){#notch[data-tab="music"]{--mus-max:none}
  #notch[data-tab="music"] #view{width:100%!important;padding-left:24px!important;padding-right:24px!important}
 
-
 }/* ===================================================================
    Música · controle de reprodução fixo no rodapé, igual à pílula da Rádio
    =================================================================== */
@@ -1487,11 +1409,6 @@ body.dev-computador #quick{top:auto!important;bottom:calc(4.75rem + env(safe-are
 /* ===================================================================
    Treino · contraste dos campos e dos botões nos cartões escuros
    =================================================================== */
-#notch[data-tab="treino"] #view input,#notch[data-tab="treino"] #view select,#notch[data-tab="treino"] #view textarea{color:#F5F5F7!important;color-scheme:dark!important}
-#notch[data-tab="treino"] #view input::placeholder,#notch[data-tab="treino"] #view textarea::placeholder{color:#A1A1AA!important;opacity:1!important}
-#notch[data-tab="treino"] #view input[type="date"]::-webkit-calendar-picker-indicator{filter:invert(1)!important;opacity:.9!important}
-#notch[data-tab="treino"] #view button:disabled{opacity:1!important;background:#3A3A3C!important;color:#C7C7CC!important;border-color:#48484A!important;cursor:not-allowed}
-#notch[data-tab="treino"] #view input[type="date"]::-webkit-datetime-edit,#notch[data-tab="treino"] #view input[type="date"]::-webkit-datetime-edit-fields-wrapper,#notch[data-tab="treino"] #view input[type="date"]::-webkit-datetime-edit-text,#notch[data-tab="treino"] #view input[type="date"]::-webkit-datetime-edit-month-field,#notch[data-tab="treino"] #view input[type="date"]::-webkit-datetime-edit-day-field,#notch[data-tab="treino"] #view input[type="date"]::-webkit-datetime-edit-year-field{color:#F5F5F7!important}
 
 /* ===================================================================
    Música · itens de layout da análise (duas barras, busca, divisória, contagens, status)
@@ -1613,12 +1530,10 @@ body.dev-computador #quick{top:auto!important;bottom:calc(4.75rem + env(safe-are
 /* ===================================================================
    Contraste · abas Treino e Casa (textos que ficavam invisíveis)
    =================================================================== */
-#notch[data-tab="treino"] #view summary{color:#F5F5F7!important}
+
 #notch[data-tab="casa"] #view h1,#notch[data-tab="casa"] #view .ttl{color:#F5F5F7!important}
 #notch[data-tab="casa"] #view input,#notch[data-tab="casa"] #view select,#notch[data-tab="casa"] #view textarea{color:#F5F5F7!important}
 #notch[data-tab="casa"] #view .ib,#notch[data-tab="casa"] #view .ib span,#notch[data-tab="casa"] #view .nav-baixo{color:#F5F5F7!important}
-#notch[data-tab="casa"] #view input::placeholder,#notch[data-tab="casa"] #view textarea::placeholder,#notch[data-tab="treino"] #view input::placeholder{color:#A1A1AA!important;opacity:1!important}
-#notch[data-tab="casa"] #view .tr-intro{color:#C7C7CC!important}
 
 /* Correção M-01 (Música): espaço inferior suficiente para o último conteúdo sair de trás da barra do player */
 #notch[data-tab="music"] #view{padding-bottom:180px!important}
@@ -1653,3 +1568,16 @@ body.dev-computador #quick{top:auto!important;bottom:calc(4.75rem + env(safe-are
  #notch[data-tab="music"] #view .mus-side #spBuscaTipo{border:1px solid #C7C7CC!important;border-radius:12px!important;min-height:40px!important;background:#FFFFFF!important;color:#1D1D1F!important;padding:0 10px!important}
  #notch[data-tab="music"] #view .mus-side #spBuscaQ{min-height:40px!important;border-radius:12px!important}
 }
+
+/* ===================================================================
+   Música · Estações e paradas (Descobrir)
+   =================================================================== */
+#notch[data-tab="music"] #view .sp-est{margin:0 0 16px}
+#notch[data-tab="music"] #view .sp-est-h{font-size:18px;font-weight:700;margin:0 0 4px}
+#notch[data-tab="music"] #view .sp-est-tit{font-size:15px;font-weight:600;margin:12px 0 6px}
+#notch[data-tab="music"] #view .sp-est-linha{display:flex;gap:12px;overflow-x:auto;padding-bottom:6px}
+#notch[data-tab="music"] #view .sp-est-card{flex:0 0 136px;display:flex;flex-direction:column;gap:2px;background:#FFFFFF;border-radius:12px;padding:8px;box-shadow:0 1px 3px rgba(0,0,0,.08)}
+#notch[data-tab="music"] #view .sp-est-capa{display:block;width:120px;height:120px;border-radius:10px;background:linear-gradient(135deg,#E5E5EA,#C7C7CC) center/cover no-repeat;margin-bottom:4px}
+#notch[data-tab="music"] #view .sp-est-card b{font-size:14px;font-weight:600;color:#1D1D1F}
+#notch[data-tab="music"] #view .sp-est-card .sub{font-size:12px;color:#6E6E73}
+#notch[data-tab="music"] #view .sp-est-card .chip{margin-top:6px;min-height:36px}

@@ -1,0 +1,155 @@
+/* Treino — estilos da aba Treino (separados de notch.css). Mesma ordem relativa das regras originais. */
+
+.tr-intro{margin:0.25rem 0 0.9rem}
+
+.tr-grid{display:grid;gap:0.9rem}
+
+.tr-card{background:var(--row,rgba(0,0,0,.05));display:flex;flex-direction:column;min-width:0}
+
+.tr-h{font-weight:700}
+
+.tr-form{display:grid;gap:0.6rem;grid-template-columns:repeat(auto-fit,minmax(9rem,1fr))}
+
+.tr-form label{display:flex;flex-direction:column;gap:0.25rem;font-size:0.8rem;font-weight:600}
+
+.tr-form input,.tr-form select{font:inherit;padding:0.6rem 0.7rem;border-radius:0.8rem;border:1px solid rgba(0,0,0,.2);background:var(--bgc,#ffffff);color:var(--ink,#111111);min-width:0}
+
+.tr-acoes{display:flex;gap:0.5rem;flex-wrap:wrap}
+
+.tr-acoes .chip{min-height:2.75rem;padding:0 1.1rem;font-weight:700}
+
+.tr-acoes .chip:disabled{opacity:.45}
+
+.tr-sets,.tr-lista{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:0.45rem}
+
+.tr-set,.tr-lista li{display:grid;grid-template-columns:minmax(0,1fr) auto auto auto;align-items:center;gap:0.6rem;padding:0.55rem 0.75rem;border-radius:0.9rem;background:var(--bgc,#ffffff);font-size:0.92rem}
+
+.tr-lista li{grid-template-columns:minmax(0,1fr) auto}
+
+.tr-sx{font-weight:700;overflow-wrap:anywhere}
+
+.tr-mini{min-width:2.25rem;min-height:2.25rem;padding:0 0.6rem}
+
+.tr-resumo{display:flex;gap:1.25rem;font-size:0.9rem}
+
+.tr-resumo b{font-size:1.25rem;font-weight:800;margin-right:0.25rem}
+
+.tr-bars{display:flex;align-items:flex-end;gap:0.5rem;height:11rem;padding-top:0.5rem;overflow-x:auto}
+
+.tr-bar{flex:1 0 2.6rem;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;height:100%;gap:0.3rem;font-size:0.72rem}
+
+.tr-bb{width:100%;max-width:2.25rem;border-radius:0.7rem 0.7rem 0.3rem 0.3rem;background:linear-gradient(180deg,#ff9a2e,#ff6a00)}
+
+.tr-bv{font-weight:700;white-space:nowrap}
+
+.tr-bd{opacity:.7;white-space:nowrap}
+
+.tr-tabwrap{overflow-x:auto;-webkit-overflow-scrolling:touch}
+
+.tr-tab{width:100%;border-collapse:collapse;font-size:0.9rem;min-width:28rem}
+
+.tr-tab th,.tr-tab td{padding:0.55rem 0.5rem;text-align:left;vertical-align:top;border-bottom:1px solid rgba(0,0,0,.12)}
+
+.tr-tab tbody th{font-weight:700;white-space:nowrap}
+
+.tr-passos{margin:0.4rem 0 0;padding-left:1.25rem;display:flex;flex-direction:column;gap:0.4rem;font-size:0.92rem}
+
+.tr-det{border-top:1px solid rgba(0,0,0,.12);padding-top:0.5rem}
+
+.tr-det summary{cursor:pointer;padding:0.25rem 0}
+
+.tr-mini,.syncIco,.dia-acoes .chip,.casa-q .chip,.casa-est .chip{min-width:2.75rem;min-height:2.75rem}
+
+.tr-card{border-radius:1.125rem!important;border:1px solid var(--line,rgba(127,127,127,.18));padding:1rem 1.0625rem!important;gap:0.75rem!important}
+
+.tr-h{font-size:0.8125rem!important;letter-spacing:0.06em;text-transform:uppercase;color:var(--mute)!important;margin:0!important}
+
+.tr-card .sub{margin-top:0}
+
+.notch .tr-card .sub{color:color-mix(in srgb,var(--ink) 74%,var(--row,#000))!important}
+
+.notch .tr-card label{color:var(--ink)!important}
+
+.notch .tr-card .tr-h{color:color-mix(in srgb,var(--ink) 62%,var(--row,#000))!important}
+
+.notch .sub:not(.tr-card .sub){color:color-mix(in srgb,var(--ink) 70%,var(--bgc,#000))!important}
+
+.tr-form select{margin:0}
+
+html[data-leit-contraste] .chip,html[data-leit-contraste] .tr-card,html[data-leit-contraste] input,html[data-leit-contraste] select{border:2px solid #ffffff!important}
+
+button.tr-bar[aria-pressed="true"] .tr-bb{background:var(--ink);opacity:1}
+
+.tr-bars:focus-visible{outline:2px solid var(--acc,#fff);outline-offset:3px;border-radius:0.5rem}
+
+.dev-celular .tr-bars{display:grid;grid-template-columns:none;grid-auto-flow:column;grid-auto-columns:2.75rem;gap:0.35rem;overflow-x:auto;overflow-y:hidden;padding-bottom:0.35rem;-webkit-overflow-scrolling:touch;max-width:100%}
+
+.auto-celular .tr-bars{display:grid;grid-template-columns:none;grid-auto-flow:column;grid-auto-columns:2.75rem;gap:0.35rem;overflow-x:auto;overflow-y:hidden;padding-bottom:0.35rem;-webkit-overflow-scrolling:touch;max-width:100%}
+
+.dev-celular .tr-bars > *{min-width:0}
+
+.auto-celular .tr-bars > *{min-width:0}
+
+#notch.dev-celular #view .tr-h,#notch.auto-celular #view .tr-h{font-size:11px!important}
+
+.dev-tablet .tr-grid{grid-template-columns:repeat(2,minmax(0,1fr));align-items:start}
+
+#notch #view .tr-card,#notch #view .tr-card *:not(button):not(.chip):not(input):not(select):not(label.tr-x):not(.tr-bb):not(.tr-bar){color:#f5f5f7!important}
+
+#notch #view .tr-card .sub:not(button){color:#c8ccd6!important}
+
+#notch[data-tab="treino"] #view,#notch[data-tab="treino"] #view *:not(button):not(.chip):not(input):not(select):not(textarea){color:#f5f5f7}
+
+#notch[data-tab="treino"] #view p,#notch[data-tab="treino"] #view .sub,#notch[data-tab="treino"] #view label{color:#d3d8e2!important}
+
+#notch[data-tab="treino"] #view input:not([type=checkbox]):not([type=radio]),#notch[data-tab="treino"] #view select,#notch[data-tab="treino"] #view textarea{color:#f5f5f7!important;background:#0c1426!important;border:1px solid #8a94a8!important}
+
+#notch[data-tab="treino"] #view ::placeholder{color:#aab3c5!important;opacity:1}
+
+#notch[data-tab="treino"] #view input[type=date]::-webkit-calendar-picker-indicator{filter:invert(1)}
+
+#notch[data-tab="treino"] #view input[type=date],#notch[data-tab="treino"] #view input[type=month],#notch[data-tab="treino"] #view input[type=time]{color-scheme:dark;color:#f5f5f7!important}
+
+#notch[data-tab="treino"] #view input,#notch[data-tab="treino"] #view select,#notch[data-tab="treino"] #view textarea{color:#F5F5F7!important;color-scheme:dark!important}
+
+#notch[data-tab="treino"] #view input::placeholder,#notch[data-tab="treino"] #view textarea::placeholder{color:#A1A1AA!important;opacity:1!important}
+
+#notch[data-tab="treino"] #view input[type="date"]::-webkit-calendar-picker-indicator{filter:invert(1)!important;opacity:.9!important}
+
+#notch[data-tab="treino"] #view button:disabled{opacity:1!important;background:#3A3A3C!important;color:#C7C7CC!important;border-color:#48484A!important;cursor:not-allowed}
+
+#notch[data-tab="treino"] #view input[type="date"]::-webkit-datetime-edit,#notch[data-tab="treino"] #view input[type="date"]::-webkit-datetime-edit-fields-wrapper,#notch[data-tab="treino"] #view input[type="date"]::-webkit-datetime-edit-text,#notch[data-tab="treino"] #view input[type="date"]::-webkit-datetime-edit-month-field,#notch[data-tab="treino"] #view input[type="date"]::-webkit-datetime-edit-day-field,#notch[data-tab="treino"] #view input[type="date"]::-webkit-datetime-edit-year-field{color:#F5F5F7!important}
+
+#notch[data-tab="treino"] #view summary{color:#F5F5F7!important}
+
+#notch[data-tab="casa"] #view input::placeholder,#notch[data-tab="casa"] #view textarea::placeholder,#notch[data-tab="treino"] #view input::placeholder{color:#A1A1AA!important;opacity:1!important}
+
+#notch[data-tab="casa"] #view .tr-intro{color:#C7C7CC!important}
+
+@media (min-width:56rem) {
+.tr-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+
+@media (max-width:480px) {
+.tr-tabwrap{overflow:visible}
+.tr-tab thead{display:none}
+.tr-tab,.tr-tab tbody{display:block;width:100%}
+.tr-tab tr{display:block;border:1px solid var(--line);border-radius:0.6rem;padding:0.5rem 0.6rem;margin:0 0 0.5rem}
+.tr-tab th,.tr-tab td{display:block;border:0;padding:0.15rem 0;text-align:left}
+.tr-tab tbody th{font-weight:700;margin-bottom:0.2rem}
+}
+
+/* ===================================================================
+   Treino · contraste (WCAG 1.4.1, 1.4.3, 1.4.11 e 2.4.7)
+   C1: chip selecionado com preenchimento próprio (não só borda)
+   C2: ícones da barra de navegação inferior claros sobre o fundo escuro
+   C3: indicador de foco visível sobre o fundo escuro
+   =================================================================== */
+#notch[data-tab="treino"] #view .chip.on{background:#1F6FEB!important;color:#FFFFFF!important;border-color:#1F6FEB!important}
+#notch[data-tab="treino"] #view .chip.on:focus-visible{outline:3px solid #5B8CFF!important;outline-offset:2px!important}
+#notch[data-tab="treino"] #view .nav-baixo .ib{color:#F5F5F7!important}
+#notch[data-tab="treino"] #view .nav-baixo .ib:focus-visible{outline:3px solid #5B8CFF!important;outline-offset:2px!important}
+/* C4: no tema escuro do sistema, o chip tem fundo preto; a borda clara garante o limite do componente (1.4.11) */
+@media (prefers-color-scheme:dark){
+ #notch[data-tab="treino"] #view .chip:not(.on){border-color:#A1A1AA!important;border-width:1px!important}
+}
