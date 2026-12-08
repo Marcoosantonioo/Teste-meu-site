@@ -1,5 +1,5 @@
-const VERSAO = 'painel-v219';
-const ARQUIVOS = ['./', './notch-panel.html', './estilo/notch.css', './estilo/radio.css', './js/notch.js', './js/radio.js', './js/dados.js', './diario.html', './segundo-cerebro.html', './manifest.webmanifest', './icon-192.png', './icon-512.png'];
+const VERSAO = 'painel-v221';
+const ARQUIVOS = ['./', './notch-panel.html', './estilo/notch.css', './estilo/radio.css', './estilo/treino.css', './js/notch.js', './js/radio.js', './js/dados.js', './js/treino.js', './estilo/treino.css', './diario.html', './segundo-cerebro.html', './manifest.webmanifest', './icon-192.png', './icon-512.png'];
 
 self.addEventListener('message', e => {
   if (e.data === 'skip') self.skipWaiting();
