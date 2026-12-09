@@ -1230,3 +1230,6 @@ html .notch[data-tab="radio"] .sub,html .notch[data-tab="radio"] .dt summary,htm
 @media (min-width:1025px) and (pointer:fine){
  #notch[data-tab="radio"] #view .rad-destaques .rad-card,#notch[data-tab="radio"] #view .rad-favs-home .rad-card{width:150px!important;min-width:150px!important;max-width:150px!important}
 }
+
+/* Desempenho: cartões fora da tela não são desenhados até entrarem na tela (troca de aba mais rápida com muitas estações) */
+#notch[data-tab="radio"] #view .rad-todas .rad-card{content-visibility:auto;contain-intrinsic-size:150px 210px}
