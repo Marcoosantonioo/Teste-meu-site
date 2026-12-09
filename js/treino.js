@@ -33,7 +33,26 @@ function trDetalhes(titulo,html){return '<details class="dt" style="margin:0.5re
 
 function trExemplosHtml(){return '<details class="dt" id="trExemplos"><summary>Exemplos de plano semanal e treino em casa</summary><p class="sub" style="margin:0.25rem 0 0.5rem">Exemplos fixos como ponto de partida. Adapte às suas necessidades e limitações.</p>'+trPlanoHtml()+trCasaHtml()+'</details>'}
 
-function treinoView(){const ex=trEx(),a=trAtual(),h=trHist();const editando=(S.trEdit!=null&&a.series[S.trEdit])||null;
+/* Tema da aba Treinos: classifica pelo fundo realmente pintado na tela (não pela configuração),
+   para que os tokens --tr-txt/--tr-mute/--tr-card sempre combinem com o fundo (WCAG 1.4.3). */
+function trLuminancia(cor){
+  const m=/rgba?\(\s*(\d+)[\s,]+(\d+)[\s,]+(\d+)/i.exec(String(cor||''));
+  if(!m)return null;
+  return (0.2126*(+m[1])+0.7152*(+m[2])+0.0722*(+m[3]))/255;
+}
+
+function trAplicarTema(){
+  try{
+    const notch=document.getElementById('notch')||document.body;
+    let cor=getComputedStyle(notch).backgroundColor;
+    // fundo transparente: usa o fundo do body
+    if(/rgba\(\s*0,\s*0,\s*0,\s*0\s*\)|transparent/.test(cor))cor=getComputedStyle(document.body).backgroundColor;
+    const L=trLuminancia(cor);
+    document.documentElement.dataset.trTema=(L!==null&&L>0.6)?'claro':'escuro';
+  }catch(_){document.documentElement.dataset.trTema='escuro'}
+}
+
+function treinoView(){trAplicarTema();const ex=trEx(),a=trAtual(),h=trHist();const editando=(S.trEdit!=null&&a.series[S.trEdit])||null;
  const opts=ex.map((e,_i)=>'<option value="'+esc(e)+'">'+esc(e)+'</option>').join('');
  const series=a.series.map((x,i)=>'<li class="tr-set"><span class="tr-sx">'+esc(x.ex)+'</span><span>'+x.reps+' reps</span><span>'+x.kg+' kg</span><button type="button" class="chip tr-mini" data-a="trsetedit" data-i="'+i+'" aria-label="Editar série de '+esc(x.ex)+'">Editar</button><button type="button" class="chip tr-mini" data-a="trsetdel" data-i="'+i+'" aria-label="Remover série">×</button></li>').join('');
  const vol=trVolume(a.series);
