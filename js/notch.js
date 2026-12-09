@@ -1031,12 +1031,14 @@ $('#view').addEventListener('change',e=>{if(e.target.id==='plongN'){ls.set('pomo
 const TEMAS={padrao:null,azul:{bg:'#0b1220',ink:'#e8eefc',row:'#16213a',acc:'#5b8cff'},floresta:{bg:'#0d1a14',ink:'#e9f5ee',row:'#173325',acc:'#3ecf8e'},roxo:{bg:'#17101f',ink:'#f3ecff',row:'#2a1d3b',acc:'#bf5af2'},claro:{bg:'#f2f2f7',ink:'#111111',row:'#ffffff',acc:'#0a84ff'}};
 function temaAtual(){if(ls.get('tema')===null&&ls.get('tema_definido')!=='1')return Object.assign({},TEMAS.azul);try{const t=JSON.parse(ls.get('tema')||'null');if(t&&typeof t==='object')return t}catch(_){}return {bg:ls.get('tema_bg')||'',acc:ls.get('tema_acc')||'',ink:'',row:''}}
 function paginaClara(){const d=document.documentElement.dataset.theme;if(d==='light')return true;if(d==='dark')return false;return !!(window.matchMedia&&matchMedia('(prefers-color-scheme: light)').matches)}
+/* Classifica o fundo da página como claro ou escuro, para a aba Treinos escolher a cor do texto */
+function trTemaDoFundo(bg){try{const m=/^#?([0-9a-f]{6})$/i.exec(String(bg||'').trim());if(!m)return 'escuro';const v=parseInt(m[1],16);const L=(0.2126*((v>>16)&255)+0.7152*((v>>8)&255)+0.0722*(v&255))/255;return L>0.6?'claro':'escuro'}catch(_){return 'escuro'}}
 function applyColors(){const r=document.documentElement.style,t=temaAtual();
  const set=(k,v)=>v?r.setProperty(k,v):r.removeProperty(k);
  const personalizado=ls.get('tema')!==null;
  /* paleta padrão (escura) não pode deixar o texto claro numa página clara */
  const inkSeguro=(!personalizado&&paginaClara())?null:t.ink;
- set('--bgc',t.bg);set('--ink',inkSeguro);set('--row',t.row);set('--acc',t.acc)}
+ set('--bgc',t.bg);set('--ink',inkSeguro);set('--row',t.row);set('--acc',t.acc);document.documentElement.dataset.trTema=trTemaDoFundo(t.bg)}
 function saveTema(){ls.set('tema',JSON.stringify({bg:$('#thBg').value,ink:$('#thInk').value,row:$('#thRow').value,acc:$('#thAcc').value}));ls.del('tema_bg');ls.del('tema_acc')}
 applyColors();
 const CONV={len:{u:['m','ft','km','mi'],f:{m:1,ft:0.3048,km:1000,mi:1609.344}},peso:{u:['kg','lb','g'],f:{kg:1,lb:0.45359237,g:0.001}},temp:{u:['°C','°F']}};
@@ -2660,7 +2662,7 @@ function musLayoutTela(){musExtrasDom();const nt=document.getElementById('notch'
   grupos.forEach(([titulo,nomes])=>{const itens=dets.filter(d=>{const s=d.querySelector('summary');return s&&nomes.includes(s.textContent.trim())});if(!itens.length)return;const g=document.createElement('section');g.className='mus-grupo';g.innerHTML='<h3 class="mus-grupo-tit">'+titulo+'</h3>';itens[0].before(g);itens.forEach(d=>g.appendChild(d))});
  }}
 function musCapaNaCapsula(){/* a capa e o progresso ficam como filhos diretos da barra (layout em uma linha) */}
-(function setasObservadas(){const v=document.getElementById('view');const acompanha=()=>{navBaixoMontar();RADIO.radFimMontar();musCapaNaCapsula();musLayoutTela();musAjustesBarra();musCurtidasFixo();RADIO.radFundoAplicar();RADIO.radBarraAjustes();RADIO.radLayoutAjustes();RADIO.radOrdemPagina($('#view'));RADIO.radModoBusca($('#view'));transpAjustes();corAjustes();corAplicar()};acompanha();if(v)new MutationObserver(acompanha).observe(v,{childList:true});})();
+(function setasObservadas(){const v=document.getElementById('view');const acompanha=()=>{navBaixoMontar();RADIO.radFimMontar();musCapaNaCapsula();musLayoutTela();musAjustesBarra();musCurtidasFixo();RADIO.radFundoAplicar();RADIO.radBarraAjustes();RADIO.radLayoutAjustes();RADIO.radOrdemPagina($('#view'));RADIO.radModoBusca($('#view'));transpAjustes();corAjustes();corAplicar()};acompanha();if(v){let agendado=0,mo=null;const roda=()=>{agendado=0;if(mo)mo.disconnect();try{acompanha()}finally{if(mo)mo.observe(v,{childList:true})}};mo=new MutationObserver(()=>{if(!agendado)agendado=requestAnimationFrame(roda)});mo.observe(v,{childList:true})}})();
 /* Gesto de arrastar: esquerda = próxima aba, direita = aba anterior (ignora listas com rolagem lateral e campos) */
 (function gestoAbas(){let x0=0,y0=0,t0=0,ativo=false;
  const ignora=alvo=>{for(let e=alvo;e&&e.id!=='view';e=e.parentElement){if(!e.tagName)continue;const tg=e.tagName;if(tg==='INPUT'||tg==='TEXTAREA'||tg==='SELECT'||tg==='CANVAS'||e.isContentEditable)return true;const cs=getComputedStyle(e);if(/(auto|scroll)/.test(cs.overflowX)&&e.scrollWidth>e.clientWidth+2)return true}return false};
