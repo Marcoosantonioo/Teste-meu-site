@@ -1,3 +1,7 @@
+/* Treino · cores por tema: a cor é escolhida pelo fundo real da página (data-tr-tema, definido em notch.js) */
+#notch[data-tab="treino"]{--tr-txt:#F5F5F7;--tr-mute:#C7C7CC;--tr-card:#18181B}
+:root[data-tr-tema="claro"] #notch[data-tab="treino"]{--tr-txt:#1D1D1F;--tr-mute:#4A4A52;--tr-card:#FFFFFF}
+#notch[data-tab="treino"] #view .tr-card{background:var(--tr-card)!important}
 /* Treino — estilos da aba Treino (separados de notch.css). Mesma ordem relativa das regras originais. */
 
 .tr-intro{margin:0.25rem 0 0.9rem}
@@ -94,13 +98,13 @@ button.tr-bar[aria-pressed="true"] .tr-bb{background:var(--ink);opacity:1}
 
 .dev-tablet .tr-grid{grid-template-columns:repeat(2,minmax(0,1fr));align-items:start}
 
-#notch #view .tr-card,#notch #view .tr-card *:not(button):not(.chip):not(input):not(select):not(label.tr-x):not(.tr-bb):not(.tr-bar){color:#f5f5f7!important}
+#notch #view .tr-card,#notch #view .tr-card *:not(button):not(.chip):not(input):not(select):not(label.tr-x):not(.tr-bb):not(.tr-bar){color:var(--tr-txt)!important}
 
-#notch #view .tr-card .sub:not(button){color:#c8ccd6!important}
+#notch #view .tr-card .sub:not(button){color:var(--tr-mute)!important}
 
-#notch[data-tab="treino"] #view,#notch[data-tab="treino"] #view *:not(button):not(.chip):not(input):not(select):not(textarea){color:#f5f5f7}
+#notch[data-tab="treino"] #view,#notch[data-tab="treino"] #view *:not(button):not(.chip):not(input):not(select):not(textarea){color:var(--tr-txt)}
 
-#notch[data-tab="treino"] #view p,#notch[data-tab="treino"] #view .sub,#notch[data-tab="treino"] #view label{color:#d3d8e2!important}
+#notch[data-tab="treino"] #view p,#notch[data-tab="treino"] #view .sub,#notch[data-tab="treino"] #view label{color:var(--tr-mute)!important}
 
 #notch[data-tab="treino"] #view input:not([type=checkbox]):not([type=radio]),#notch[data-tab="treino"] #view select,#notch[data-tab="treino"] #view textarea{color:#f5f5f7!important;background:#0c1426!important;border:1px solid #8a94a8!important}
 
@@ -120,7 +124,7 @@ button.tr-bar[aria-pressed="true"] .tr-bb{background:var(--ink);opacity:1}
 
 #notch[data-tab="treino"] #view input[type="date"]::-webkit-datetime-edit,#notch[data-tab="treino"] #view input[type="date"]::-webkit-datetime-edit-fields-wrapper,#notch[data-tab="treino"] #view input[type="date"]::-webkit-datetime-edit-text,#notch[data-tab="treino"] #view input[type="date"]::-webkit-datetime-edit-month-field,#notch[data-tab="treino"] #view input[type="date"]::-webkit-datetime-edit-day-field,#notch[data-tab="treino"] #view input[type="date"]::-webkit-datetime-edit-year-field{color:#F5F5F7!important}
 
-#notch[data-tab="treino"] #view summary{color:#F5F5F7!important}
+#notch[data-tab="treino"] #view summary{color:var(--tr-txt)!important}
 
 #notch[data-tab="casa"] #view input::placeholder,#notch[data-tab="casa"] #view textarea::placeholder,#notch[data-tab="treino"] #view input::placeholder{color:#A1A1AA!important;opacity:1!important}
 
