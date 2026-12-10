@@ -1038,7 +1038,7 @@ function applyColors(){const r=document.documentElement.style,t=temaAtual();
  const personalizado=ls.get('tema')!==null;
  /* paleta padrão (escura) não pode deixar o texto claro numa página clara */
  const inkSeguro=(!personalizado&&paginaClara())?null:t.ink;
- set('--bgc',t.bg);set('--ink',inkSeguro);set('--row',t.row);set('--acc',t.acc);document.documentElement.dataset.trTema=trTemaDoFundo(t.bg)}
+ set('--bgc',t.bg);set('--ink',inkSeguro);set('--row',t.row);set('--acc',t.acc)}
 function saveTema(){ls.set('tema',JSON.stringify({bg:$('#thBg').value,ink:$('#thInk').value,row:$('#thRow').value,acc:$('#thAcc').value}));ls.del('tema_bg');ls.del('tema_acc')}
 applyColors();
 const CONV={len:{u:['m','ft','km','mi'],f:{m:1,ft:0.3048,km:1000,mi:1609.344}},peso:{u:['kg','lb','g'],f:{kg:1,lb:0.45359237,g:0.001}},temp:{u:['°C','°F']}};
