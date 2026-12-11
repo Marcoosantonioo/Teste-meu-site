@@ -145,15 +145,14 @@ function trCapturar(e){
   if(a==='trexadd')setTimeout(()=>trRascunhoLimpar(['novoEx']),0);
 }
 
-/* ---------- catálogo de exercícios (free-exercise-db, domínio público) ----------
-   O JSON é guardado em IndexedDB (não em Cache Storage): o sw.js apaga caches antigos a cada atualização. */
+/* ---------- catálogo de exercícios (wger, em português; dados CC-BY-SA 4.0) ----------
+   Nomes, descrições e imagens vêm da API pública do wger (idioma 7 = português).
+   O catálogo é guardado em IndexedDB: o sw.js apaga caches antigos a cada atualização. */
 
-const TR_CAT_URL='https://raw.githubusercontent.com/yuhonas/free-exercise-db/main/dist/exercises.json';
-const TR_CAT_IMG='https://raw.githubusercontent.com/yuhonas/free-exercise-db/main/exercises/';
+const TR_WGER_IDIOMA=7; // português no wger
+const TR_WGER_URL='https://wger.de/api/v2/exerciseinfo/?language='+TR_WGER_IDIOMA+'&limit=100&format=json';
 const TR_CAT_LIMITE=40;
-const TR_CAT_MUSC={abdominals:'Abdômen',abductors:'Abdutores',adductors:'Adutores',biceps:'Bíceps',calves:'Panturrilhas',chest:'Peitoral',forearms:'Antebraços',glutes:'Glúteos',hamstrings:'Posteriores da coxa',lats:'Dorsais',"lower back":'Lombar',"middle back":'Costas (meio)',neck:'Pescoço',quadriceps:'Quadríceps',shoulders:'Ombros',traps:'Trapézio',triceps:'Tríceps'};
-const TR_CAT_EQUIP={'body only':'Peso corporal',machine:'Máquina',kettlebells:'Kettlebell',dumbbell:'Haltere',cable:'Polia',barbell:'Barra',bands:'Elástico',"medicine ball":'Medicine ball',"exercise ball":'Bola de exercício',"e-z curl bar":'Barra W',"foam roll":'Rolo de espuma',other:'Outro'};
-const TR_CAT_NIVEL={beginner:'Iniciante',intermediate:'Intermediário',expert:'Avançado'};
+const TR_CAT_CHAVE='catalogo_wger';
 
 function trIdbAbrir(){return new Promise((ok,err)=>{
   if(typeof indexedDB==='undefined')return err(new Error('sem IndexedDB'));
@@ -167,11 +166,44 @@ function trIdbLer(k){return trIdbAbrir().then(db=>new Promise((ok,err)=>{const q
 
 function trIdbGravar(k,v){return trIdbAbrir().then(db=>new Promise((ok,err)=>{const t=db.transaction('kv','readwrite');t.objectStore('kv').put(v,k);t.oncomplete=()=>ok();t.onerror=()=>err(t.error)}))}
 
+// Converte um item do wger para o formato usado na lista. Sem tradução em português, devolve null.
+function trCatNormaliza(x){
+  const trad=(x.translations||[]).find(t=>String(t.language)===String(TR_WGER_IDIOMA));
+  const nome=trad&&trad.name?String(trad.name).trim():'';
+  if(!nome)return null;
+  const desc=trad&&trad.description?String(trad.description).replace(/<[^>]+>/g,' ').replace(/\s+/g,' ').trim():'';
+  const imgs=Array.isArray(x.images)?x.images:[];
+  const principal=imgs.find(i=>i&&i.is_main)||imgs[0];
+  return {
+    id:x.id,
+    name:nome,
+    muscles:(x.muscles||[]).map(m=>m&&m.name).filter(Boolean),
+    equipment:(x.equipment||[]).map(e=>e&&e.name).filter(Boolean),
+    image:principal&&principal.image?String(principal.image):'',
+    instructions:desc?[desc]:[]
+  };
+}
+
+// Baixa todas as páginas (seguindo o campo next) e devolve a lista normalizada
+async function trCatBaixarTudo(btn){
+  const lista=[];let url=TR_WGER_URL,paginas=0;
+  while(url&&paginas<50){
+    const r=await fetch(url);
+    if(!r.ok)throw new Error('HTTP '+r.status);
+    const d=await r.json();
+    if(!d||!Array.isArray(d.results))throw new Error('formato inesperado');
+    d.results.forEach(x=>{const it=trCatNormaliza(x);if(it)lista.push(it)});
+    url=d.next||null;paginas++;
+    if(btn)btn.textContent='Baixando… '+lista.length;
+  }
+  return lista;
+}
+
 function trCatCarregar(){
   if(window._trCatMem||window._trCatChecado)return trCatAtualizar();
   if(window._trCatCarregando)return;
   window._trCatCarregando=true;
-  trIdbLer('catalogo')
+  trIdbLer(TR_CAT_CHAVE)
     .then(c=>{if(c&&Array.isArray(c.lista))window._trCatMem=c})
     .catch(()=>{})
     .then(()=>{window._trCatChecado=true;window._trCatCarregando=false;trCatAtualizar()});
@@ -179,14 +211,14 @@ function trCatCarregar(){
 
 function trCatBaixar(btn){
   if(btn){btn.disabled=true;btn.textContent='Baixando…'}
-  fetch(TR_CAT_URL).then(r=>{if(!r.ok)throw new Error('HTTP '+r.status);return r.json()})
+  trCatBaixarTudo(btn)
     .then(lista=>{
-      if(!Array.isArray(lista)||!lista.length)throw new Error('formato inesperado');
+      if(!lista.length)throw new Error('nenhum exercício em português');
       const cat={baixadoEm:Date.now(),lista:lista};
       window._trCatMem=cat;window._trCatChecado=true;
-      return trIdbGravar('catalogo',cat)
+      return trIdbGravar(TR_CAT_CHAVE,cat)
         .catch(()=>say('Catálogo disponível só nesta sessão: o aparelho não permitiu guardá-lo'))
-        .then(()=>{say('Catálogo pronto: '+lista.length+' exercícios');view()});
+        .then(()=>{say('Catálogo pronto: '+lista.length+' exercícios em português');view()});
     })
     .catch(()=>{say('Não foi possível baixar o catálogo. Verifique a conexão.');if(btn){btn.disabled=false;btn.textContent='Baixar catálogo'}});
 }
@@ -205,13 +237,10 @@ function trCatAdicionar(id){
 }
 
 function trCatItemHtml(e,naLista){
-  const musc=(e.primaryMuscles||[]).map(m=>TR_CAT_MUSC[m]||m).join(', ');
-  const eq=TR_CAT_EQUIP[e.equipment]||e.equipment||'';
-  const niv=TR_CAT_NIVEL[e.level]||e.level||'';
-  const caminho=e.images&&e.images[0]?String(e.images[0]).split('/').map(encodeURIComponent).join('/'):'';
-  const img=caminho?'<img class="tr-cat-img" src="'+trE(TR_CAT_IMG+caminho)+'" alt="Imagem de '+trE(e.name)+'" loading="lazy">':'';
-  const instr=(e.instructions||[]).length?'<details class="dt"><summary>Instruções (em inglês)</summary><ol class="tr-passos">'+e.instructions.map(x=>'<li>'+trE(x)+'</li>').join('')+'</ol></details>':'';
-  return '<li class="tr-item tr-cat-item"><div class="tr-item-corpo"><b>'+trE(e.name)+'</b><div class="sub tr-meta">'+trE([musc,eq,niv].filter(Boolean).join(' · '))+'</div>'+img+instr+'</div><div class="tr-item-acoes">'+
+  const detalhes=[(e.muscles||[]).join(', '),(e.equipment||[]).join(', ')].filter(Boolean).join(' · ');
+  const img=e.image?'<img class="tr-cat-img" src="'+trE(e.image)+'" alt="Imagem de '+trE(e.name)+'" loading="lazy">':'';
+  const instr=(e.instructions||[]).length?'<details class="dt"><summary>Descrição</summary><ol class="tr-passos">'+e.instructions.map(x=>'<li>'+trE(x)+'</li>').join('')+'</ol></details>':'';
+  return '<li class="tr-item tr-cat-item"><div class="tr-item-corpo"><b>'+trE(e.name)+'</b>'+(detalhes?'<div class="sub tr-meta">'+trE(detalhes)+'</div>':'')+img+instr+'</div><div class="tr-item-acoes">'+
     (naLista?'<span class="sub">Na sua lista</span>':'<button type="button" class="chip tr-mini tr-txt-btn" data-tr="cat-add" data-v="'+trE(e.id)+'">Adicionar</button>')+'</div></li>';
 }
 
@@ -219,13 +248,20 @@ function trCatAtualizar(){
   const box=document.getElementById('trCatBox');if(!box)return;
   const cat=window._trCatMem;
   if(!cat&&!window._trCatChecado){box.innerHTML='<p class="sub">Verificando catálogo…</p>';return}
-  if(!cat){box.innerHTML='<p class="sub">O catálogo ainda não foi baixado. Ele tem exercícios em inglês, com músculos, equipamento e instruções. Depois de baixado, a busca funciona sem internet (as imagens continuam precisando de internet).</p><div class="tr-acoes"><button type="button" class="chip on" data-tr="cat-baixar">Baixar catálogo</button></div>';return}
+  if(!cat){box.innerHTML='<p class="sub">O catálogo ainda não foi baixado. Ele vem do wger, com nomes, descrições e imagens em português. Depois de baixado, a busca funciona sem internet (as imagens continuam precisando de internet).</p><div class="tr-acoes"><button type="button" class="chip on" data-tr="cat-baixar">Baixar catálogo</button></div>';return}
+  // preenche o filtro de músculos com os valores do catálogo
+  const sel=document.getElementById('trCatGrupo');
+  if(sel&&sel.options.length<=1){
+    const musc=[...new Set(cat.lista.flatMap(e=>e.muscles||[]))].sort((a,b)=>a.localeCompare(b,'pt-BR'));
+    sel.innerHTML='<option value="">Todos</option>'+musc.map(m=>'<option value="'+trE(m)+'">'+trE(m)+'</option>').join('');
+  }
   const st=S.trCat||{};
   const q=livNorm(st.q||''),g=st.g||'';
   const naLista=new Set(trEx().map(x=>String(x).toLowerCase()));
-  const filtrados=cat.lista.filter(e=>(!q||livNorm(e.name||'').includes(q))&&(!g||(e.primaryMuscles||[]).includes(g)));
+  const filtrados=cat.lista.filter(e=>(!q||livNorm(e.name||'').includes(q))&&(!g||(e.muscles||[]).includes(g)));
   const mostrados=filtrados.slice(0,TR_CAT_LIMITE);
-  box.innerHTML='<p class="sub tr-meta">Catálogo com '+cat.lista.length+' exercícios, baixado em '+trE(new Date(cat.baixadoEm).toLocaleDateString('pt-BR'))+'. Fonte: free-exercise-db (domínio público). <button type="button" class="chip tr-mini tr-txt-btn" data-tr="cat-baixar">Atualizar</button></p>'+
+  const data=new Date(cat.baixadoEm).toLocaleDateString('pt-BR');
+  box.innerHTML='<p class="sub tr-meta">Catálogo com '+cat.lista.length+' exercícios, baixado em '+trE(data)+'. Fonte: wger (CC-BY-SA 4.0). <button type="button" class="chip tr-mini tr-txt-btn" data-tr="cat-baixar">Atualizar</button></p>'+
     (mostrados.length?'<ul class="tr-lista tr-cat">'+mostrados.map(e=>trCatItemHtml(e,naLista.has(String(e.name||'').toLowerCase()))).join('')+'</ul>':'<p class="sub">Nenhum exercício encontrado com esses filtros.</p>')+
     (filtrados.length>TR_CAT_LIMITE?'<p class="sub">Mostrando '+TR_CAT_LIMITE+' de '+filtrados.length+'. Refine a busca.</p>':'');
   box.querySelectorAll('img').forEach(im=>im.addEventListener('error',()=>{im.hidden=true}));
@@ -233,8 +269,7 @@ function trCatAtualizar(){
 
 function trCatalogoHtml(){
   const st=S.trCat||{};
-  const opts=Object.keys(TR_CAT_MUSC).sort((a,b)=>TR_CAT_MUSC[a].localeCompare(TR_CAT_MUSC[b],'pt-BR')).map(k=>'<option value="'+k+'"'+(st.g===k?' selected':'')+'>'+trE(TR_CAT_MUSC[k])+'</option>').join('');
-  return trCartao('Catálogo de exercícios','<div class="tr-form"><label>Buscar pelo nome (em inglês)<input id="trCatBusca" type="search" value="'+trE(st.q||'')+'" placeholder="Ex.: squat, row" autocomplete="off"></label><label>Grupo muscular<select id="trCatGrupo"><option value="">Todos</option>'+opts+'</select></label></div><div id="trCatBox" class="tr-cat-box" aria-live="polite"><p class="sub">Carregando…</p></div>');
+  return trCartao('Catálogo de exercícios','<div class="tr-form"><label>Buscar pelo nome<input id="trCatBusca" type="search" value="'+trE(st.q||'')+'" placeholder="Ex.: supino, remada" autocomplete="off"></label><label>Músculo<select id="trCatGrupo"><option value="">Todos</option></select></label></div><div id="trCatBox" class="tr-cat-box" aria-live="polite"><p class="sub">Carregando…</p></div>');
 }
 
 /* ---------- ações da aba ---------- */
