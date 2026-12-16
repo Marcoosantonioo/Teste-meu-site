@@ -6,7 +6,10 @@
   "type": "module",
   "scripts": {
     "test": "node testes-notch-panel.mjs notch-panel.html",
-    "check": "node --check js/notch.js && node --check js/dados.js && node --check sw.js",
+    "test:funcoes": "node testes-funcoes.mjs",
+    "test:correcoes": "node testes-correcoes.mjs",
+    "test:tarefas": "node testes-tarefas.mjs",
+    "check": "node --check sw.js && node --check js/dados.js && node --check js/radio.js && node --check js/treino.js && node --check js/notch.js && node --check js/sw-registro.js",
     "lint": "eslint js sw.js",
     "build": "node scripts/build.mjs"
   },

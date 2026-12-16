@@ -34,7 +34,7 @@
 ## Como reconectar
 - Se a sincronização mostrar erro de sessão, abra Ajustes e conecte a Microsoft ou o Spotify de novo.
 
-## Recursos do painel (v87)
+## Recursos do painel
 
 - **Treinos:** plano semanal, treino em casa, exercícios, séries com repetições e carga, histórico e evolução de carga.
 - **Cardio:** registro de tempo, distância, inclinação, calorias e observação; evolução com gráfico e resumo; sessões podem ser apagadas e desfeitas.
@@ -55,10 +55,13 @@
 
 ## Desenvolvimento
 
-- **Testes:** `npm test` (suíte com jsdom; carrega a página com os scripts reais). Requer `npm install`.
+- **Histórico de versões:** `CHANGELOG.md`.
+- **Scripts de JavaScript:** `js/notch.js` (principal), `js/radio.js`, `js/treino.js`, `js/dados.js` e `js/sw-registro.js` (registro do service worker, carregado por último).
+- **Testes:** `npm test` (suíte completa, requer jsdom e postcss); `npm run test:funcoes` (funções puras); `npm run test:correcoes` e `npm run test:tarefas` (regressões das versões 229 a 231).
+- **Build:** `npm run build` confere as referências e gera `dist/`.
+
 - **Verificação de sintaxe:** `npm run check`.
 - **Lint:** `npm run lint` (ESLint com a configuração em `eslint.config.js`).
-- **Build:** `npm run build` gera `dist/` e confere se o HTML, o `sw.js` e o manifesto apontam só para arquivos existentes.
 - **Versão:** a versão do cache fica em `VERSAO` no `sw.js`. Quando a lista de arquivos muda, ela sobe. O histórico de mudanças fica em `CHANGELOG.md`.
 - **Tempo:** tarefas periódicas usam um agendador único (`agendar`, com precisão de 1 s).
 - **Tela:** a tela só é mantida acesa com a aba visível e sem bateria baixa (quando o navegador informa a bateria).
