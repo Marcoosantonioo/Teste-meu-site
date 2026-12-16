@@ -14,7 +14,7 @@ const TR_SEGMENTOS=[['hoje','Hoje'],['evolucao','Evolução'],['historico','Hist
 const TR_METRICAS=[['carga','Carga máxima'],['volume','Volume total'],['1rm','1RM estimado'],['reps','Repetições totais']];
 const TR_METRICAS_TXT={carga:'Maior carga usada em um treino.',volume:'Soma de repetições × carga de todas as séries do exercício.',"1rm":'Estimativa da carga máxima de 1 repetição pela fórmula de Epley (carga × (1 + repetições ÷ 30)). Funciona melhor com 1 a 10 repetições.',reps:'Soma das repetições do exercício em cada treino.'};
 const TR_PERIODOS=[['10','Últimas 10 sessões'],['30','Últimos 30 dias'],['90','Últimos 90 dias'],['todos','Todo o histórico']];
-const TR_CHAVES=['treino_hist','treino_ex','treino_atual','treino_del','treino_ex_del','treino_reaberto'];
+const TR_CHAVES=['treino_hist','treino_ex','treino_atual','treino_del','treino_ex_del','treino_reaberto','treino_metas','treino_modelos','trc_ex_info'];
 const TR_DESTRUTIVAS={trsessdel:'Treino apagado do histórico.',trexdel:'Exercício removido da lista.',trsetdel:'Série removida.'};
 const TR_MUSC_ALL=[].concat(...Object.values(TR_MUSC));
 
@@ -53,7 +53,8 @@ function trConv(kg){const v=+kg||0;return Math.round((trUnidade()==='lb'?v*TR_LB
 
 function trKgEntrada(v){return Math.round(v*TR_KG_LB*100)/100}
 
-function trSerieTxt(x){const kg=+x.kg||0;return kg?(x.reps+' × '+trConv(kg)+' '+trUnidade()):(x.reps+' reps · sem carga')}
+function trSerieTxt(x){const kg=+x.kg||0;const rpe=x.rpe!=null?' · RPE '+x.rpe:'';return kg?(x.reps+' × '+trConv(kg)+' '+trUnidade()+rpe):(x.reps+' reps · sem carga'+rpe)}
+
 
 function trRascunho(){try{const o=JSON.parse(ls.get('trc_rascunho')||'{}');return o&&typeof o==='object'?o:{}}catch(_){return {}}}
 
@@ -107,6 +108,7 @@ function trConfirmarBotao(btn,fn,rotulo){
   if(!btn){fn();return}
   if(btn.dataset.trOk==='1'){btn.dataset.trOk='';clearTimeout(btn._trT);fn();return}
   btn.dataset.trOk='1';btn.dataset.trTxt=btn.textContent;btn.textContent=rotulo||'Confirmar?';btn.classList.add('tr-confirmar');
+  trAnuncia('Toque de novo para confirmar: '+(rotulo||'Confirmar?'));
   btn._trT=setTimeout(()=>{btn.dataset.trOk='';btn.textContent=btn.dataset.trTxt||'';btn.classList.remove('tr-confirmar')},4000);
 }
 
@@ -124,22 +126,47 @@ function trCapturar(e){
   if(!b)return;
   const a=b.dataset.a;
   if(a==='histMais'){e.stopImmediatePropagation();e.preventDefault();S.histLim=(S.histLim||TR_PAGINA)+TR_PAGINA;view();return}
-  if(a==='trsetdel'&&!trConfirmouBotao(e,b))return;
   if(TR_DESTRUTIVAS[a]){
-    const snap=trSnap(),msg=TR_DESTRUTIVAS[a];
-    setTimeout(()=>{if(trMudou(snap))trMostrarDesfazer(msg,snap)},0);
+    // exclusões: confirmação em dois toques e execução aqui; o notch.js não é chamado para elas
+    if(!trConfirmouBotao(e,b))return;
+    const i=parseInt(b.dataset.i,10);
+    const snap=trSnap();
+    if(a==='trsessdel')trExcluirSessao(i);
+    else if(a==='trexdel')trExcluirExercicio(i);
+    else trExcluirSerie(i);
+    e.stopImmediatePropagation();
+    trMostrarDesfazer(TR_DESTRUTIVAS[a],snap);
+    trAtualizaTela();
     return;
   }
   if(a==='trset'||a==='trsetsave'){
-    const i=document.getElementById('trKg');
-    if(trUnidade()==='lb'&&i&&i.value!==''){const v=parseFloat(String(i.value).replace(',','.'));if(isFinite(v))i.value=String(trKgEntrada(v))}
+    if(!trValidaFormulario(e))return;
+    const sc=document.getElementById('trSemCarga');
+    const kgEl=document.getElementById('trKg');
+    if(sc&&sc.checked&&kgEl)kgEl.value='0';
+    else if(trUnidade()==='lb'&&kgEl&&kgEl.value!==''){const v=parseFloat(String(kgEl.value).replace(',','.'));if(isFinite(v))kgEl.value=String(trKgEntrada(v))}
+    const rpeEl=document.getElementById('trRpe');
+    ls.set('trc_rpe_pendente',rpeEl&&rpeEl.value!==''?rpeEl.value:'');
     window._trFocar={id:'trReps',ate:Date.now()+2000};
-    setTimeout(()=>trRascunhoLimpar(['reps','kg']),0);
+    const n=trAtual().series.length;
+    setTimeout(()=>{
+      if(trAtual().series.length>n){trRpeAplicar();if(a==='trset')trDescansoIniciar()}
+      else ls.del('trc_rpe_pendente');
+      trRascunhoLimpar(['reps','kg','rpe']);
+    },0);
     return;
   }
   if(a==='trfim'){
     const n=trHist().length;
-    setTimeout(()=>{if(trHist().length>n){trFinalizarEdicao();trRascunhoLimpar(['nome','data','reps','kg','ex'])}},0);
+    const obsEl=document.getElementById('trObs');
+    ls.set('trc_obs_pendente',obsEl?obsEl.value:'');
+    setTimeout(()=>{
+      if(trHist().length>n){
+        trFinalizarEdicao();
+        trObsAplicar();
+        trRascunhoLimpar(['nome','data','reps','kg','ex','rpe','obs','semCarga']);
+      }else ls.del('trc_obs_pendente');
+    },0);
     return;
   }
   if(a==='trexadd')setTimeout(()=>trRascunhoLimpar(['novoEx']),0);
@@ -171,7 +198,7 @@ function trCatNormaliza(x){
   const trad=(x.translations||[]).find(t=>String(t.language)===String(TR_WGER_IDIOMA));
   const nome=trad&&trad.name?String(trad.name).trim():'';
   if(!nome)return null;
-  const desc=trad&&trad.description?String(trad.description).replace(/<[^>]+>/g,' ').replace(/\s+/g,' ').trim():'';
+  const desc=trad&&trad.description?String(trad.description).replace(/<[^>]+>/g,' ').replace(/\s+/g,' ').trim().slice(0,600):'';
   const imgs=Array.isArray(x.images)?x.images:[];
   const principal=imgs.find(i=>i&&i.is_main)||imgs[0];
   return {
@@ -188,10 +215,12 @@ function trCatNormaliza(x){
 async function trCatBaixarTudo(btn){
   const lista=[];let url=TR_WGER_URL,paginas=0;
   while(url&&paginas<50){
-    const r=await fetch(url);
-    if(!r.ok)throw new Error('HTTP '+r.status);
-    const d=await r.json();
-    if(!d||!Array.isArray(d.results))throw new Error('formato inesperado');
+    let r;
+    try{r=await fetch(url)}catch(e){const err=new Error('rede');err.tipo='rede';throw err}
+    if(!r.ok){const err=new Error('HTTP '+r.status);err.tipo='http';err.status=r.status;throw err}
+    let d;
+    try{d=await r.json()}catch(e){const err=new Error('json');err.tipo='formato';throw err}
+    if(!d||!Array.isArray(d.results)){const err=new Error('formato');err.tipo='formato';throw err}
     d.results.forEach(x=>{const it=trCatNormaliza(x);if(it)lista.push(it)});
     url=d.next||null;paginas++;
     if(btn)btn.textContent='Baixando… '+lista.length;
@@ -213,14 +242,23 @@ function trCatBaixar(btn){
   if(btn){btn.disabled=true;btn.textContent='Baixando…'}
   trCatBaixarTudo(btn)
     .then(lista=>{
-      if(!lista.length)throw new Error('nenhum exercício em português');
+      if(!lista.length){const err=new Error('vazio');err.tipo='vazio';throw err}
       const cat={baixadoEm:Date.now(),lista:lista};
       window._trCatMem=cat;window._trCatChecado=true;
       return trIdbGravar(TR_CAT_CHAVE,cat)
         .catch(()=>say('Catálogo disponível só nesta sessão: o aparelho não permitiu guardá-lo'))
         .then(()=>{say('Catálogo pronto: '+lista.length+' exercícios em português');view()});
     })
-    .catch(()=>{say('Não foi possível baixar o catálogo. Verifique a conexão.');if(btn){btn.disabled=false;btn.textContent='Baixar catálogo'}});
+    .catch(e=>{
+      const t=e&&e.tipo;
+      const msg=t==='rede'?'Não foi possível acessar o wger. Verifique a conexão. Se a conexão estiver boa, o navegador pode estar bloqueando o acesso ao site (CORS).'
+        :t==='http'?'O wger respondeu com erro '+e.status+'. Tente mais tarde.'
+        :t==='formato'?'O wger respondeu em um formato inesperado. Avise o desenvolvedor.'
+        :t==='vazio'?'Nenhum exercício em português foi encontrado.'
+        :'Não foi possível baixar o catálogo.';
+      say(msg);
+      if(btn){btn.disabled=false;btn.textContent='Baixar catálogo'}
+    });
 }
 
 function trCatAdicionar(id){
@@ -231,6 +269,7 @@ function trCatAdicionar(id){
   if(lista.some(x=>String(x).toLowerCase()===e.name.toLowerCase())){say('Esse exercício já está na lista');return}
   lista.push(e.name);
   ls.set('treino_ex',JSON.stringify(lista));
+  trExInfoSalvar(e.name,{m:e.muscles||[],e:e.equipment||[]});
   trExDesmarcar(e.name);
   say('"'+e.name+'" adicionado a Meus exercícios');
   view();
@@ -261,7 +300,8 @@ function trCatAtualizar(){
   const filtrados=cat.lista.filter(e=>(!q||livNorm(e.name||'').includes(q))&&(!g||(e.muscles||[]).includes(g)));
   const mostrados=filtrados.slice(0,TR_CAT_LIMITE);
   const data=new Date(cat.baixadoEm).toLocaleDateString('pt-BR');
-  box.innerHTML='<p class="sub tr-meta">Catálogo com '+cat.lista.length+' exercícios, baixado em '+trE(data)+'. Fonte: wger (CC-BY-SA 4.0). <button type="button" class="chip tr-mini tr-txt-btn" data-tr="cat-baixar">Atualizar</button></p>'+
+  const velho=Date.now()-cat.baixadoEm>30*864e5;
+  box.innerHTML=(velho?'<p class="sub" role="status">O catálogo tem mais de 30 dias. Toque em Atualizar.</p>':'')+'<p class="sub tr-meta">Catálogo com '+cat.lista.length+' exercícios, baixado em '+trE(data)+'. Fonte: wger (CC-BY-SA 4.0). <button type="button" class="chip tr-mini tr-txt-btn" data-tr="cat-baixar">Atualizar</button></p>'+
     (mostrados.length?'<ul class="tr-lista tr-cat">'+mostrados.map(e=>trCatItemHtml(e,naLista.has(String(e.name||'').toLowerCase()))).join('')+'</ul>':'<p class="sub">Nenhum exercício encontrado com esses filtros.</p>')+
     (filtrados.length>TR_CAT_LIMITE?'<p class="sub">Mostrando '+TR_CAT_LIMITE+' de '+filtrados.length+'. Refine a busca.</p>':'');
   box.querySelectorAll('img').forEach(im=>im.addEventListener('error',()=>{im.hidden=true}));
@@ -359,8 +399,8 @@ function trFiltrarBiblioteca(q){
 }
 
 function trCsvTexto(h){
-  const linhas=[['data','treino','exercicio','serie','repeticoes','carga_kg']];
-  h.slice().sort(trOrdenar).forEach(s=>(s.series||[]).forEach((x,i)=>linhas.push([s.data||'',s.nome||'Treino',x.ex,i+1,x.reps,x.kg])));
+  const linhas=[['data','treino','exercicio','serie','repeticoes','carga_kg','rpe']];
+  h.slice().sort(trOrdenar).forEach(s=>(s.series||[]).forEach((x,i)=>linhas.push([s.data||'',s.nome||'Treino',x.ex,i+1,x.reps,x.kg,x.rpe==null?'':x.rpe])));
   return linhas.map(l=>l.map(c=>{const t=String(c==null?'':c);return /[";\r\n]/.test(t)?'"'+t.replace(/"/g,'""')+'"':t}).join(';')).join('\r\n');
 }
 
@@ -462,27 +502,142 @@ function trHojeHtml(ex,a,h){
   const reps=editando?editando.reps:(d.reps!=null&&d.reps!==''?d.reps:(ult?ult.reps:10));
   const kg=editando?trConv(editando.kg):(d.kg!=null&&d.kg!==''?d.kg:(ult?trConv(ult.kg):0));
   const exSel=editando?editando.ex:(d.ex||(ult?ult.ex:''));
+  const semCarga=!!d.semCarga;
   const unidadeLinha='<div class="tr-acoes tr-unidade"><button type="button" class="chip" data-tr="unidade">Usar '+(unit==='kg'?'lb':'kg')+'</button><span class="sub">Peso em '+unit+'. Os valores são guardados em kg.</span></div>';
   const formNome='<div class="tr-form"><label>Nome do treino<input id="trNome" value="'+trE(nome)+'" placeholder="Ex.: Peito e tríceps" autocomplete="off"></label><label>Data<input id="trData" type="date" value="'+trE(data)+'"></label></div>';
   const bloco=ex.length
-    ?'<div class="tr-form"><label>Exercício<select id="trEx">'+trOpcoesEx(ex,exSel)+'</select></label><label>Repetições<input id="trReps" type="number" inputmode="numeric" min="1" max="200" value="'+trE(reps)+'"></label><label>Peso ('+unit+')<input id="trKg" type="number" inputmode="decimal" min="0" step="0.5" value="'+trE(kg)+'" placeholder="0 = sem carga"></label></div>'+trChipsModeloHtml(ex)
+    ?'<div class="tr-form"><label>Exercício<select id="trEx">'+trOpcoesEx(ex,exSel)+'</select></label><label>Repetições<input id="trReps" type="number" inputmode="numeric" min="1" max="200" value="'+trE(reps)+'"></label><label id="trKgWrap"'+(semCarga?' hidden':'')+'>Peso ('+unit+')<input id="trKg" type="number" inputmode="decimal" min="0" step="0.5" value="'+trE(kg)+'" placeholder="0 = sem carga"></label><label>Esforço (RPE 1 a 10)<input id="trRpe" type="number" inputmode="decimal" min="1" max="10" step="0.5" value="'+trE(d.rpe||'')+'" placeholder="opcional"></label></div>'
+      +'<div class="tr-acoes"><label class="tr-check"><input type="checkbox" id="trSemCarga"'+(semCarga?' checked':'')+'> Exercício de peso corporal</label></div>'
+      +trChipsModeloHtml(ex)
     :'<div class="tr-vazio"><p class="sub">Cadastre seus exercícios para registrar séries.</p><button type="button" class="chip on" data-tr="seg" data-v="plano" data-foco="trNovoEx">Cadastrar exercício</button></div>';
   const acoes=!ex.length?'':(editando
     ?'<div class="tr-acoes"><button type="button" class="chip on" data-a="trsetsave">Salvar alteração</button><button type="button" class="chip" data-a="trsetcancel">Cancelar edição</button></div>'
     :'<div class="tr-acoes"><button type="button" class="chip on tr-so-desk" data-a="trset">Adicionar série</button>'+(a.series.length?'<button type="button" class="chip" data-a="trRepetir">Repetir última série</button>':'')+'</div>');
-  const series=a.series.map((x,i)=>'<li class="tr-set"><span class="tr-sx">'+trE(x.ex)+'</span><span class="tr-carga">'+trE(trSerieTxt(x))+'</span><button type="button" class="chip tr-mini" data-a="trsetedit" data-i="'+i+'" aria-label="Editar série de '+trE(x.ex)+'">Editar</button><button type="button" class="chip tr-mini" data-a="trsetdel" data-i="'+i+'" aria-label="Remover série de '+trE(x.ex)+'">×</button></li>').join('');
+  const series=a.series.map((x,i)=>'<li class="tr-set"><span class="tr-sx">'+trE(trNome(x.ex))+'</span><span class="tr-carga">'+trE(trSerieTxt(x))+'</span><button type="button" class="chip tr-mini" data-a="trsetedit" data-i="'+i+'" aria-label="Editar série de '+trE(trNome(x.ex))+'">Editar</button><button type="button" class="chip tr-mini" data-a="trsetdel" data-i="'+i+'" aria-label="Remover série de '+trE(trNome(x.ex))+'">×</button></li>').join('');
   const vol=trConv(trVolume(a.series));
   const estado=a.series.length?'Em andamento: '+a.series.length+' série(s) neste aparelho. Este treino ainda não foi salvo no histórico.':(S.trSalvoEm&&Date.now()-S.trSalvoEm<6e5?'Concluído: treino salvo no histórico.':'Nenhuma série registrada.');
+  const obs='<label class="tr-obs">Observações do treino (opcional)<textarea id="trObs" rows="2" placeholder="Ex.: senti o ombro no supino">'+trE(d.obs||'')+'</textarea></label>';
   const salvar=a.series.length?'<div class="tr-acoes tr-so-desk"><button type="button" class="chip on" data-a="trfim">Salvar treino</button></div>':'';
   const reab=!editando&&trReaberto()?'<div class="tr-acoes"><button type="button" class="chip" data-tr="restaurar">Descartar edição</button></div><p class="sub tr-estado">Este treino está em edição. O original continua no histórico até você salvar.</p>':'';
   const novo=trCartao('Treino de hoje',unidadeLinha+formNome+bloco+acoes+
     '<ol class="tr-sets" aria-label="Séries registradas">'+(series||'<li class="sub">Nenhuma série ainda.</li>')+'</ol>'+
     '<p class="sub tr-estado" role="status">'+trE(estado)+'</p>'+
-    '<div class="tr-resumo"><span><b>'+a.series.length+'</b> séries</span><span title="Soma de repetições × carga. Séries sem carga não entram no cálculo."><b>'+Math.round(vol)+'</b> '+unit+' (volume)</span></div>'+salvar+reab);
+    '<div class="tr-resumo"><span><b>'+a.series.length+'</b> séries</span><span title="Soma de repetições × carga. Séries sem carga não entram no cálculo."><b>'+Math.round(vol)+'</b> '+unit+' (volume)</span></div>'+
+    trDescansoHtml()+obs+salvar+reab);
   const barra=(!editando&&(ex.length||a.series.length))?'<div class="tr-barra-acao" role="group" aria-label="Ações do treino de hoje">'+(ex.length?'<button type="button" class="chip on" data-a="trset">Adicionar série</button>':'')+'<button type="button" class="chip on" data-a="trfim"'+(a.series.length?'':' disabled')+'>Salvar treino</button></div>':'';
-  return '<p class="sub tr-intro">Registre exercícios, repetições e peso. Seus dados ficam salvos no aparelho.</p><div class="tr-grid">'+novo+cardioHtml()+pesoHtml()+'</div>'+barra+trDetalhes('Guia de uso',guiaHtml());
+  return '<p class="sub tr-intro">Registre exercícios, repetições e peso. Seus dados ficam salvos no aparelho.</p>'+trConflitoHtml()+'<div class="tr-grid">'+novo+cardioHtml()+pesoHtml()+'</div>'+barra+trDetalhes('Guia de uso',guiaHtml());
 }
 
+// Conflito do treino em andamento: mostra a versão que perdeu a mesclagem
+function trConflitoHtml(){
+  let c=null;try{c=JSON.parse(ls.get('trc_conflito')||'null')}catch(_){}
+  if(!c||!Array.isArray(c.series)||!c.series.length)return '';
+  return '<section class="tr-card tr-conflito" role="status"><h2 class="tr-h">Treino em andamento em outro aparelho</h2><p class="sub">Outro aparelho tinha um treino em andamento com '+c.series.length+' série(s). O treino deste aparelho foi mantido. Você pode usar o outro ou descartá-lo.</p><div class="tr-acoes"><button type="button" class="chip on" data-tr="conflito-usar">Usar o outro treino</button><button type="button" class="chip" data-tr="conflito-juntar">Juntar as séries</button><button type="button" class="chip" data-tr="conflito-descartar">Descartar</button></div></section>';
+}
+
+function trConflitoUsar(){
+  let c=null;try{c=JSON.parse(ls.get('trc_conflito')||'null')}catch(_){}
+  if(!c)return;
+  const atualAgora=trAtual();
+  trSalvarAtual(c);
+  ls.set('trc_conflito',JSON.stringify(atualAgora));
+  view();say('Treino trocado. O anterior ficou disponível para trocar de novo');
+}
+
+function trConflitoDescartar(){ls.del('trc_conflito');view()}
+
+// Temporizador de descanso
+function trFmtTempo(s){const m=Math.floor(s/60),r=s%60;return m+':'+(r<10?'0':'')+r}
+function trDescansoPadrao(){return parseInt(ls.get('trc_descanso')||'90',10)||90}
+function trDescansoHtml(){
+  const run=window._trDescanso;
+  const txt=run?'Descanso: '+trFmtTempo(Math.max(0,Math.ceil((run.fim-Date.now())/1000))):'Descanso: '+trFmtTempo(trDescansoPadrao());
+  return '<div class="tr-descanso"><span id="trDescansoTxt" class="tr-descanso-txt">'+txt+'</span><div class="tr-acoes tr-descanso-acoes">'+
+    [60,90,120].map(v=>'<button type="button" class="chip tr-mini" data-tr="descanso-tempo" data-v="'+v+'" aria-label="Descanso de '+v+' segundos">'+v+' s</button>').join('')+
+    (run?'<button type="button" class="chip" data-tr="descanso-parar">Parar</button>':'')+'</div></div>';
+}
+function trDescansoIniciar(seg){
+  const s=seg||trDescansoPadrao();
+  window._trDescanso={fim:Date.now()+s*1000,total:s};
+  clearInterval(window._trDescansoT);
+  window._trDescansoT=setInterval(trDescansoTick,1000);
+  trDescansoTick();
+}
+function trDescansoTick(){
+  const r=window._trDescanso;
+  const el=document.getElementById('trDescansoTxt');
+  if(!r){if(el)el.textContent='Descanso: '+trFmtTempo(trDescansoPadrao());return}
+  const falta=Math.max(0,Math.ceil((r.fim-Date.now())/1000));
+  if(el)el.textContent=falta>0?'Descanso: '+trFmtTempo(falta):'Descanso terminado';
+  if(falta<=0){
+    clearInterval(window._trDescansoT);window._trDescanso=null;
+    if(typeof navigator!=='undefined'&&navigator&&typeof navigator.vibrate==='function')navigator.vibrate([200,100,200]);
+    say('Descanso terminado');
+  }
+}
+function trDescansoParar(){clearInterval(window._trDescansoT);window._trDescanso=null;view()}
+
+// Validação antes de registrar uma série (bloqueia a ação do notch.js quando inválida)
+function trValidaFormulario(e){
+  const bloqueia=(msg,foco)=>{if(foco&&typeof foco.focus==='function')foco.focus();say(msg);e.stopImmediatePropagation();e.preventDefault();return false};
+  const ex=document.getElementById('trEx');
+  if(!ex||!ex.value)return bloqueia('Escolha um exercício',ex);
+  const reps=document.getElementById('trReps');
+  const r=parseFloat(reps?reps.value:'');
+  if(!Number.isInteger(r)||r<1||r>200)return bloqueia('Repetições: use um número inteiro entre 1 e 200',reps);
+  const sc=document.getElementById('trSemCarga');
+  if(!(sc&&sc.checked)){
+    const kg=document.getElementById('trKg');
+    const k=parseFloat(kg?kg.value:'');
+    if(!isFinite(k)||k<0||k>1000)return bloqueia('Peso: use um valor entre 0 e 1000, ou marque Exercício de peso corporal',kg);
+  }
+  const rpe=document.getElementById('trRpe');
+  if(rpe&&rpe.value!==''){const p=parseFloat(rpe.value);if(!isFinite(p)||p<1||p>10)return bloqueia('Esforço: use um valor entre 1 e 10, ou deixe em branco',rpe)}
+  return true;
+}
+
+// Aplica o RPE informado à última série adicionada
+function trRpeAplicar(){
+  const v=ls.get('trc_rpe_pendente')||'';ls.del('trc_rpe_pendente');
+  if(!v)return;
+  const a=trAtual();if(!a.series.length)return;
+  const p=parseFloat(v);if(!isFinite(p))return;
+  a.series[a.series.length-1].rpe=p;
+  trSalvarAtual(a);
+}
+
+// Aplica as observações do treino ao registro recém-salvo
+function trObsAplicar(){
+  const o=ls.get('trc_obs_pendente')||'';ls.del('trc_obs_pendente');
+  if(!o.trim())return;
+  const h=trHist();if(!h.length)return;
+  h.sort((x,y)=>(y.id||0)-(x.id||0));
+  h[0].obs=o.trim().slice(0,500);
+  ls.set('treino_hist',JSON.stringify(h));
+}
+
+// Informações do exercício vindas do catálogo (músculo e equipamento), guardadas só neste aparelho
+function trExInfo(){try{return JSON.parse(ls.get('trc_ex_info')||'{}')||{}}catch(_){return {}}}
+function trExInfoSalvar(nome,info){const o=trExInfo();o[nome]=info;ls.set('trc_ex_info',JSON.stringify(o))}
+
+// Nome exibido: o nome salvo (já em português quando veio do catálogo)
+function trNome(n){return String(n==null?'':n)}
+
+// Anúncio para leitores de tela (região com role="status" fora da tela)
+function trAnuncia(txt){
+  let el=document.getElementById('trAnuncio');
+  if(!el){el=document.createElement('div');el.id='trAnuncio';el.className='tr-sr';el.setAttribute('role','status');document.body.appendChild(el)}
+  el.textContent=txt;
+}
+
+// Altura da barra de navegação medida em tempo de execução
+function trAjustaNav(){
+  try{
+    const nav=typeof document.querySelector==='function'?document.querySelector('.nav-baixo'):null;
+    const h=nav&&nav.offsetHeight?nav.offsetHeight:0;
+    if(h&&document.documentElement&&document.documentElement.style)document.documentElement.style.setProperty('--tr-nav-h',h+'px');
+  }catch(_){}
+}
 function trMetricaSelectHtml(lista,v){return lista.map(([k,l])=>'<option value="'+k+'"'+(k===v?' selected':'')+'>'+l+'</option>').join('')}
 
 function trEvolucaoHtml(ex,h){
@@ -509,7 +664,7 @@ function trProgressoHtml(sel,h,met,per){
   const det='<p class="sub" role="status" style="margin:0.5rem 0 0">Treino de '+trE(trDataBR(sd.data))+': '+sd.series.filter(x=>x.ex===sel).map(trSerieTxt).map(trE).join(', ')+'.</p>';
   const barras=sess.map((s,k)=>{const v=vals[k],txt=trMetricaTxt(v,met);return '<div role="listitem"><button type="button" class="tr-bar" data-a="trprogpt" data-i="'+k+'" aria-pressed="'+(k===si)+'" aria-label="Treino de '+trE(trDataBR(s.data))+': '+trE(txt)+'"><span class="tr-bv">'+trE(txt)+'</span><span class="tr-bb" style="height:'+Math.max(6,Math.round(v/max*100))+'%"></span><span class="tr-bd">'+trE(trDataBR(s.data).slice(0,5))+'</span></button></div>'}).join('');
   const tabela='<details class="dt" style="margin:0.5rem 0 0"><summary>Ver em tabela</summary><div class="tr-tabwrap"><table class="tr-tab"><thead><tr><th scope="col">Data</th><th scope="col">'+trE(nomeMet)+'</th></tr></thead><tbody>'+sess.map((s,k)=>'<tr><th scope="row">'+trE(trDataBR(s.data))+'</th><td>'+trE(trMetricaTxt(vals[k],met))+'</td></tr>').join('')+'</tbody></table></div></details>';
-  return '<div class="tr-bars" role="list" tabindex="0" aria-label="'+trE(nomeMet)+' por treino de '+trE(sel)+'">'+barras+'</div>'+det+tabela;
+  return '<div class="tr-grafico"><div class="tr-eixo" aria-hidden="true"><span>'+trE(trMetricaTxt(max,met))+'</span><span>'+trE(trMetricaTxt(max/2,met))+'</span><span>0</span></div><div class="tr-bars" role="list" tabindex="0" aria-label="'+trE(nomeMet)+' por treino de '+trE(sel)+'">'+barras+'</div></div>'+det+tabela;
 }
 
 function trFrequenciaHtml(h){
@@ -529,7 +684,7 @@ function trHistHtml(h){
   const q=livNorm(S.trHistBusca||'');
   const per=S.trHistPer||'todos';
   const reab=trReaberto();
-  const chave=[lim,q,per,trUnidade(),h.map(s=>s.id).join(','),(reab&&reab.id)||''].join('|');
+  const chave=[lim,q,per,trUnidade(),h.map(s=>s.id+':'+(s.obs||'').length).join(','),(reab&&reab.id)||''].join('|');
   if(trMemoHist.chave===chave)return trMemoHist.html;
   const corte=Date.now()-30*864e5;
   const rec=trRecordes(h);
@@ -540,7 +695,7 @@ function trHistHtml(h){
     const emEdicao=!!(reab&&String(reab.id)===String(s.id));
     return '<li class="tr-item"><div class="tr-item-corpo"><b>'+trE(s.nome||'Treino')+'</b> '+(emEdicao?'<span class="tr-pr">Em edição</span> ':'')+pr+
       '<div class="sub tr-meta">'+dt+' · '+(s.series||[]).length+' séries · '+Math.round(trConv(trVolume(s.series)))+' '+trUnidade()+' (volume)</div>'+
-      '<details class="dt"><summary>Ver séries</summary><ul class="sub tr-sublista">'+(s.series||[]).map(x=>'<li>'+trE(x.ex)+' · '+trE(trSerieTxt(x))+'</li>').join('')+'</ul></details></div>'+
+      (s.obs?'<p class="sub tr-meta">Obs.: '+trE(s.obs)+'</p>':'')+'<details class="dt"><summary>Ver séries</summary><ul class="sub tr-sublista">'+(s.series||[]).map(x=>'<li>'+trE(x.ex)+' · '+trE(trSerieTxt(x))+'</li>').join('')+'</ul></details></div>'+
       '<div class="tr-item-acoes"><button type="button" class="chip tr-mini tr-txt-btn" data-tr="repetir" data-id="'+trE(s.id)+'" aria-label="Repetir treino de '+dt+' em Hoje">Repetir</button>'+
       '<button type="button" class="chip tr-mini tr-txt-btn" data-tr="editar" data-id="'+trE(s.id)+'" aria-label="Editar treino de '+dt+'"'+(emEdicao?' disabled':'')+'>Editar</button>'+
       '<button type="button" class="chip tr-mini" data-a="trsessdel" data-i="'+i+'" aria-label="Apagar treino de '+dt+'">×</button></div></li>';
@@ -569,11 +724,16 @@ function trModelosHtml(ex){
 }
 
 function trPlanejamentoHtml(ex){
-  const grupos=Object.keys(TR_MUSC).map(g=>[g,TR_MUSC[g].filter(e=>ex.includes(e))]).filter(([,l])=>l.length);
-  const outros=ex.filter(e=>!TR_MUSC_ALL.includes(e));
-  if(outros.length)grupos.push(['Outros',outros]);
+  const info=trExInfo();
+  const porGrupo={};
+  ex.forEach(e=>{
+    const g=(info[e]&&info[e].m&&info[e].m[0])||Object.keys(TR_MUSC).find(k=>TR_MUSC[k].includes(e))||'Outros';
+    (porGrupo[g]=porGrupo[g]||[]).push(e);
+  });
+  const ordem=Object.keys(porGrupo).sort((a,b)=>a==='Outros'?1:b==='Outros'?-1:a.localeCompare(b,'pt-BR'));
+  const grupos=ordem.map(g=>[g,porGrupo[g]]);
   const lib=grupos.map(([g,l])=>'<h3 class="tr-grupo">'+trE(g)+'</h3><ul class="tr-lista tr-lib">'+l.map(e=>'<li data-nome="'+trE(e.toLowerCase())+'"><span>'+trE(e)+'</span><button type="button" class="chip tr-mini" data-a="trexdel" data-i="'+ex.indexOf(e)+'" aria-label="Remover '+trE(e)+'">×</button></li>').join('')+'</ul>').join('');
-  const biblioteca=trCartao('Meus exercícios','<div class="tr-form"><label>Novo exercício<input id="trNovoEx" placeholder="Ex.: Supino reto" autocomplete="off" value="'+trE(trRascunho().novoEx||'')+'"></label><label>Buscar na lista<input id="trBuscaEx" type="search" placeholder="Parte do nome" autocomplete="off"></label></div><div class="tr-acoes"><button type="button" class="chip" data-a="trexadd">Adicionar exercício</button></div>'+(lib||'<p class="sub">Nenhum exercício cadastrado ainda.</p>'));
+  const biblioteca=trCartao('Meus exercícios','<div class="tr-form"><label>Novo exercício<input id="trNovoEx" placeholder="Ex.: Supino reto" autocomplete="off" value="'+trE(trRascunho().novoEx||'')+'"></label><label>Buscar na lista<input id="trBuscaEx" type="search" placeholder="Parte do nome" autocomplete="off"></label></div><div class="tr-acoes"><button type="button" class="chip" data-a="trexadd">Adicionar exercício</button></div>'+trRenomearHtml(ex)+(lib||'<p class="sub">Nenhum exercício cadastrado ainda.</p>'));
   return '<p class="sub tr-intro">Cadastre exercícios, modelos de treino e metas. Esta seção muda menos que o treino do dia.</p><div class="tr-grid">'+biblioteca+trCatalogoHtml()+trModelosHtml(ex)+trSyncHtml()+'</div>'+trDetalhes('Metas por exercício',trMetasHtml())+trExemplosHtml();
 }
 
@@ -588,7 +748,28 @@ function trPlanoHtml(){return trCartao('Exemplo de plano semanal','<div class="t
 function trCasaHtml(){const lista=a=>'<ol class="tr-passos">'+a.map(x=>'<li>'+trE(x)+'</li>').join('')+'</ol>';
   return trCartao(trE(TR_CASA.titulo),'<p class="sub">'+trE(TR_CASA.nota)+'</p><details class="tr-det" open><summary><b>Treino A (corpo inteiro, terça)</b></summary>'+lista(TR_CASA.A)+'</details><details class="tr-det" open><summary><b>Treino B (corpo inteiro, quinta)</b></summary>'+lista(TR_CASA.B)+'</details><details class="tr-det"><summary><b>Cardio silencioso (substitui esteira e pular corda)</b></summary>'+lista(TR_CASA.cardio)+'</details>')}
 
-function trMetasHtml(){const m=trMetas();return trCartao('Séries, repetições e carga','<p class="sub" style="margin:0 0 0.5rem">Valores usados na lista de exercícios do Meu dia. Deixe em branco para usar o padrão (3 séries, 6 a 12 repetições).</p><div class="tr-tabwrap"><table class="tr-tab"><thead><tr><th scope="col">Exercício</th><th scope="col">Séries</th><th scope="col">Repetições</th><th scope="col">Carga (kg)</th></tr></thead><tbody>'+TR_MUSC_ALL.map((ex,i)=>{const v=m[ex]||{};return '<tr><th scope="row">'+trE(ex)+'</th><td data-label="Séries"><input id="mtS'+i+'" type="number" inputmode="numeric" min="1" max="10" value="'+trE(v.s||'')+'" placeholder="3" aria-label="Séries de '+trE(ex)+'"></td><td data-label="Repetições"><input id="mtR'+i+'" value="'+trE(v.r||'')+'" placeholder="6 a 12" aria-label="Repetições de '+trE(ex)+'"></td><td data-label="Carga (kg)"><input id="mtK'+i+'" type="number" inputmode="decimal" min="0" step="0.5" value="'+trE(v.kg||'')+'" placeholder="0" aria-label="Carga de '+trE(ex)+'"></td></tr>'}).join('')+'</tbody></table></div><div class="tr-acoes"><button type="button" class="chip" data-a="metasSalvar">Salvar metas</button></div>')}
+function trMetasLista(){const ex=trEx();return [...TR_MUSC_ALL,...ex.filter(e=>!TR_MUSC_ALL.includes(e))].filter((e,i,arr)=>arr.indexOf(e)===i)}
+
+function trMetasHtml(){
+  const m=trMetas();const lista=trMetasLista();
+  return trCartao('Séries, repetições e carga','<p class="sub" style="margin:0 0 0.5rem">Valores usados na lista de exercícios do Treino de hoje. Deixe em branco para usar o padrão (3 séries, 6 a 12 repetições).</p><div class="tr-tabwrap"><table class="tr-tab"><thead><tr><th scope="col">Exercício</th><th scope="col">Séries</th><th scope="col">Repetições</th><th scope="col">Carga (kg)</th></tr></thead><tbody>'+lista.map((ex,i)=>{const v=m[ex]||{};return '<tr><th scope="row">'+trE(ex)+'</th><td data-label="Séries"><input id="mtS'+i+'" type="number" inputmode="numeric" min="1" max="10" value="'+trE(v.s||'')+'" placeholder="3" aria-label="Séries de '+trE(ex)+'"></td><td data-label="Repetições"><input id="mtR'+i+'" value="'+trE(v.r||'')+'" placeholder="6 a 12" aria-label="Repetições de '+trE(ex)+'"></td><td data-label="Carga (kg)"><input id="mtK'+i+'" type="number" inputmode="decimal" min="0" step="0.5" value="'+trE(v.kg||'')+'" placeholder="0" aria-label="Carga de '+trE(ex)+'"></td></tr>'}).join('')+'</tbody></table></div><div class="tr-acoes"><button type="button" class="chip" data-tr="metas-salvar">Salvar metas</button></div>');
+}
+
+function trMetasSalvar(){
+  const lista=trMetasLista();const m={};
+  lista.forEach((ex,i)=>{
+    const s=parseInt((document.getElementById('mtS'+i)||{}).value,10);
+    const r=((document.getElementById('mtR'+i)||{}).value||'').trim();
+    const k=parseFloat((document.getElementById('mtK'+i)||{}).value);
+    const o={};
+    if(isFinite(s)&&s>0)o.s=Math.min(10,s);
+    if(r)o.r=r.slice(0,20);
+    if(isFinite(k)&&k>0)o.kg=k;
+    if(Object.keys(o).length)m[ex]=o;
+  });
+  ls.set('treino_metas',JSON.stringify(m));
+  say('Metas salvas');view();
+}
 
 function trSyncHtml(){
   const on=msOn();const u=trUltimaSync();
@@ -599,20 +780,22 @@ function trSyncHtml(){
       :'Para sincronizar, ative o backup OneDrive em Ajustes. Os treinos continuam salvos neste aparelho.')+
     (trSyncEmAndamento?' Sincronizando…':(u?' Última sincronização às '+hm(u)+'.':(on?' Ainda não sincronizado.':'')))+
     (S.trSyncErr?' Falha na última sincronização. Tente novamente.':'')+'</p>'+aviso+
-    '<div class="tr-acoes" style="margin:0"><button type="button" class="chip" data-a="trsync"'+(on?'':' disabled')+'>Sincronizar treinos</button>'+(on?'':'<button type="button" class="chip" data-a="irAjustes">Abrir Ajustes</button>')+'</div>');
+    '<div class="tr-acoes" style="margin:0"><button type="button" class="chip" data-a="trsync"'+(on?'':' disabled')+'>Sincronizar treinos</button><button type="button" class="chip" data-tr="sync-diagnostico"'+(on?'':' disabled')+'>Testar conexão</button>'+(on?'':'<button type="button" class="chip" data-a="irAjustes">Abrir Ajustes</button>')+'</div>');
 }
 
 function treinoView(){
   trAplicarTema();
-  setTimeout(trPosRender,0);
+  setTimeout(()=>{trPosRender();trAjustaNav()},0);
   if(S.trSeg==='plano')setTimeout(trCatCarregar,0);
   const ex=trEx(),a=trAtual(),h=trHist(),seg=S.trSeg||'hoje';
-  let corpo;
-  if(seg==='evolucao')corpo=trEvolucaoHtml(ex,h);
-  else if(seg==='historico')corpo=trHistHtml(h);
-  else if(seg==='plano')corpo=trPlanejamentoHtml(ex);
-  else corpo=trHojeHtml(ex,a,h);
-  return '<h1 class="ttl">Treinos</h1>'+trStatusHtml()+trBannerAtualizacao()+trSegmentosHtml(seg)+'<div class="tr-secao tr-secao-'+seg+'">'+corpo+'</div>';
+  return '<h1 class="ttl">Treinos</h1>'+trStatusHtml()+trBannerAtualizacao()+trSegmentosHtml(seg)+'<div class="tr-secao tr-secao-'+seg+'">'+trCorpoSecao(ex,a,h,seg)+'</div>';
+}
+
+function trCorpoSecao(ex,a,h,seg){
+  if(seg==='evolucao')return trEvolucaoHtml(ex,h);
+  if(seg==='historico')return trHistHtml(h);
+  if(seg==='plano')return trPlanejamentoHtml(ex);
+  return trHojeHtml(ex,a,h);
 }
 
 function trPosRender(){
@@ -693,6 +876,7 @@ async function trSyncNuvem(auto){
       // arquivo existente sem eTag: não há como proteger a gravação, então tenta de novo
       if(r.ok&&!etag)continue;
       const rem=(r.ok&&r.j&&typeof r.j==='object')?r.j:{};
+      const aLocal0=trAtual();
       const m=trMesclar({hist:trHist(),ex:trEx(),cardio:cardioLista(),del:trDelLista(),exDel:trExDelLista(),peso:pesoLista(),metas:trMetas(),atual:trAtual(),modelos:trModelos()},rem);
       ls.set('treino_hist',JSON.stringify(m.hist));ls.set('treino_ex',JSON.stringify(m.ex));ls.set('treino_cardio',JSON.stringify(m.cardio));
       ls.set('treino_del',JSON.stringify(m.del));ls.set('treino_ex_del',JSON.stringify(m.exDel));ls.set('peso',JSON.stringify(m.peso));
@@ -703,6 +887,10 @@ async function trSyncNuvem(auto){
       const w=await trGraph(ARQ+':/content',{method:'PUT',body:JSON.stringify({hist:m.hist,ex:m.ex,cardio:m.cardio,del:m.del,exDel:m.exDel,peso:m.peso,metas:m.metas,atual:m.atual,modelos:m.modelos}),headers:cab});
       if(w.status===412)continue; // outro aparelho gravou no meio: relê e mescla de novo
       if(!w.ok){if(!auto)say('Ative o backup OneDrive em Ajustes para sincronizar os treinos');return}
+      if(rem.atual&&Array.isArray(rem.atual.series)&&rem.atual.series.length&&Array.isArray(aLocal0.series)&&aLocal0.series.length&&JSON.stringify(rem.atual.series)!==JSON.stringify(aLocal0.series)){
+        const venceu=JSON.stringify(m.atual.series||[])===JSON.stringify(aLocal0.series);
+        ls.set('trc_conflito',JSON.stringify(venceu?rem.atual:aLocal0));
+      }
       concluiu=true;
     }
     if(!concluiu){S.trSyncErr=true;if(!auto)say('Outro aparelho alterou os treinos ao mesmo tempo. Toque em Sincronizar de novo.');return}
@@ -788,6 +976,103 @@ function trMonitorarAtualizacao(){
   navigator.serviceWorker.addEventListener('controllerchange',()=>{if(window._trAtualizando)location.reload()});
 }
 
+/* ---------- ações padronizadas: exclusões, juntar, renomear, diagnóstico ---------- */
+
+function trExcluirSessao(i){
+  const h=trHist();const alvo=h[i];if(!alvo)return;
+  h.splice(i,1);
+  ls.set('treino_hist',JSON.stringify(h));
+  trDelMarcar(alvo.id);
+  const r=trReaberto();if(r&&String(r.id)===String(alvo.id))ls.del('treino_reaberto');
+}
+
+function trExcluirExercicio(i){
+  const lista=trEx();const nome=lista[i];if(nome==null)return;
+  lista.splice(i,1);
+  ls.set('treino_ex',JSON.stringify(lista));
+  trExDelMarcar(nome);
+  trExInfoRemover(nome);
+}
+
+function trExcluirSerie(i){
+  const a=trAtual();if(!a.series||!a.series[i])return;
+  a.series.splice(i,1);
+  S.trEdit=null;
+  trSalvarAtual(a);
+}
+
+function trExInfoRemover(nome){const o=trExInfo();if(o[nome]){delete o[nome];ls.set('trc_ex_info',JSON.stringify(o))}}
+
+// Atualiza só o corpo da seção, sem refazer a aba inteira
+function trAtualizaTela(){
+  const sec=typeof document.querySelector==='function'?document.querySelector('.tr-secao'):null;
+  if(!sec){view();return}
+  const ex=trEx(),a=trAtual(),h=trHist(),seg=S.trSeg||'hoje';
+  sec.innerHTML=trCorpoSecao(ex,a,h,seg);
+  setTimeout(()=>{trPosRender();trAjustaNav();if(seg==='plano')trCatCarregar()},0);
+}
+
+function trConflitoJuntar(){
+  let c=null;try{c=JSON.parse(ls.get('trc_conflito')||'null')}catch(_){}
+  if(!c||!Array.isArray(c.series))return;
+  const a=trAtual();
+  a.series=(Array.isArray(a.series)?a.series:[]).concat(c.series);
+  trSalvarAtual(a);
+  ls.del('trc_conflito');
+  trAtualizaTela();say('Séries juntadas ao treino de hoje');
+}
+
+function trRenomearHtml(ex){
+  if(!ex.length)return '';
+  return '<details class="dt tr-det-bloco"><summary>Renomear exercício</summary><div class="tr-form" style="margin-top:0.5rem"><label>Exercício<select id="trRenSel">'+ex.map(e=>'<option value="'+trE(e)+'">'+trE(e)+'</option>').join('')+'</select></label><label>Novo nome<input id="trRenNovo" maxlength="60" placeholder="Nome em português" autocomplete="off"></label></div><div class="tr-acoes"><button type="button" class="chip" data-tr="renomear">Renomear</button></div><p class="sub">Troca o nome em todos os treinos, metas e modelos.</p></details>';
+}
+
+function trRenomear(){
+  const sel=document.getElementById('trRenSel'),inp=document.getElementById('trRenNovo');
+  const antigo=sel?sel.value:'',novo=((inp&&inp.value)||'').trim().slice(0,60);
+  if(!antigo){say('Escolha o exercício');return}
+  if(!novo){say('Digite o novo nome');return}
+  if(novo===antigo){say('O nome é o mesmo');return}
+  if(trEx().some(x=>String(x).toLowerCase()===novo.toLowerCase())){say('Já existe um exercício com esse nome');return}
+  const snap=trSnap();
+  trRenomearExercicio(antigo,novo);
+  trMostrarDesfazer('Exercício renomeado para "'+novo+'".',snap);
+  trAtualizaTela();
+}
+
+function trRenomearExercicio(antigo,novo){
+  const sub=v=>v===antigo?novo:v;
+  ls.set('treino_ex',JSON.stringify(trEx().map(sub)));
+  const h=trHist().map(x=>Object.assign({},x,{series:(x.series||[]).map(y=>Object.assign({},y,{ex:sub(y.ex)}))}));
+  ls.set('treino_hist',JSON.stringify(h));
+  const a=trAtual();
+  if(Array.isArray(a.series)&&a.series.length){a.series=a.series.map(y=>Object.assign({},y,{ex:sub(y.ex)}));trSalvarAtual(a)}
+  const m=trMetas();
+  if(Object.prototype.hasOwnProperty.call(m,antigo)){m[novo]=m[antigo];delete m[antigo];ls.set('treino_metas',JSON.stringify(m))}
+  const mods=trModelos().map(x=>Object.assign({},x,{exs:(x.exs||[]).map(sub)}));
+  ls.set('treino_modelos',JSON.stringify(mods));
+  const info=trExInfo();
+  if(info[antigo]){info[novo]=info[antigo];delete info[antigo];ls.set('trc_ex_info',JSON.stringify(info))}
+  trMemoHist={chave:'',html:''};
+  trMemoRec={chave:'',mapa:{}};
+}
+
+// Diagnóstico de conexão: consulta só o arquivo de treinos, sem gravar nada
+async function trSyncDiagnostico(btn){
+  if(!msOn()){say('Ative o backup OneDrive em Ajustes primeiro');return}
+  if(btn)btn.disabled=true;
+  try{
+    if(!await msEnsure()){say('Não foi possível confirmar a conta Microsoft. Entre de novo em Ajustes.');return}
+    const r=await trGraph('/me/drive/special/approot:/treinos.json');
+    if(r.ok)say('Conexão com o OneDrive OK. Arquivo de treinos encontrado.');
+    else if(r.status===404)say('Conexão com o OneDrive OK. Ainda não há arquivo de treinos; ele será criado na primeira sincronização.');
+    else if(r.status===401||r.status===403)say('Sem permissão no OneDrive (código '+r.status+'). Entre de novo na conta Microsoft.');
+    else if(r.status===0)say('Sem conexão com o OneDrive. Verifique a internet.');
+    else say('O OneDrive respondeu com erro '+r.status+'. Tente mais tarde.');
+  }catch(e){say('Falha no diagnóstico: '+(e&&e.message?e.message:'erro desconhecido'))}
+  finally{if(btn)btn.disabled=false}
+}
+
 /* ---------- eventos ---------- */
 
 window.addEventListener('click',trCapturar,true);
@@ -808,6 +1093,14 @@ document.addEventListener('click',e=>{
   if(t==='modelo-usar'){trModeloUsar(b.dataset.id);return}
   if(t==='modelo-salvar'){trModeloSalvar();return}
   if(t==='modelo-del'){trModeloExcluir(b.dataset.id,b);return}
+  if(t==='conflito-usar'){trConflitoUsar();return}
+  if(t==='conflito-descartar'){trConflitoDescartar();return}
+  if(t==='descanso-tempo'){trDescansoIniciar(parseInt(b.dataset.v,10));view();return}
+  if(t==='descanso-parar'){trDescansoParar();return}
+  if(t==='metas-salvar'){trMetasSalvar();return}
+  if(t==='conflito-juntar'){trConflitoJuntar();return}
+  if(t==='renomear'){trRenomear();return}
+  if(t==='sync-diagnostico'){trSyncDiagnostico(b);return}
   if(t==='cat-baixar'){trCatBaixar(b);return}
   if(t==='cat-add'){trCatAdicionar(b.dataset.v);return}
 });
@@ -816,6 +1109,7 @@ document.addEventListener('change',e=>{
   const t=e.target;if(!t||!t.id)return;
   if(t.id==='trProgMet'){S.trProgMet=t.value;S.trProgPt=null;window._trFocar={id:t.id,ate:Date.now()+2000};view();return}
   if(t.id==='trProgPer'){S.trProgPer=t.value;S.trProgPt=null;window._trFocar={id:t.id,ate:Date.now()+2000};view();return}
+  if(t.id==='trSemCarga'){trRascunhoSalvar('semCarga',t.checked);const k=document.getElementById('trKgWrap');if(k)k.hidden=t.checked;return}
   if(t.id==='trCatGrupo'){S.trCat=Object.assign({},S.trCat,{g:t.value});trCatAtualizar();return}
   if(t.id==='trEx'){trRascunhoSalvar('ex',t.value);return}
   if(t.id==='trData'){trRascunhoSalvar('data',t.value);return}
@@ -823,7 +1117,7 @@ document.addEventListener('change',e=>{
 
 document.addEventListener('input',e=>{
   const t=e.target;if(!t||!t.id)return;
-  const mapa={trNome:'nome',trReps:'reps',trKg:'kg',trNovoEx:'novoEx',trModNome:'modNome'};
+  const mapa={trNome:'nome',trReps:'reps',trKg:'kg',trNovoEx:'novoEx',trModNome:'modNome',trRpe:'rpe',trObs:'obs'};
   if(mapa[t.id]!==undefined){trRascunhoSalvar(mapa[t.id],t.value);return}
   if(t.id==='trBuscaEx')trFiltrarBiblioteca(t.value);
   if(t.id==='trCatBusca'){S.trCat=Object.assign({},S.trCat,{q:t.value});trCatAtualizar()}
