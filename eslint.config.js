@@ -14,7 +14,8 @@ export default [
     },
     rules: {
       'no-undef': 'off',
-      'no-unused-vars': 'warn',
+      // declarações de nível superior são globais (usadas por outros arquivos): só verifica variáveis locais
+      'no-unused-vars': ['warn', {vars: 'local'}],
       'no-empty': 'warn',
       'no-useless-escape': 'warn',
       'no-cond-assign': 'warn',

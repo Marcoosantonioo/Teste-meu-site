@@ -25,8 +25,8 @@ function extrai(nome) {
 }
 
 const nomes = ['feriadoChave','parseT','tempoParaSeg','segParaTempo','conforto','confortoRotulo',
-  'boletoLer','pascoa','feriadosSP','gbQuery','htmlTexto','livNorm','tpUv','bussola','chuvaJanela'];
-const api = vm.runInNewContext(nomes.map(extrai).join('\n') + '\n({' + nomes.join(',') + '})');
+  'boletoLer','pascoa','feriadosSP','gbQuery','htmlTexto','livNorm','tpUv','bussola','chuvaJanela','diarioMesclar'];
+const api = vm.runInNewContext(nomes.map(extrai).join('\n') + '\n({' + nomes.join(',') + '})', {DIARIO_CONFIG_LOCAL: ['pinHash','pinSalt','lastBackup']});
 
 let ok = 0; const falhas = [];
 function teste(nome, fn) {
@@ -143,6 +143,29 @@ teste('setOpen atualiza aria-expanded e data-open', () => {
   const s = extrai('setOpen');
   assert.match(s, /aria-expanded/);
   assert.match(s, /dataset\.open='false'/);
+});
+
+
+teste('diarioMesclar: a data de alteração mais recente vence', () => {
+  const r = api.diarioMesclar({registros:[{id:'x',updatedAt:'2026-03-01T00:00:00Z',history:[]}],lixeira:[],config:{}},
+                              {registros:[{id:'x',updatedAt:'2026-02-01T00:00:00Z',history:[{},{},{}]}],lixeira:[],config:{}});
+  assert.equal(r.registros.length, 1);
+  assert.equal(r.registros[0].updatedAt, '2026-03-01T00:00:00Z');
+});
+teste('diarioMesclar: sem data, vale o histórico mais longo', () => {
+  const r = api.diarioMesclar({registros:[{id:'y',history:[{}]}],lixeira:[],config:{}},
+                              {registros:[{id:'y',history:[{},{}]}],lixeira:[],config:{}});
+  assert.equal(r.registros[0].history.length, 2);
+});
+teste('diarioMesclar: une lançamentos diferentes e ordena por data e hora', () => {
+  const r = api.diarioMesclar({registros:[{id:'b',date:'2026-01-02',time:'10:00'}],lixeira:[],config:{}},
+                              {registros:[{id:'a',date:'2026-01-01',time:'09:00'}],lixeira:[],config:{}});
+  assert.equal(JSON.stringify(r.registros.map(x => x.id)), JSON.stringify(['a','b']));
+});
+teste('diarioMesclar: o PIN local não é trazido pela nuvem', () => {
+  const r = api.diarioMesclar({registros:[],lixeira:[],config:{}},
+                              {registros:[],lixeira:[],config:{pinHash:'OUTRO'}});
+  assert.equal(r.config.pinHash, undefined);
 });
 
 console.log(`${ok} passaram, ${falhas.length} falharam`);

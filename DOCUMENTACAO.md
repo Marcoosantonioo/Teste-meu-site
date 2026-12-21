@@ -21,7 +21,7 @@
 - Playlists por humor dependem da permissão de playlists e podem ser desligadas em Ajustes.
 
 ## Chaves que não entram no backup
-- Tokens da Microsoft e do Spotify, chaves do Last.fm e da IQAir, identificador do aparelho.
+- Tokens da Microsoft e do Spotify, chaves do Last.fm e da IQAir, identificador do aparelho, configuração do diário (PIN).
 
 ## Como publicar
 1. Ajustar os arquivos em `js/` (`notch.js`, `dados.js`) e em `estilo/notch.css`.
@@ -50,13 +50,17 @@
 - **Exportar:** gera um arquivo JSON com todos os dados do painel, ou apenas uma parte (por grupo). O checksum usa SHA-256.
 - **Importar:** une os dados ao que já existe no aparelho e nada é apagado. Se o checksum não bater, o painel pergunta antes de importar.
 - **Limite de tamanho:** arquivos acima de 2 MB são recusados.
+- **Rádio:** o backup guarda as configurações (ordem, coleções, exclusões, favoritos). O histórico de escuta e buscas fica de fora.
+- **Escuta entre aparelhos:** opcional, nos Ajustes. Desligada, nada é enviado ao OneDrive.
+- **Diário:** PIN com PBKDF2 e bloqueio após 5 tentativas (espera crescente). O contador é local ao aparelho. Senhas do backup e da sincronização com 10 caracteres.
+- **Diário:** entra no backup (lançamentos e lixeira). A troca da senha de sincronização recifra o arquivo da nuvem.
 - **Senha:** o backup pode ser protegido por senha (PBKDF2 com SHA-256 e 200 mil iterações).
 - **Limite do checksum:** o checksum detecta corrupção acidental. Como não há chave secreta, quem altera o arquivo consegue recalculá-lo. Não é uma assinatura.
 
 ## Desenvolvimento
 
 - **Histórico de versões:** `CHANGELOG.md`.
-- **Scripts de JavaScript:** `js/notch.js` (principal), `js/radio.js`, `js/treino.js`, `js/dados.js` e `js/sw-registro.js` (registro do service worker, carregado por último).
+- **Scripts de JavaScript:** `js/dados.js`, `js/radio-logica.js` (lógica do rádio, sem interface), `js/radio.js` (contrato em RADIO_DEPENDE_DE) e `js/treino.js`; depois as declarações de função em `js/notch-funcoes-*.js` (só declaram funções); depois `js/notch.js` (inicialização e eventos); por último `js/sw-registro.js`. A ordem importa: as funções precisam estar carregadas antes do código de `notch.js` que as chama.
 - **Testes:** `npm test` (suíte completa, requer jsdom e postcss); `npm run test:funcoes` (funções puras); `npm run test:correcoes` e `npm run test:tarefas` (regressões das versões 229 a 231).
 - **Build:** `npm run build` confere as referências e gera `dist/`.
 
