@@ -80,7 +80,7 @@ function trMetaTxt(ex){const m=trMetas()[ex]||{};const s=m.s||3,r=m.r||'6 a 12';
 
 function trSnap(){const o={};TR_CHAVES.forEach(k=>{o[k]=ls.get(k)});return o}
 
-function trMudou(snap){return TR_CHAVES.some(k=>ls.get(k)!==snap[k])}
+
 
 function trRestaurarSnap(snap){TR_CHAVES.forEach(k=>{const v=snap[k];if(v==null)ls.del(k);else ls.set(k,v)})}
 
