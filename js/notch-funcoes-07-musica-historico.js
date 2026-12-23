@@ -12,7 +12,7 @@ function notes(){const v=$('#view');if(!v)return;v.querySelectorAll('.note').for
  if(S.tab==='music'&&S.tok){v.insertAdjacentHTML('beforeend',musicExtra());v.insertAdjacentHTML('beforeend',topBoxHtml()+savedBoxHtml());v.insertAdjacentHTML('beforeend',lyricsBox());v.insertAdjacentHTML('beforeend',histHtml());spHistLoad();}
  if(S.tab==='cal')v.insertAdjacentHTML('afterbegin',nextEvHtml());
  if(S.tab==='tasks')v.insertAdjacentHTML('afterbegin',overdueHtml()+tplHtml()+tagsHtml());
- if(S.tab==='set'){onenoteAjusteDom();plannerAjusteDom();leitAjusteDom();autoAjusteDom();ntfyAjusteDom();dispAjusteDom();escutaAjusteDom()}
+ if(S.tab==='set'){onenoteAjusteDom();plannerAjusteDom();leitAjusteDom();autoAjusteDom();ntfyAjusteDom();dispAjusteDom();escutaAjusteDom();radioAjusteDom()}
  if(grupoFerr()){utilExtraDom();lixeiraDom()}
  if(S.tab==='kanban')plannerSecaoDom();
  listenAuto();

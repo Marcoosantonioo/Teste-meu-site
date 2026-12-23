@@ -2219,3 +2219,11 @@ document.addEventListener('keydown',e=>{const t=e.target;if(!t||t.getAttribute('
  const abas=[...t.parentElement.querySelectorAll('[role="tab"]')];const i=abas.indexOf(t);let j=null;
  if(e.key==='ArrowRight')j=(i+1)%abas.length;else if(e.key==='ArrowLeft')j=(i-1+abas.length)%abas.length;else if(e.key==='Home')j=0;else if(e.key==='End')j=abas.length-1;
  if(j===null)return;e.preventDefault();abas[j].focus();abas[j].click()});
+
+/* Rádio: atalho em Ajustes e filtros da tela inicial */
+function radioAjusteDom(){const v=document.getElementById('view');if(!v||v.querySelector('#radioCfgBox'))return;const box=document.createElement('div');box.id='radioCfgBox';box.style.marginTop='0.75rem';
+ box.innerHTML='<p class="sub" style="margin:0 0 0.4rem">Configurações do rádio: estatísticas, backup, sincronização e verificação de emissoras.</p><button type="button" class="chip" data-a="abrirRadioCfg">Abrir configurações do rádio</button>';v.appendChild(box)}
+document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-a]');if(!b)return;const a=b.dataset.a;
+ if(a==='abrirRadioCfg'){RADIO.s.abrirCfg=true;S.tab='radio';view();return}
+ if(a==='radFiltroTodas'||a==='radFiltroFavs'||a==='radFiltroOuvidas'){RADIO.s.radSec=a==='radFiltroTodas'?'todas':a==='radFiltroFavs'?'favs':'ouvidas';view();const f=document.querySelector('[data-a="'+a+'"]');if(f)f.focus();return}
+});
