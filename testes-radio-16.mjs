@@ -1,5 +1,6 @@
 import {JSDOM,VirtualConsole} from 'jsdom';
 import fs from 'fs';
+const radiosFontes=()=>fs.readdirSync('js').filter(f=>/^radio(?!-logica\.js$).*\.js$/.test(f)).sort().map(f=>fs.readFileSync('js/'+f,'utf8')).join('\n');
 const sl=ms=>new Promise(r=>setTimeout(r,ms));
 let ok=0,falhas=[];const t=(c,m)=>{if(c)ok++;else falhas.push(m);console.log((c?'OK   ':'FALHA')+' '+m)};
 const html=fs.readFileSync('notch-panel.html','utf8').replace(/<script src="([^"]+)"><\/script>/g,(m,src)=>'<script>'+fs.readFileSync(src,'utf8')+'</script>');
@@ -10,7 +11,7 @@ const w=dom.window,d=w.document;await sl(300);
 w.eval("RADIO.s.list=[{n:'Um',u:'https://e1.fm/s'},{n:'Dois',u:'https://e2.fm/s'},{n:'Três',u:'https://e3.fm/s'}];RADIO.s.cur=0;S.tab='radio';view()");await sl(120);
 // 5) temporizador: atalhos de 15, 30 e 60 minutos
 const ctx=d.getElementById('view').innerHTML+d.body.innerHTML;
-t(ctx.includes('data-ctx="sono15"')&&ctx.includes('data-ctx="sono30"')&&ctx.includes('data-ctx="sono60"'),'menu do temporizador oferece 15, 30 e 60 minutos');
+t(ctx.includes('data-ctx="sonoPick"')&&!ctx.includes('data-ctx="sono15"'),'menu do temporizador oferece Definir temporizador (atalhos retirados)');
 w.eval("radioAct&&0");
 w.eval("radSonoArmar(Date.now()+30*60000)");
 t(w.eval('typeof radSonoArmar')==='function','função de armar o temporizador existe');
@@ -45,7 +46,7 @@ w.eval("S.tab='radio';view()");await sl(120);
 const semRot=[...d.querySelectorAll('#view input,#view select,#view textarea')].filter(el=>!el.getAttribute('aria-label')&&!(el.id&&d.querySelector('label[for="'+el.id+'"]'))&&!el.closest('label'));
 t(semRot.length===0,'todo campo da aba Rádio tem nome acessível ('+semRot.length+' sem nome)');
 // 16) dois "Entendi" com nomes diferentes
-const src=fs.readFileSync('js/radio.js','utf8');
+const src=radiosFontes();
 t(src.includes("Entendi: fechar esta dica")&&src.includes("Entendi: fechar dica do teclado"),'os dois "Entendi" têm nomes diferentes');
 // 11 e 12) tokens de fonte e cor no CSS
 const css=fs.readFileSync('estilo/radio.css','utf8');

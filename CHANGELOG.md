@@ -1,5 +1,55 @@
 # Changelog
 
+## painel-v246
+- Menu "…" da emissora enxugado. Saem: Tocar uma aleatória (já existe o botão Surpreenda), Dormir em 15, 30 e 60 min (o diálogo Definir temporizador cobre todos os minutos), Mover para o início e Mover para o fim das favoritas (cima e baixo cobrem qualquer posição), Tocando agora (tela cheia) e Ajustar volume (já existem na pílula e no cartão Ouça agora).
+- Os itens que ficam aparecem só quando se aplicam: Tocar agora (se a emissora não está tocando), Mover para cima e para baixo (se for favorita), Remover do histórico (se estiver no histórico), Estender e Cancelar temporizador (com temporizador ativo), Trocar qualidade (com endereço alternativo), Enviar para outro aparelho (com AirPlay disponível no navegador).
+- Manipuladores e textos dos itens retirados foram removidos do código.
+- Testes: os três testes de temporizador da suíte agora escolhem o tempo pelo diálogo Definir temporizador. testes-radio-home.mjs verifica o menu nos dois estados (16 verificações).
+- Decisão a confirmar: Mover para o início e Mover para o fim saíram do menu, por enxugamento. Se quiser de volta, basta reinserir os dois botões e seus manipuladores.
+
+## painel-v245
+- Limpeza de código obsoleto do rádio, depois da tela inicial em grade única (v244):
+  - Arrasto dos carrosséis (destaques) e reordenação de favoritas por arrasto: removidos. Só agiam sobre contêineres que não existem mais.
+  - Geração do carrossel de destaques e da seção de favoritas na tela inicial: removida. Antes eram criados e depois apagados pelo filtro.
+  - Ordenação das "mais ouvidas" por nome em radTodasHtml: removida (a comparação com o histórico nunca batia).
+  - Setas de carrossel (criação e clique): removidas.
+  - Ajustes de seção que dependiam dos contêineres removidos (ordem de seções, destaque da emissora atual no carrossel, renomear o cabeçalho de sugestões): removidos.
+  - CSS: 54 regras inteiras e 87 seletores obsoletos de regras mistas removidos (destaques, carrossel, favoritas da tela inicial, setas, arrasto e classes sem uso no radio.css). Comentários preservados.
+  - Variável não usada e fallback sem efeito: removidos.
+- Favoritas vazias: a mensagem que existia na seção removida voltou, agora no filtro Favoritas.
+- Testes: testes-radio-home.mjs ganhou a verificação da mensagem de favoritas vazias (12 verificações). testes-radio-ajustes.mjs passou a verificar que nenhuma regra desliga o toque num cartão.
+- Pendente, sem prova suficiente para remover: classes np-state (notch.css) e tr-x (treino.css), que não aparecem em JavaScript; a análise por substring não distingue uso real. Precisam de revisão visual.
+- Pendente: o restante de variáveis não usadas nos módulos da música e do painel (avisos do lint), fora do rádio.
+
+## painel-v244
+- Rádio (item 1): nomes de "recentes" unificados. Emissoras: Ouvidas recentemente. Faixas: Faixas recentes. Buscas: Buscas recentes. "Histórico e buscas recentes" virou Histórico de buscas.
+- Rádio (item 2): a tela inicial tem uma grade única, Todas as estações, com três filtros: Todas, Favoritas e Ouvidas recentemente. Os carrosséis de destaques e de favoritas saíram da tela inicial, então cada emissora aparece uma vez na grade. A seção Parecidas com… continua e pode repetir emissoras da grade.
+- Correção: Ouvidas recentemente comparava o histórico (que guarda endereços) com nomes. Por isso mostrava as primeiras emissoras da lista, e não as ouvidas. Agora compara com endereços.
+- Rádio (item 3, parcial): Ajustes ganhou o atalho "Abrir configurações do rádio", que abre o bloco de configurações já expandido. O conteúdo continua na aba Rádio.
+- Rádio (item 4): "Mover para o fim das favoritas" no menu de cada favorita. Não foram incluídos botões ▲▼, por pedido.
+- Rádio (item 6): cartões e menus separados em radio-menus.js (314 linhas). radio-grade.js caiu de 812 para 476 linhas. radio-secoes.js (80 linhas) tem as seções da tela.
+- Rádio (item 7, parcial): os ajustes pós-render passam por um único ponto de entrada (radPosRender). A ordem interna de montagem não foi reescrita.
+- Correção: o título original "Estações favoritas" voltou a valer no cabeçalho do filtro de favoritas.
+- Correção de registro: na v243, o item "4" do changelog era a exportação, que era o item 6 da lista. Os nomes de recentes (item 4 da lista) só foram aplicados agora.
+- Não aplicados: item 8 (1.322 !important no CSS) e item 9 (testes em dispositivos). Ambos exigem navegador ou aparelho.
+- Testes: testes-radio-home.mjs (11 verificações). testes-radio-cliques.mjs e testes-radio-ajustes.mjs foram reescritos para o fluxo com filtros.
+
+## painel-v243
+- Rádio (item 2): cada cartão e botão "Mais opções" diz também a seção onde está (por exemplo, "Dois · Suas favoritas"), para que os nomes não se repitam.
+- Rádio (item 4): botão "Exportar (.m3u)" no cabeçalho de Suas favoritas, além do que já havia na seção.
+- Rádio (item 5): as três seções de configuração (estatísticas, conexão e dados) ficam num único bloco recolhível, "Configurações do rádio", fechado por padrão. Mover para Ajustes ainda depende de reescrever a montagem dessas seções.
+- Rádio (item 7): a ordem das seções da tela inicial (Ouça agora, Suas favoritas, Todas as estações) passou a ser verificada por teste, depois de tocar uma emissora e de redesenhar a aba. A montagem em si não foi refatorada.
+- Rádio (item 8): radio.js dividido por grupo, sem mudar o código que executa: radio-config.js (backup, sincronização, importação, logotipos e estatísticas), radio-player.js (reprodução, falhas, temporizador e reconexão) e radio-grade.js (cartões, carrosséis e ações de lista). Os três carregam antes de radio.js. O conjunto de 128 funções foi conferido.
+- Rádio (item 10): conferido que só a regra de arrasto desliga o toque num cartão. As demais regras de pointer-events:none são decorativas (degradê, etiquetas, lupa, fundo). Coberto por teste.
+- Não aplicados: item 3 (cada emissora aparecer uma só vez na tela inicial) muda o desenho da tela e depende de uma escolha sua entre remover os carrosséis ou transformá-los em filtros; item 9 (1.322 !important) exige reescrever o CSS com a tela real aberta.
+- Testes: testes-radio-ajustes.mjs (15 verificações). Os testes de contrato e de texto passaram a ler todos os radio*.js.
+
+## painel-v242
+- Rádio: os botões das seções Ouvidas recentemente e Suas favoritas não respondiam ao toque. O arrasto horizontal desses carrosséis marcava o contêiner como arrastando já no primeiro toque, e a classe ficava presa porque era removida do elemento errado. Nesse estado, os cartões ficavam sem resposta até a aba ser redesenhada.
+- Agora a classe só é adicionada quando o dedo se move mais de 5 px, e é removida do contêiner correto ao soltar.
+- Testes: testes-radio-cliques.mjs (8 verificações). Contra a versão anterior, três delas falham.
+- Limite: o jsdom não faz teste de área de toque. A causa do bloqueio no navegador (pointer-events:none durante o toque) foi deduzida do CSS e do código, e precisa de confirmação em celular e desktop.
+
 ## painel-v241
 - Rádio: temporizador com atalhos de 15, 30 e 60 minutos no menu (antes só havia "Definir temporizador…"). Os três testes de temporizador da suíte passam.
 - Rádio: exportar as favoritas como arquivo .m3u, pelo botão da lista de favoritas.

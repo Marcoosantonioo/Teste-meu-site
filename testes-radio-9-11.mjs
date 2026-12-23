@@ -2,10 +2,11 @@ import {JSDOM,VirtualConsole} from 'jsdom';
 import * as espree from 'espree';
 import {analyze} from 'eslint-scope';
 import fs from 'fs';
+const radiosFontes=()=>fs.readdirSync('js').filter(f=>/^radio(?!-logica\.js$).*\.js$/.test(f)).sort().map(f=>fs.readFileSync('js/'+f,'utf8')).join('\n');
 const sl=ms=>new Promise(r=>setTimeout(r,ms));
 let ok=0,falhas=[];const t=(c,m)=>{if(c)ok++;else falhas.push(m);console.log((c?'OK   ':'FALHA')+' '+m)};
 // 1) lógica pura: radio-logica.js
-const logica=fs.readFileSync('js/radio-logica.js','utf8'), radio=fs.readFileSync('js/radio.js','utf8');
+const logica=fs.readFileSync('js/radio-logica.js','utf8'), radio=radiosFontes();
 t(/function radHM\(/.test(logica)&&/function radMesclaLista\(/.test(logica),'radHM e radMesclaLista estão em radio-logica.js');
 t(!/function radHM\(|function radMesclaLista\(/.test(radio),'radio.js não declara essas funções de novo');
 const html=fs.readFileSync('notch-panel.html','utf8').replace(/<script src="([^"]+)"><\/script>/g,(m,src)=>'<script>'+fs.readFileSync(src,'utf8')+'</script>');
