@@ -289,7 +289,7 @@ html .notch[data-tab="radio"] .sub,html .notch[data-tab="radio"] .dt summary,htm
    setas de carrossel, chevron nos títulos e pílula de player flutuante
    =================================================================== */
 /* 2 · Padrão claro (fundo, vidro e texto); a escolha em Ajustes continua valendo por cima */
-#notch[data-tab="radio"]{--rad-vidro:rgba(255,255,255,.72);--rad-vidro-forte:rgba(255,255,255,.9);--rad-vidro-borda:rgba(0,0,0,.08);--rad-texto:var(--rad-ink)}#notch[data-tab="radio"] #view .rad-todas:not(.lista) .rad-card{background:linear-gradient(180deg,var(--rc,var(--rad-c-555)) 0%,var(--rc,var(--rad-c-555)) 58%,rgba(0,0,0,.42) 100%)!important;border:0!important;color:var(--rad-branco)!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important;justify-content:flex-end;align-items:flex-start;text-align:left;padding:12px!important;overflow:hidden}#notch[data-tab="radio"] #view .rad-todas:not(.lista) .rad-card .rad-logo{color:rgba(255,255,255,.85)!important;font-size:2.2rem;font-weight:800;letter-spacing:-.02em;width:100%;text-align:left;align-self:flex-start;flex:1 1 auto}#notch[data-tab="radio"] #view .rad-todas:not(.lista) .rad-card :is(b,span,p){color:var(--rad-branco)!important;text-align:left}#notch[data-tab="radio"] #view .rad-todas:not(.lista) .rad-card b{font-size:1.25rem;font-weight:800;letter-spacing:-.01em;line-height:1.15;text-shadow:0 1px 6px rgba(0,0,0,.25)}#notch[data-tab="radio"] #view .rad-todas:not(.lista) .rad-card .sub{color:rgba(255,255,255,.88)!important;font-size:.9rem}
+#notch[data-tab="radio"]{--rad-vidro:rgba(255,255,255,.72);--rad-vidro-forte:rgba(255,255,255,.9);--rad-vidro-borda:rgba(0,0,0,.08);--rad-texto:var(--rad-ink)}#notch[data-tab="radio"] #view .rad-todas:not(.lista) .rad-card{background:linear-gradient(180deg,var(--rc,var(--rad-c-555)) 0%,var(--rc,var(--rad-c-555)) 58%,rgba(0,0,0,.42) 100%)!important;border:0!important;color:var(--rad-branco)!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important;justify-content:flex-end;align-items:flex-start;text-align:left;overflow:hidden}#notch[data-tab="radio"] #view .rad-todas:not(.lista) .rad-card .rad-logo{color:rgba(255,255,255,.85)!important;font-weight:800;letter-spacing:-.02em;width:100%;text-align:left;align-self:flex-start;flex:1 1 auto}#notch[data-tab="radio"] #view .rad-todas:not(.lista) .rad-card :is(b,span,p){color:var(--rad-branco)!important;text-align:left}#notch[data-tab="radio"] #view .rad-todas:not(.lista) .rad-card b{font-weight:800;letter-spacing:-.01em;line-height:1.15;text-shadow:0 1px 6px rgba(0,0,0,.25)}#notch[data-tab="radio"] #view .rad-todas:not(.lista) .rad-card .sub{color:rgba(255,255,255,.88)!important;font-size:.9rem}
 /* 4 · Chevron nos títulos de seção (o título leva à seção completa) */
 #notch[data-tab="radio"] #view .rad-sec-tit::after{content:" ›";font-weight:500;opacity:.6}
 /* 2 · Cartões de gênero coloridos, em faixa horizontal (lugar das abas de gênero) */
@@ -311,7 +311,7 @@ html .notch[data-tab="radio"] .sub,html .notch[data-tab="radio"] .dt summary,htm
 
 /* Itens 6–7: botão "…" em cada emissora e rodapé da aba Rádio */
 #notch[data-tab="radio"] #view .rad-item{position:relative;min-width:0}
-#notch[data-tab="radio"] #view .rad-mais{position:absolute;top:8px;right:8px;z-index:4;border:0;border-radius:50%;background:rgba(255,255,255,.92);color:var(--rad-ink);display:inline-flex;align-items:center;justify-content:center;box-shadow:0 2px 8px rgba(0,0,0,.2);cursor:pointer}
+#notch[data-tab="radio"] #view .rad-mais{position:absolute;top:8px;right:8px;z-index:4;display:inline-flex;align-items:center;justify-content:center;cursor:pointer}
 #notch[data-tab="radio"] #view .rad-todas.lista .rad-item{display:block}
 #notch[data-tab="radio"] #view .rad-todas.lista .rad-mais{top:50%;transform:translateY(-50%);right:4px;background:transparent;box-shadow:none;color:var(--rad-texto)}
 #notch[data-tab="radio"] #view .rad-rodape{margin:24px 0 8px;padding-top:12px;border-top:1px solid var(--rad-vidro-borda)}
@@ -897,7 +897,7 @@ html .notch[data-tab="radio"] .sub,html .notch[data-tab="radio"] .dt summary,htm
 /* Emissoras parecidas */
 #notch[data-tab="radio"] #view .rad-parecidas{margin:0 0 12px}
 #notch[data-tab="radio"] #view .rad-parecidas-lista{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}
-@media (max-width:640px){#notch[data-tab="radio"] #view .rad-parecidas{order:0.5!important}}
+@media (max-width:640px){#notch[data-tab="radio"] #view .rad-parecidas{}}
 /* Filtros de país e idioma: chip ativo em destaque */
 #notch[data-tab="radio"] #view .rad-filtro-pi .chip.on{background:var(--rad-c-1d1d1f)!important;color:var(--rad-c-ffffff)!important;border-color:var(--rad-c-1d1d1f)!important}
 /* Temporizador: opção de diminuir o volume */
@@ -1097,3 +1097,13 @@ html .notch[data-tab="radio"] .sub,html .notch[data-tab="radio"] .dt summary,htm
 .rad-dialogo .chip:focus-visible{outline:3px solid var(--rad-c-5b8cff);outline-offset:2px}
 .rad-filtros{display:flex;flex-wrap:wrap;gap:0.5rem;margin:0.5rem 0}
 .rad-filtros .chip[aria-pressed="true"]{outline:2px solid currentColor;outline-offset:2px;font-weight:700}
+/* Atalhos no topo da tela inicial (favoritas e ouvidas recentemente) */
+#notch[data-tab="radio"] #view .rad-atalhos-l{display:flex;flex-wrap:wrap;gap:0.5rem;margin:0.5rem 0 1rem}
+#notch[data-tab="radio"] #view .rad-atalhos .chip{max-width:100%;white-space:normal;text-align:left}
+/* Espaço para a barra do player não cobrir o último bloco */
+#notch[data-tab="radio"] #view .rad-menu{padding-bottom:7rem}
+/* Foco visível em todos os botões da aba Rádio */
+#notch[data-tab="radio"] #view button:focus-visible{outline:3px solid currentColor;outline-offset:2px}
+/* Chips de Parecidas: nome longo com reticências (o nome completo fica no título do chip) */
+#notch[data-tab="radio"] #view .rad-parecidas-lista .chip{max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;display:inline-block;vertical-align:top}
+
