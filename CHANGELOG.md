@@ -1,5 +1,103 @@
 # Changelog
 
+## painel-v257
+Diário, item 7: aviso de edição feita em outro aparelho.
+- Cada lançamento guarda o identificador do aparelho que o alterou pela última vez (campo dispositivo). O identificador é criado uma vez por aparelho e fica no armazenamento local (diario_dispositivo_v1).
+- Na sincronização, quando uma edição mais nova de outro aparelho substitui a versão local, o painel avisa quantos lançamentos foram atualizados por outro aparelho.
+- Registros antigos, sem identificador, não geram aviso. A importação de arquivo não gera esse aviso, porque já mostra o resumo.
+- A montagem do backup do painel usa a mesclagem sem aviso, porque não é sincronização.
+- Testes: testes-aparelho.mjs (11 verificações). testes-funcoes.mjs passa a carregar dispositivoLocal (21 de 21).
+- Limitação: o identificador é por armazenamento local. Limpar os dados do navegador gera um novo identificador, e a próxima edição deste aparelho será tratada como de outro aparelho pelos outros.
+
+## painel-v256
+Diário, itens restantes da análise:
+- Item 3: o diálogo de confirmação não usa mais confirm() nativo. Sem suporte a <dialog> modal, o diálogo próprio abre sem modal.
+- Item 4: PIN novo de 6 a 8 números (antes, 4 a 8). PINs antigos de 4 dígitos continuam desbloqueando.
+- Item 5: a regra de mesclagem por updatedAt está numa função única (js/mescla-registros.js), usada pela importação do diário e pela sincronização do painel. A sincronização mantém o critério anterior (somente id válido).
+- Item 8: indicador de status enquanto o backup cifrado é criptografado ou descriptografado. Limpa em caso de falha.
+- Item 9: campos de data, hora, duração e local ficam ligados à mensagem de erro (aria-describedby e aria-invalid), e são desligados quando o erro some.
+- Item 10: depois da importação, o foco vai para o resumo.
+- Item 11 (verificado): a exportação CSV contém só os registros ativos, de propósito. A lixeira não entra, porque é o relatório dos registros.
+- Testes: testes-funcoes.mjs passa a carregar mescla-registros.js (21 de 21). testes-diario.mjs e testes-diario-backup.mjs incluem o novo arquivo na página montada.
+
+Não aplicados nesta versão:
+- Item 6 (dividir o diario.js em módulos): refatoração grande, fica para uma rodada própria.
+- Item 7 (aviso de edição feita em outro aparelho na sincronização): exige identificar o aparelho de origem em cada lançamento, uma decisão de formato de dados.
+- Item 12 (testes no navegador): não é possível neste ambiente.
+
+## painel-v255
+- Diário (item 1): ao abrir a página, os itens da lixeira com mais de 30 dias são apagados do armazenamento (antes só eram escondidos). O usuário é avisado quantos foram apagados.
+- Diário (item 2): importação recusa arquivos acima de 2 MB, com mensagem. Cada lançamento é validado (id, data, hora e histórico em formato de lista de alterações). Lançamentos inválidos são contados como ignorados, sem derrubar a tela. Itens da lixeira importados passam pela mesma validação.
+- Testes: testes-diario-backup.mjs (21 verificações).
+## painel-v254
+- Diário (item 1): o backup comum e o cifrado passam a incluir a lixeira. O formato novo (diario-backup-v2) guarda lançamentos e lixeira. A importação aceita o formato novo e os arquivos antigos (lista de lançamentos). A lixeira é mesclada sem duplicar o que já existe.
+- Diário (item 3): o backup comum não marca a data do último backup. O lembrete de backup cifrado continua valendo só para o arquivo cifrado. A exportação comum mostra a mensagem "sem cifragem".
+- Testes: testes-diario-backup.mjs (13 verificações), incluindo ida e volta cifrada numa página nova, simulando um aparelho novo.
+- Pendente: nenhum item da análise do diário.
+## painel-v253
+- Diário (item 2): a importação mescla por data de alteração (updatedAt), como a sincronização. Um backup com edição mais recente atualiza o lançamento. Uma versão mais antiga não sobrescreve a atual. Antes, edições do backup eram ignoradas.
+- Diário (item 4): a importação mostra um resumo com quantos lançamentos foram adicionados, atualizados e ignorados (incluindo entradas sem data ou hora).
+- Diário (item 5): o backup geral avisa quando o diário está no arquivo sem cifragem, e indica o backup cifrado como alternativa.
+- Correção: o resumo da importação era apagado pelo temporizador de mensagens anteriores. O temporizador agora é cancelado antes de escrever o resumo.
+- Testes: testes-diario-backup.mjs (7 verificações).
+- Pendente do diário (itens 1, 3 e outros da análise): a lixeira ainda não entra no backup do diário, e o backup comum continua em claro (com aviso).
+## painel-v252
+- Rádio (item 1, parcial): a ordem final da seção do rádio passou a ser definida num único ponto, radOrdemFinal, chamada no fim de radPagina. Reatribui os filhos só quando a ordem está errada, e é idempotente.
+- Ainda não feito: as funções anteriores (radOrdemPagina, radOrdenaHome, radSimplificaHome, radAvisaOuvidas, radAgrupaConfig, radFimMontar) continuam inserindo elementos em posições intermediárias. Eliminar essas inserções exige montar as seções dentro de radioView, em sequência. Isso fica para a próxima rodada.
+- Item 11 (segunda chamada de radPagina no laço da #view): continua adiado, porque depende do item 1.
+- Testes: testes-radio-v251.mjs ganhou 6 verificações de ordem final (20 no total).
+
+## painel-v251
+Status dos 12 pontos de melhoria de layout e funcionalidade (aba Rádio):
+- 1 (montagem na ordem final em radioView): NÃO aplicado. Refatoração grande; é o próximo passo.
+- 2 (!important no CSS): NÃO aplicado. Precisa de comparação visual antes e depois (v250 removeu só 9 declarações mortas).
+- 3 (grade de 139 emissoras): APLICADO. A grade mostra 24 por vez, com "Mostrar mais (n)".
+- 4 (Parecidas repete a grade): PARCIAL. Parecidas não repete mais as favoritas nem as 8 ouvidas recentes. Continua repetindo emissoras que estão na grade, por ser a sugestão de gênero.
+- 5 (gêneros com nomes pouco claros): PARCIAL. O chip mostra os subgêneros no tooltip (title). Não há segunda linha visível.
+- 6 (configurações dentro da aba): NÃO aplicado. Mover para Ajustes exige reescrever a montagem; é uma decisão de produto.
+- 7 (teste em dispositivo real): NÃO é possível daqui. Precisa de iPad, celular e leitor de tela.
+- 8 (ouvidas com emissoras removidas): APLICADO. Aviso na seção Ouvidas, com botão "Limpar do histórico" que remove só as entradas que não existem mais.
+- 9 (possíveis duplicatas): APLICADO como informação. Aparece no bloco de configurações para revisão. Nada é removido.
+- 10 (Mover para início/fim no menu): NÃO aplicado. Decisão de produto (foi removido de propósito na v246).
+- 11 (montagem disparada duas vezes): NÃO aplicado. Remover a segunda chamada muda o contrato do laço da #view e exige verificação no navegador.
+- 12 (verificação de integridade da entrega): APLICADO. MANIFESTO.json com SHA-256 de cada arquivo (scripts/gerar-manifesto.mjs), além das checagens de referências do build.
+- Testes: testes-radio-v251.mjs (14 verificações). Contrato de dependências com 41 nomes.
+
+## painel-v250
+- CSS da aba Rádio (item 2, parcial): removidas 9 declarações mortas. Eram propriedades que um seletor idêntico, no mesmo contexto, redefinia depois com importância igual ou maior. O resultado da cascata não muda.
+- !important: 1.233 para 1.231. A maioria é necessária para vencer regras de outros arquivos (notch.css, treino.css) e não pode sair sem verificação visual.
+- Pendente do item 2: reduzir os !important de fato exige (a) mapear quais sobrepõem notch.css e (b) uma comparação visual antes/depois em largura de iPad e celular. Não é verificável só com jsdom.
+- Nenhuma mudança de comportamento. Todos os testes do rádio, da música, do diário e a suíte do projeto (333/8, sem falha nova) continuam iguais.
+
+## painel-v249
+- Rádio (item 1, parcial): a montagem da aba Rádio passou a ter um único ponto de entrada, radPagina, em radio-secoes.js. Ela roda ao final de cada renderização (view) e também no laço da #view (notch.js), que agora a chama por último.
+- Removido o observador próprio do rádio (radio.js). Antes eram dois observadores e uma chamada solta (radFimMontar) no laço.
+- Etapas de radPagina: ordem das seções, acabamento, pós-render (rótulos, filtros, atalhos, configurações), status do cartão Ouça agora, rodapé. Cada etapa é idempotente.
+- Correções encontradas no caminho: radAcabamentoDom recebe a #view (sem ele lançava exceção e interrompia a montagem); o status do cartão Ouça agora não era atualizado depois da renderização.
+- Pendente do item 1: as seções ainda são reordenadas depois de montadas (radOrdemPagina, radOrdenaHome, radSimplificaHome). O passo final é montar as seções já na ordem em radioView, sem mover nós.
+- Testes: testes-radio-home.mjs ganhou verificações da montagem única (27 no total).
+- Observação: o laço da #view ainda roda radPagina nas mutações, e isso é idempotente. Não há loop.
+
+## painel-v248
+- Rádio (item 5): os blocos de gênero já são coloridos na versão atual (radCorDe). Nenhuma mudança. A captura que motivou a lista é de uma versão anterior.
+- Rádio (item 6): a faixa de gêneros mostra 6 gêneros e o botão "Ver todos os gêneros (n)", com aria-expanded. O gênero selecionado fica visível mesmo quando está fora dos 6 primeiros.
+- Rádio (item 7): o chip "Todas" da faixa de gêneros virou "Todos os gêneros", para não repetir o botão Todas da navegação. O chip "Favoritas" saiu da faixa, porque a navegação já tem o botão.
+- Rádio (item 10): as sugestões de Parecidas não repetem emissoras com o mesmo endereço ou o mesmo nome (sem acento e sem maiúsculas). A lista do usuário não é alterada. Nomes diferentes com endereços diferentes são mantidos.
+- Rádio (item 11): gêneros com subtítulo (Lo-fi · beats, Lo-fi · foco) são agrupados pelo gênero base. Efeito colateral: "Brasil · …" também passa a ser um só gênero, "Brasil".
+- Rádio (item 12): chips de Parecidas com nome longo mostram reticências, e o nome completo aparece no título do chip.
+- Funções novas em radio-logica.js: radGeneroBase e radUnicos. Contrato de dependências atualizado (40 nomes).
+- Testes: testes-radio-pendentes.mjs (18 verificações).
+- Não aplicado: nenhum item pendente da lista. A captura de blocos grandes de gênero não corresponde ao código atual.
+
+## painel-v247
+- Rádio: ao abrir a aba, a grade "Todas as estações" aparece logo abaixo de "Ouça agora", antes de Parecidas e dos gêneros.
+- Rádio: atalhos de "Suas favoritas" e "Ouvidas recentemente" no topo, quando houver favoritas ou histórico. São botões com o nome da emissora, que tocam ao toque. Não repetem os cartões da grade.
+- Rádio: foco visível em todos os botões da aba (contorno de 3 px com a cor do texto).
+- Rádio: espaço inferior para a barra do player não cobrir o último bloco.
+- Rádio: a reordenação do topo é idempotente pelo estado do DOM. Não entra em loop com o observador.
+- Testes: testes-radio-home.mjs ganhou verificações de ordem, de atalhos, de tocar pelo atalho e de CSS (23 verificações).
+- Pendentes da lista de sugestões: itens 5, 6, 7, 10, 11 e 12. O item 4 não se aplica ao projeto atual.
+
 ## painel-v246
 - Menu "…" da emissora enxugado. Saem: Tocar uma aleatória (já existe o botão Surpreenda), Dormir em 15, 30 e 60 min (o diálogo Definir temporizador cobre todos os minutos), Mover para o início e Mover para o fim das favoritas (cima e baixo cobrem qualquer posição), Tocando agora (tela cheia) e Ajustar volume (já existem na pílula e no cartão Ouça agora).
 - Os itens que ficam aparecem só quando se aplicam: Tocar agora (se a emissora não está tocando), Mover para cima e para baixo (se for favorita), Remover do histórico (se estiver no histórico), Estender e Cancelar temporizador (com temporizador ativo), Trocar qualidade (com endereço alternativo), Enviar para outro aparelho (com AirPlay disponível no navegador).

@@ -5,7 +5,7 @@ import fs from 'node:fs';
 import vm from 'node:vm';
 import assert from 'node:assert/strict';
 
-const arqs = process.argv.slice(2).length ? process.argv.slice(2) : fs.readdirSync('js').filter(n => /^notch.*\.js$/.test(n)).map(n => 'js/' + n);
+const arqs = process.argv.slice(2).length ? process.argv.slice(2) : fs.readdirSync('js').filter(n => /^notch.*\.js$/.test(n) || n === 'mescla-registros.js').map(n => 'js/' + n);
 const src = arqs.map(a => readFileSync(a, 'utf8')).join('\n');
 
 // Copia o texto de uma função de nível superior contando chaves e pulando strings.
@@ -25,7 +25,7 @@ function extrai(nome) {
 }
 
 const nomes = ['feriadoChave','parseT','tempoParaSeg','segParaTempo','conforto','confortoRotulo',
-  'boletoLer','pascoa','feriadosSP','gbQuery','htmlTexto','livNorm','tpUv','bussola','chuvaJanela','diarioMesclar'];
+  'boletoLer','pascoa','feriadosSP','gbQuery','htmlTexto','livNorm','tpUv','bussola','chuvaJanela','diarioMesclar','mesclaRegistros','valido','dispositivoLocal'];
 const api = vm.runInNewContext(nomes.map(extrai).join('\n') + '\n({' + nomes.join(',') + '})', {DIARIO_CONFIG_LOCAL: ['pinHash','pinSalt','lastBackup']});
 
 let ok = 0; const falhas = [];

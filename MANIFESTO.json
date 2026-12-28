@@ -1,0 +1,234 @@
+{
+  "versao": "painel-v257",
+  "total": 57,
+  "arquivos": [
+    {
+      "arquivo": "CHANGELOG.md",
+      "sha256": "c2a725c8b1f7c7464d772e197b6e03265f1e41809932ebc57801f1d74e1464bb"
+    },
+    {
+      "arquivo": "DOCUMENTACAO.md",
+      "sha256": "d403dda8ed9ce958c2766c4d37d4f4eb147f597e4dcfc24ac69733b49e367bcb"
+    },
+    {
+      "arquivo": "diario.html",
+      "sha256": "eb476d5bc23144adcd81608a29e0f64116187e50ed4eef26066ab37eff2b8924"
+    },
+    {
+      "arquivo": "eslint.config.js",
+      "sha256": "74d475fd6e31438e8ce3a3a30d8fce4a555c9ecbfaecae4508dc627e1927f847"
+    },
+    {
+      "arquivo": "estilo/diario.css",
+      "sha256": "c026e3d84adb196c200789548ea4af986c072e460de8bfdc2d200e70d0b0aef9"
+    },
+    {
+      "arquivo": "estilo/notch.css",
+      "sha256": "4a9a229eda43ba1c613f297aa30f411377b176c1bcabafc6dcbb0fe25754b62d"
+    },
+    {
+      "arquivo": "estilo/radio.css",
+      "sha256": "2b21400aad8a6caf3fd17215184fb21bf8a5a8ab28959af5632c0689a1ce1aea"
+    },
+    {
+      "arquivo": "estilo/treino.css",
+      "sha256": "1feb93351d678d0294c712f8fc438f7ecaf49dc06f66719234bd3b36a9334a38"
+    },
+    {
+      "arquivo": "icon-192.png",
+      "sha256": "1b02e1fe690c6023a95a97711c8d2b1c4f9ded2e7b219408c462a6faae48fed8"
+    },
+    {
+      "arquivo": "icon-512.png",
+      "sha256": "cd1cd5e6ad3e2f5d2048aa299a800f3e49dbcb8bcea031ee3f1c6d6a9915a158"
+    },
+    {
+      "arquivo": "js/dados.js",
+      "sha256": "a5d9fae57fd901b4e48a92a4b45df0ceba80c668f975f85d6de43809ba66cc4e"
+    },
+    {
+      "arquivo": "js/diario.js",
+      "sha256": "d7ed1ff2f9074906929a84ed78f94f56e9e97414435d1de331ee580cd503b5b3"
+    },
+    {
+      "arquivo": "js/mescla-registros.js",
+      "sha256": "8e6e87f9bef2cd04f7131fcb886728c134c7e854b2835c8487a8639d1a3c23ba"
+    },
+    {
+      "arquivo": "js/notch-funcoes-01-inicio.js",
+      "sha256": "3d9db69678af375c0a09dc19843fb1d55c2a6ec68d390c2378ed28c0edbf5ceb"
+    },
+    {
+      "arquivo": "js/notch-funcoes-02-radio-buscar.js",
+      "sha256": "a53450823e37038bb9a162e0fb776b2febb19dfa4d093bf6264acc5766bde0c8"
+    },
+    {
+      "arquivo": "js/notch-funcoes-03-epub-com.js",
+      "sha256": "b3395e6d84095b5785191ebc8f945117b2f25d76693e023fad32e163f80ab121"
+    },
+    {
+      "arquivo": "js/notch-funcoes-04-kanban-cartoes.js",
+      "sha256": "b4eb2e64807e7d7ee6d40d8ce74342c3beb93216bdc10215e3d0c62b4caee9c9"
+    },
+    {
+      "arquivo": "js/notch-funcoes-05-agrupamento-utilidades.js",
+      "sha256": "44d4039a8a9b804c621d6ebf1e25f5fc4bc1ee9e86e2f1930d74f42ce2cf6a4b"
+    },
+    {
+      "arquivo": "js/notch-funcoes-06-casa-listas.js",
+      "sha256": "30bf03db83179b9bd40cf3acb3575e848eeec185fce2077fa186c2bbf7ac50d2"
+    },
+    {
+      "arquivo": "js/notch-funcoes-07-musica-historico.js",
+      "sha256": "b38c5f5145a3a6e2ea715c92c816f5edfda70b9d8e11899ca93d68bef3e3add1"
+    },
+    {
+      "arquivo": "js/notch.js",
+      "sha256": "4fd5aea55742be796915a462042a7ad56650cfe43f41f43388b700cad1d794c0"
+    },
+    {
+      "arquivo": "js/radio-config.js",
+      "sha256": "173e7de12dfc20a0d4dbe177a51dbdaefa7c0c6caa02dd688738a39aa75a391d"
+    },
+    {
+      "arquivo": "js/radio-grade.js",
+      "sha256": "ee2e6cfe52ca734a8b36e6126c22e5d0495085a76ffc1c6e568c3ed81b5cb399"
+    },
+    {
+      "arquivo": "js/radio-logica.js",
+      "sha256": "a9bfeb187491626208e1e87e703e4788609007548a5134bf1e0d0afa5495b5c8"
+    },
+    {
+      "arquivo": "js/radio-menus.js",
+      "sha256": "81815fc5585348b3424e2ac80450643eb842927fc24976be1f2abcf5de37b898"
+    },
+    {
+      "arquivo": "js/radio-player.js",
+      "sha256": "6683c97e77ea62b46884aeab55920c4a25795f6806d36b2d768e848e5cb4b8e3"
+    },
+    {
+      "arquivo": "js/radio-secoes.js",
+      "sha256": "a5d8116aae14fc1e6494446d154004e6c62fe798603d1df16bd1f5aeaaca6b2e"
+    },
+    {
+      "arquivo": "js/radio.js",
+      "sha256": "82b6963b28d0f7816ea1003f59225def2579775818c13935de759c02632eb164"
+    },
+    {
+      "arquivo": "js/sw-registro.js",
+      "sha256": "3269073db1a7bdd774749eb248c32860c7bcc931dd1923dcd85eacf061b92791"
+    },
+    {
+      "arquivo": "js/treino.js",
+      "sha256": "20d596c9a584fb27a13e8831fdf06bcf0953e074764d06045dd0baf4f6695cbc"
+    },
+    {
+      "arquivo": "manifest.webmanifest",
+      "sha256": "aad27b5694b360a19b1f4d99b2b654a8af5a4a1673ce2905775a8195184f421f"
+    },
+    {
+      "arquivo": "notch-panel.html",
+      "sha256": "afabce55a445083c18f93fdfc800486da1687e8846913ef3dd08cbf9c60180df"
+    },
+    {
+      "arquivo": "package-lock.json",
+      "sha256": "cea3c7d27f73eeffc89c560b863b99628fc53c7e732ee4f08709732fce7993a8"
+    },
+    {
+      "arquivo": "package.json",
+      "sha256": "09c0c4ec8b9fd5fcfb45320def9b22f639b0cf1aef9ee80d34815489706a2ec2"
+    },
+    {
+      "arquivo": "scripts/build.mjs",
+      "sha256": "a62296cd37d53edff62fbe64039c0a44f025e49864d00f2cc6357b37a07a9a51"
+    },
+    {
+      "arquivo": "scripts/gerar-manifesto.mjs",
+      "sha256": "1729ccd481b877037c0d3139e5639f179b30977210b89655aa37fe1f9a1cc042"
+    },
+    {
+      "arquivo": "segundo-cerebro.html",
+      "sha256": "5109d120004ef1a9874340dbb6b967a4b9e71ec0c2fd5387d83946da0e031959"
+    },
+    {
+      "arquivo": "sw.js",
+      "sha256": "4861be3032de710eecea52fd5b24e85a52cef1dd6d2fb002d438aec175a7da19"
+    },
+    {
+      "arquivo": "testes-aparelho.mjs",
+      "sha256": "5c98c1e5f65e25693dff5a2f7573ce1fd09477a4b0e6c5f9ecedb81a3cae7b88"
+    },
+    {
+      "arquivo": "testes-correcoes.mjs",
+      "sha256": "6795e84b303705fd3041c500b59240917147ca2a7970e99575fdf13caa3276b0"
+    },
+    {
+      "arquivo": "testes-diario-backup.mjs",
+      "sha256": "1a659f201ac4c3ce70990f6932b031448b4a3ccb89e3b5a34aac1e24c33a7573"
+    },
+    {
+      "arquivo": "testes-diario.mjs",
+      "sha256": "9af1327d1ebc9541a7ca4aa652179e25ca8f89183b9cb74a80d11a024ccebc00"
+    },
+    {
+      "arquivo": "testes-funcoes.mjs",
+      "sha256": "d70994515fe59e8db9240dc6dd805ffca5ed7fa6f0faefd527b7ee05c3b1e14d"
+    },
+    {
+      "arquivo": "testes-itens-1-6.mjs",
+      "sha256": "57a5b35aba6ba1c1f314e210478df73158ba1696d0a356719069c7f4d1a126a2"
+    },
+    {
+      "arquivo": "testes-musica.mjs",
+      "sha256": "5007a6b1d4add57f923585c366956a07374a682cf349cc3e607e13a7ce1754ad"
+    },
+    {
+      "arquivo": "testes-notch-panel.mjs",
+      "sha256": "1ee600161f934fa92d49fa27baeb4aae921ed64206d3860ff1902886e0fe276a"
+    },
+    {
+      "arquivo": "testes-radio-1-8.mjs",
+      "sha256": "f43b149b0bda1eb5ab574291b40ff37d023195f384ffa1a01e531492116342f2"
+    },
+    {
+      "arquivo": "testes-radio-16.mjs",
+      "sha256": "b58fc7902bb681dc750bf212a26957d57c66134d8eb8b996e2e55ad98028bb37"
+    },
+    {
+      "arquivo": "testes-radio-3-10.mjs",
+      "sha256": "6e09267d449e02e534118155a29d3cf4ee25a7c232609d70bb14ecec4ff1c900"
+    },
+    {
+      "arquivo": "testes-radio-9-11.mjs",
+      "sha256": "e667d65c98813d35b6e6b7e42bd1f0250f6185b648478a91ac4a52ff01de1027"
+    },
+    {
+      "arquivo": "testes-radio-ajustes.mjs",
+      "sha256": "d8702294dca204c370c1dfd2dc3e7be56a5399e0466fec75fc1151e5938c64fc"
+    },
+    {
+      "arquivo": "testes-radio-cliques.mjs",
+      "sha256": "8c00cf34310bbe429b8573dd613617329753c56c84a848a184e82aae18bc7cf9"
+    },
+    {
+      "arquivo": "testes-radio-fora.mjs",
+      "sha256": "7b595015f0b00768932eb8f8f09a8b4138324fec46507efd7d423b480f2c8e8e"
+    },
+    {
+      "arquivo": "testes-radio-home.mjs",
+      "sha256": "95fdf51af944c0abab6aa20eef0af1018a6e95aec1ca96a1d5214817b22a67c9"
+    },
+    {
+      "arquivo": "testes-radio-pendentes.mjs",
+      "sha256": "8df8c7075c4b0d1040b288110913c6c600fe2dcb439b58754a9941529a254fd5"
+    },
+    {
+      "arquivo": "testes-radio-v251.mjs",
+      "sha256": "cea71628ef58c502e33d483f93650843d34bf45021bee9b4b2209a7b5c91872e"
+    },
+    {
+      "arquivo": "testes-tarefas.mjs",
+      "sha256": "192cdc5cb1e9a3ee87c40b7f75be6a6164fe1b1a20e7a9df33a17d14c4aae849"
+    }
+  ]
+}
