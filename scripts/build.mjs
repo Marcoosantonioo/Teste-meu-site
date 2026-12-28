@@ -1,3 +1,4 @@
+/* global process, console */
 // Build do painel: confere as referências e gera dist/ com os arquivos do site.
 // Falha (código 1) se algum arquivo citado pelo HTML, pelo manifesto ou pelo cache do sw.js não existir.
 import {readFileSync, existsSync, mkdirSync, copyFileSync, rmSync} from 'node:fs';
