@@ -406,7 +406,7 @@ function notifyBg(titulo,corpo){if(document.hidden)ntfyEnviar('Painel de utilida
 async function bkExport(){ls.set('bk_last',String(Date.now()));const data={};BK_KEYS.forEach(k=>{const v=bkLe(k);if(v!==null)data[k]=v});
  const nome='painel-notch-backup-'+new Date().toISOString().slice(0,10)+'.json',a=document.createElement('a');
  a.href=URL.createObjectURL(new Blob([JSON.stringify({app:'notch-panel',v:1,em:new Date().toISOString(),sum:'sha256:'+await shaHex(JSON.stringify(data)),data},null,1)],{type:'application/json'}));a.download=nome;document.body.appendChild(a);a.click();
- setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},500);say('Backup gerado: '+nome)}
+ setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},500);const temDiario=!!(data.diario_registros_v1||data.diario_lixeira_v1);say('Backup gerado: '+nome+(temDiario?'. Atenção: o diário está neste arquivo sem cifragem. Use Exportar cifrado para protegê-lo.':''))}
 
 function bkLe(k){return bkDiario(k)?localStorage.getItem(k):ls.get(k)}
 

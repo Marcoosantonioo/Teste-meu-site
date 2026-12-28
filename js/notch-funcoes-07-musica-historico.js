@@ -67,7 +67,7 @@ function pomoMonthHtml(){let h={};try{h=JSON.parse(ls.get('pomo_hist')||'{}')||{
 function pomoWeek(h){const dias=[...Array(7).keys()].reverse().map(i=>new Date(Date.now()-i*864e5));const max=Math.max(1,...dias.map(d=>h[dayKey(d)]||0));
  return '<div class="wk" role="img" aria-label="Ciclos concluídos nos últimos 7 dias: '+dias.map(d=>(h[dayKey(d)]||0)).join(', ')+'">'+dias.map(d=>{const n=h[dayKey(d)]||0;return '<div><i style="height:'+Math.round(n/max*100)+'%"></i><span>'+cap(fWd.format(d)).replace(/\.?$/,'').slice(0,3)+'</span></div>'}).join('')+'</div>'}
 
-function view(){const p=focoMarcar();try{return viewRender()}finally{requestAnimationFrame(()=>focoRestaurar(p))}}
+function view(){const p=focoMarcar();try{const r=viewRender();if(typeof S!=='undefined'&&S.tab==='radio'&&window.RADIO&&RADIO.radPagina)RADIO.radPagina(document.getElementById('view'));return r}finally{requestAnimationFrame(()=>focoRestaurar(p))}}
 function viewRender(){if(S.grid){$('#view').innerHTML=gridView();artBg();return}if(tvHlsObj&&S.tab!=='tv'){tvHlsObj.destroy();tvHlsObj=null}viewInner();if(S.foco){focoIsola();return}if(S.tab==='tasks')tfApply();notes();addMoveBtns();extrasDom();notaCopiarDom();undoUI();musicPlusDom();musicMoreDom();navLabels();navBaixoMontar();livReaderDom();tempoExtrasDom();tempoNovosDom();shareAplicar();h1Aba();slideAplicar();bgAplicar();if(S.tab==='music')spLoadQueue();if(S.tab==='tempo')tpMapInit();if(S.tab==='tempo'&&ls.get('radar')==='1')radarDraw();artBg()}
 
 function gridView(){return '<h2>Apps</h2><div class="appgrid">'+TABS.map(([id,l,i])=>`<button type="button" class="appbtn" data-a="gridpick" data-id="${id}" style="--tc:${TAB_COL[id]||'#636366'}" aria-label="${l}">${ic(i)}<span>${l}</span></button>`).join('')+'</div>'}

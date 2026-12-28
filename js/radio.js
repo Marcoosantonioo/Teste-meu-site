@@ -1,6 +1,6 @@
 /* Contrato do rádio: nomes usados aqui e definidos fora dele (notch.js e demais arquivos).
    testes-radio-9-11.mjs confere que esta lista é exatamente o conjunto de dependências. Ao criar uma dependência nova, inclua o nome aqui. */
-const RADIO_DEPENDE_DE=["$", "RA", "RB", "RD_DEF", "RD_ESTADOS", "RD_GENEROS", "RS_PAISES", "RS_PRE", "S", "agendar", "dayKey", "esc", "gj", "ic", "isFav", "isHls", "livNorm", "loadHls", "logErr", "ls", "msEnsure", "msOn", "musPontosIcone", "notifyBg", "nrm", "radFaixasValidas", "radHM", "radMesclaLista", "rbFetch", "rbPorUrl", "rdName", "rdPlaying", "rdg", "savedBox", "say", "spApi", "toggleFav", "view"];
+const RADIO_DEPENDE_DE=["$", "RA", "RB", "RD_DEF", "RD_ESTADOS", "RD_GENEROS", "RS_PAISES", "RS_PRE", "S", "agendar", "dayKey", "esc", "gj", "ic", "isFav", "isHls", "livNorm", "loadHls", "logErr", "ls", "msEnsure", "msOn", "musPontosIcone", "notifyBg", "nrm", "radDuplicatasProvaveis", "radFaixasValidas", "radGeneroBase", "radHM", "radMesclaLista", "radUnicos", "rbFetch", "rbPorUrl", "rdName", "rdPlaying", "rdg", "savedBox", "say", "spApi", "toggleFav", "view"];
 /* Aba Rádio: funções da tela de rádio (carregado antes de notch.js). Mesmo escopo global do painel. */
 
 
@@ -256,7 +256,7 @@ document.addEventListener('click',e=>{if(radPressFeito){e.stopPropagation();e.pr
 /* Fachada: o restante do painel usa somente estas funções da Rádio */
 /* agendamento de início removido da interface: a função é mantida vazia por compatibilidade com o agendador de notch.js */
 
-window.RADIO={emissoraForaAr,radFimMontar,radFundoAplicar,radGradeHtml,radioAct,radioExtrasDom,radioFiltrosDom,radioHistHtml,radioListDom,radioMenuHtml,radioQualDom,radioRoot,radioTocando,radioView,rdAplicarCor,rdCollect,rdCorDom,rdDetach,rdDevId,rdEmpty,rdExpMais,rdExplorarDom,rdFail,rdJaSalva,rdLogoTent,rdLogosBuscar,rdMedia,rdMerge,rdMove,rdMoverDom,rdOrdenarDom,rdPlay,rdPool,rdRand,rdRender,rdSaveList,rdSchedCheck,rdSort,rdSortList,rdStep,rdStop,rsBox,rsRun,rsTopBoxHtml,radBarraAjustes,radLayoutAjustes,radAcessibilidade,radApple,radToast,radMenuContexto,radOrdemPagina,radModoBusca};
+window.RADIO={radPagina,emissoraForaAr,radFimMontar,radFundoAplicar,radGradeHtml,radioAct,radioExtrasDom,radioFiltrosDom,radioHistHtml,radioListDom,radioMenuHtml,radioQualDom,radioRoot,radioTocando,radioView,rdAplicarCor,rdCollect,rdCorDom,rdDetach,rdDevId,rdEmpty,rdExpMais,rdExplorarDom,rdFail,rdJaSalva,rdLogoTent,rdLogosBuscar,rdMedia,rdMerge,rdMove,rdMoverDom,rdOrdenarDom,rdPlay,rdPool,rdRand,rdRender,rdSaveList,rdSchedCheck,rdSort,rdSortList,rdStep,rdStop,rsBox,rsRun,rsTopBoxHtml,radBarraAjustes,radLayoutAjustes,radAcessibilidade,radApple,radToast,radMenuContexto,radOrdemPagina,radModoBusca};
 
 
 /* Um único controle de reprodução: a pílula fixa. Seu "…" abre as ações da emissora atual (inclui favoritar). */
@@ -284,7 +284,7 @@ document.addEventListener('change',e=>{if(!e.target||e.target.id!=='radBackupArq
 
 /* Campos sem rótulo recebem um nome acessível a partir do placeholder ou do nome do campo */
 
-(function(){const v=document.getElementById('view');if(!v||typeof MutationObserver==='undefined')return;new MutationObserver(()=>{if(typeof S!=='undefined'&&S.tab==='radio'){radPosRender(v)}}).observe(v,{childList:true,subtree:true})})();
+/* A montagem da aba Rádio é feita por radPagina, chamada pelo laço da #view (notch.js). */
 
 /* Teclado na aba Rádio: espaço toca ou para; setas trocam de emissora. Não age quando o foco está em campo, botão ou diálogo. */
 document.addEventListener('keydown',function(e){if(typeof S==='undefined'||S.tab!=='radio')return;const t=e.target;if(t&&(/^(INPUT|TEXTAREA|SELECT|BUTTON|A)$/.test(t.tagName)||t.isContentEditable))return;if(document.querySelector('dialog[open]'))return;

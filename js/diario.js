@@ -96,9 +96,13 @@
     cfg.hidden = {};
     try { trash = JSON.parse(localStorage.getItem(TRASH_KEY) || "[]"); } catch (e) { trash = []; }
     if (!Array.isArray(trash)) trash = [];
-    trash = trash.filter(function (t) {
-      return t && t.entry && daysBetween(ymd(new Date(t.deletedAt)), todayStr()) <= 30;
-    });
+    var lixAntes = trash.length;
+    trash = trash.filter(function (t) { return t && t.entry && daysBetween(ymd(new Date(t.deletedAt)), todayStr()) <= 30; });
+    if (trash.length !== lixAntes) {
+      var lixApagados = lixAntes - trash.length;
+      saveTrash();
+      setTimeout(function () { var st0 = $("formStatus"); if (st0) st0.textContent = lixApagados + " item(ns) da lixeira com mais de 30 dias foram apagados."; }, 0);
+    }
   }
   function saveEntries() {
     try { localStorage.setItem(KEY, JSON.stringify(entries)); return true; }
@@ -109,8 +113,8 @@
     catch (e) { return false; }
   }
   function announce(m) { var r = $("liveRegion"); if (!r) return; r.textContent = ""; setTimeout(function () { r.textContent = m; }, 50); }
-  function showError(msg) { announce(msg); $("formError").textContent = msg; $("formError").className = "notice error"; }
-  function clearError() { $("formError").textContent = ""; $("formError").className = "notice"; }
+  function showError(msg) { announce(msg); $("formError").textContent = msg; $("formError").className = "notice error"; ["date","time","duration","place","placeName"].forEach(function (id) { var f = $(id); if (f) { f.setAttribute("aria-describedby", "formError"); f.setAttribute("aria-invalid", "true"); } }); }
+  function clearError() { $("formError").textContent = ""; $("formError").className = "notice"; ["date","time","duration","place","placeName"].forEach(function (id) { var f = $(id); if (f) { f.removeAttribute("aria-describedby"); f.removeAttribute("aria-invalid"); } }); }
 
   function baseFiltered() {
     var mode = $("period").value;
@@ -1119,7 +1123,7 @@
     d.addEventListener("click", function (e) { var b = e.target.closest && e.target.closest("[data-r]"); if (b) fim(b.dataset.r === "sim"); });
     d.addEventListener("cancel", function () { fim(false); });
     if (typeof d.showModal === "function") { d.showModal(); d.querySelector('[data-r="nao"]').focus(); }
-    else { fim(window.confirm(msg)); }
+    else { d.setAttribute("open", ""); var bn = d.querySelector('[data-r="nao"]'); if (bn) bn.focus(); }
   }
   function showToast(msg, id) {
     announce(msg);
@@ -1292,6 +1296,8 @@
         if (changed.length) data.history.push({ at: new Date().toISOString(), campos: changed });
         if (data.history.length > 50) data.history = data.history.slice(-50);
         data.updatedAt = changed.length ? new Date().toISOString() : (prev.updatedAt || prev.createdAt || null);
+    if (changed.length) data.dispositivo = dispositivoLocal();
+    else if (prev.dispositivo) data.dispositivo = prev.dispositivo;
         entries[idx] = Object.assign({ id: editId }, data);
       }
     } else {
@@ -1299,6 +1305,7 @@
       data.createdAt = new Date().toISOString();
       data.history = [];
       data.updatedAt = data.createdAt;
+    data.dispositivo = dispositivoLocal();
       entries.push(data);
     }
     if (saveEntries()) {
@@ -1376,11 +1383,12 @@
     setTimeout(function () { URL.revokeObjectURL(url); a.remove(); }, 0);
   }
   $("exportJson").addEventListener("click", function () {
-    downloadBlob(new Blob([JSON.stringify(entries, null, 2)], { type: "application/json" }),
+    downloadBlob(new Blob([JSON.stringify({ formato: "diario-backup-v2", lancamentos: entries, lixeira: trash }, null, 2)], { type: "application/json" }),
       "diario-backup-" + todayStr() + ".json");
-    cfg.lastBackup = todayStr();
-    saveCfg();
-    renderAll();
+    // backup comum não conta como backup cifrado: não altera lastBackup (o lembrete cobra só o cifrado)
+    var stc = $("formStatus");
+    if (stc) stc.textContent = "Backup comum gerado sem cifragem. O lembrete de backup cifrado continua ativo.";
+    announce("Backup comum gerado sem cifragem.");
   });
   function csvCell(v) {
     v = String(v == null ? "" : v);
@@ -1408,25 +1416,42 @@
     reader.onload = async function () {
       try {
         var parsed = JSON.parse(reader.result);
-        var incoming = parsed && parsed.formato === "diario-cifrado-v1"
-          ? await decryptBackup(parsed)
-          : parsed;
-        if (!Array.isArray(incoming)) throw new Error("formato");
-        var ids = {};
-        entries.forEach(function (x) { ids[x.id] = true; });
-        incoming.forEach(function (x) {
-          if (x && x.date && x.time && x.id && !ids[x.id]) entries.push(x);
+          var _el = $("formStatus"); if (_el) _el.textContent = "Descriptografando, aguarde…";
+        var decifrado = parsed && parsed.formato === "diario-cifrado-v1" ? await decryptBackup(parsed) : parsed;
+        var norm = normalizaBackup(decifrado);
+        var incoming = norm.lan;
+        var r = mesclaRegistros(entries, incoming);
+        entries.splice(0, entries.length);
+        r.lista.forEach(function (x) { entries.push(x); });
+        var add = r.add, upd = r.upd, ign = r.ign;
+        var idsLix = {}, idsVivos = {}, lixAdd = 0;
+        trash.forEach(function (t) { if (t && t.entry) idsLix[t.entry.id] = true; });
+        entries.forEach(function (x) { idsVivos[x.id] = true; });
+        norm.lix.forEach(function (t) {
+          if (!(t && validaLancamento(t.entry) && typeof t.deletedAt === "string")) return;
+          if (idsLix[t.entry.id] || idsVivos[t.entry.id]) return;
+          trash.push(t); idsLix[t.entry.id] = true; lixAdd++;
         });
+        if (lixAdd) saveTrash();
         saveEntries();
         clearError();
         renderAll();
+        var resumo = add + " adicionado(s), " + upd + " atualizado(s), " + ign + " ignorado(s) (já existiam ou sem dados válidos)" + (lixAdd ? "; " + lixAdd + " na lixeira." : ".");
+        // cancela o temporizador de mensagens anteriores, que limparia o resumo
+        if (typeof statusTimer !== "undefined") clearTimeout(statusTimer);
+        var st = $("formStatus");
+        if (st) st.textContent = resumo;
+        announce(resumo);
+        if (st) { st.setAttribute("tabindex", "-1"); st.focus(); }
       } catch (e) {
+        var _el2 = $("formStatus"); if (_el2) _el2.textContent = "";
         showError(e.message === "senha"
           ? "Senha incorreta, senha vazia ou arquivo inválido. Digite a senha no campo de backup."
           : "Arquivo de backup inválido.");
       }
       ev.target.value = "";
     };
+    if (file.size > 2 * 1024 * 1024) { showError("Arquivo maior que 2 MB. Nada foi importado."); ev.target.value = ""; return; }
     reader.readAsText(file);
   });
 
@@ -1464,7 +1489,7 @@
 
     $("pinSave").addEventListener("click", function () {
     var np = $("pinNew").value.trim();
-    if (!/^\d{4,8}$/.test(np)) return settingsMsg("O PIN deve ter de 4 a 8 números.", true);
+    if (!/^\d{6,8}$/.test(np)) return settingsMsg("O PIN deve ter de 6 a 8 números.", true);
     function gravar() {
       var salt = Math.random().toString(36).slice(2, 10) + Math.random().toString(36).slice(2, 10);
       hashPinV2(salt, np).then(function (h) {
@@ -1574,6 +1599,24 @@
   function cryptoAvailable() {
     return !!(window.crypto && crypto.subtle && window.TextEncoder);
   }
+  function validaLancamento(x) {
+    if (!x || typeof x !== "object") return false;
+    if (typeof x.id !== "string" || !x.id) return false;
+    if (typeof x.date !== "string" || !x.date) return false;
+    if (typeof x.time !== "string" || !x.time) return false;
+    if (x.history !== undefined) {
+      if (!Array.isArray(x.history)) return false;
+      x.history = x.history.filter(function (h) {
+        return h && typeof h === "object" && typeof h.at === "string" && Array.isArray(h.campos);
+      });
+    }
+    return true;
+  }
+  function normalizaBackup(p) {
+    if (Array.isArray(p)) return { lan: p, lix: [] };
+    if (p && Array.isArray(p.lancamentos)) return { lan: p.lancamentos, lix: Array.isArray(p.lixeira) ? p.lixeira : [] };
+    throw new Error("formato");
+  }
   function decryptBackup(obj) {
     var pass = $("backupPass").value;
     if (!pass) return Promise.reject(new Error("senha"));
@@ -1592,7 +1635,8 @@
     if (!cryptoAvailable()) return showError("Este navegador não permite backup cifrado. Use o backup comum.");
     var salt = crypto.getRandomValues(new Uint8Array(16));
     var iv = crypto.getRandomValues(new Uint8Array(12));
-    var data = new TextEncoder().encode(JSON.stringify(entries));
+      var _el = $("formStatus"); if (_el) _el.textContent = "Criptografando, aguarde…";
+        var data = new TextEncoder().encode(JSON.stringify({ formato: "diario-backup-v2", lancamentos: entries, lixeira: trash }));
     deriveKey(pass, salt).then(function (key) {
       return crypto.subtle.encrypt({ name: "AES-GCM", iv: iv }, key, data);
     }).then(function (ct) {

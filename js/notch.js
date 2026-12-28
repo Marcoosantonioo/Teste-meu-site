@@ -1412,7 +1412,7 @@ const COR_LETRA_PRESETS=[['Grafite','#2b1f24'],['Preto','#000000'],['Branco','#f
 
 
 
-(function setasObservadas(){const v=document.getElementById('view');const acompanha=()=>{navBaixoMontar();RADIO.radFimMontar();musCapaNaCapsula();musLayoutTela();musAjustesBarra();musCurtidasFixo();RADIO.radFundoAplicar();RADIO.radBarraAjustes();RADIO.radLayoutAjustes();RADIO.radOrdemPagina($('#view'));RADIO.radModoBusca($('#view'));transpAjustes();corAjustes();corAplicar()};acompanha();if(v){let agendado=0,mo=null;const roda=()=>{agendado=0;if(mo)mo.disconnect();try{acompanha()}finally{if(mo)mo.observe(v,{childList:true})}};mo=new MutationObserver(()=>{if(!agendado)agendado=requestAnimationFrame(roda)});mo.observe(v,{childList:true})}})();
+(function setasObservadas(){const v=document.getElementById('view');const acompanha=()=>{navBaixoMontar();musCapaNaCapsula();musLayoutTela();musAjustesBarra();musCurtidasFixo();RADIO.radFundoAplicar();RADIO.radBarraAjustes();RADIO.radLayoutAjustes();RADIO.radModoBusca($('#view'));transpAjustes();corAjustes();corAplicar();RADIO.radPagina($('#view'))};acompanha();if(v){let agendado=0,mo=null;const roda=()=>{agendado=0;if(mo)mo.disconnect();try{acompanha()}finally{if(mo)mo.observe(v,{childList:true})}};mo=new MutationObserver(()=>{if(!agendado)agendado=requestAnimationFrame(roda)});mo.observe(v,{childList:true})}})();
 /* Gesto de arrastar: esquerda = próxima aba, direita = aba anterior (ignora listas com rolagem lateral e campos) */
 (function gestoAbas(){let x0=0,y0=0,t0=0,ativo=false;
  const ignora=alvo=>{for(let e=alvo;e&&e.id!=='view';e=e.parentElement){if(!e.tagName)continue;const tg=e.tagName;if(tg==='INPUT'||tg==='TEXTAREA'||tg==='SELECT'||tg==='CANVAS'||e.isContentEditable)return true;const cs=getComputedStyle(e);if(/(auto|scroll)/.test(cs.overflowX)&&e.scrollWidth>e.clientWidth+2)return true}return false};
@@ -2225,5 +2225,12 @@ function radioAjusteDom(){const v=document.getElementById('view');if(!v||v.query
  box.innerHTML='<p class="sub" style="margin:0 0 0.4rem">Configurações do rádio: estatísticas, backup, sincronização e verificação de emissoras.</p><button type="button" class="chip" data-a="abrirRadioCfg">Abrir configurações do rádio</button>';v.appendChild(box)}
 document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-a]');if(!b)return;const a=b.dataset.a;
  if(a==='abrirRadioCfg'){RADIO.s.abrirCfg=true;S.tab='radio';view();return}
+ if(a==='radGenMais'){RADIO.s.genTodos=!RADIO.s.genTodos;view();const f=document.querySelector('[data-a="radGenMais"]');if(f)f.focus();return}
  if(a==='radFiltroTodas'||a==='radFiltroFavs'||a==='radFiltroOuvidas'){RADIO.s.radSec=a==='radFiltroTodas'?'todas':a==='radFiltroFavs'?'favs':'ouvidas';view();const f=document.querySelector('[data-a="'+a+'"]');if(f)f.focus();return}
+});
+
+/* Radio v251: mostrar mais na grade e limpar ouvidas indisponíveis */
+document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-a]');if(!b)return;const a=b.dataset.a;
+ if(a==='radMaisGrade'){RADIO.s.gradeLimite=(RADIO.s.gradeLimite||24)+24;view();const f=document.querySelector('[data-a="radMaisGrade"]');if(f)f.focus();return}
+ if(a==='radLimpaOuvidas'){const h=radListaLS('rd_hist').filter(u=>RADIO.s.list.some(x=>x.u===u));ls.set('rd_hist',JSON.stringify(h));say('Histórico limpo: emissoras removidas saíram das ouvidas');view();return}
 });

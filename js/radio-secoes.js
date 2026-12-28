@@ -29,7 +29,8 @@ function radOrdemPagina(v){
  [todasT,mm.querySelector('.rad-ctl-linha')||mm.querySelector('.rad-vista'),(mm.querySelector('.rad-ctl-linha')?null:mm.querySelector('.rad-so-fav')),mm.querySelector('.rad-dica-f'),mm.querySelector('.rad-todas')].filter(Boolean).forEach(el=>{ancora.after(el);ancora=el});
 }
 
-function radTodasHtml(itens,chips){return '<h3 class="rad-sec-tit">Todas as estações</h3><div class="rad-todas">'+radGradeHtml(itens)+'</div>'+'<h3 class="rad-sec-tit">Gêneros</h3><div class="rad-gen-tabs" role="group" aria-label="Gêneros">'+chips+'</div>'}
+function radTodasHtml(itens,chips){const lim=RADIO.s.gradeLimite||24;const vis=itens.slice(0,lim);const resto=itens.length-vis.length;
+ return '<h3 class="rad-sec-tit">Todas as estações</h3><div class="rad-todas">'+radGradeHtml(vis)+'</div>'+(resto>0?'<div class="rad-chips"><button type="button" class="chip" data-a="radMaisGrade">Mostrar mais ('+resto+')</button></div>':'')+'<h3 class="rad-sec-tit">Gêneros</h3><div class="rad-gen-tabs" role="group" aria-label="Gêneros">'+chips+'</div>'}
 
 function rsBox(){const R=RADIO.s;
  return `<details class="dt" id="rsdet"${R.rsOpen?' open':''}><summary>Buscar mais rádios</summary>
@@ -60,6 +61,84 @@ function radSimplificaHome(v){const mm=v.querySelector('.rad-menu > section.mus-
  f.innerHTML=[['todas','Todas as estações','radFiltroTodas'],['favs','Favoritas','radFiltroFavs'],['ouvidas','Ouvidas recentemente','radFiltroOuvidas']].map(([k,l,a])=>'<button type="button" class="chip" data-a="'+a+'" aria-pressed="'+(sec===k)+'">'+l+'</button>').join('');
   const alvo=mm.querySelector(':scope > .rad-todas')||mm.querySelector(':scope > .rad-ctl-linha');
  if(alvo)alvo.before(f);else mm.appendChild(f);
+
  if(sec==='favs'&&!RADIO.s.favs.length&&!mm.querySelector(':scope > .rad-favs-vazio')){const av=document.createElement('p');av.className='sub rad-favs-vazio';av.textContent='Nenhuma emissora favorita ainda. Abra as opções de uma emissora e escolha Favoritar.';f.after(av)}}
 
-function radPosRender(v){radRotulaCampos(v);radRotulaCards(v);radSimplificaHome(v);radAgrupaConfig(v)}
+function radPosRender(v){radRotulaCampos(v);radRotulaCards(v);radSimplificaHome(v);radOrdenaHome(v.querySelector('.rad-menu > section.mus-main'));radAvisaOuvidas(v.querySelector('.rad-menu > section.mus-main'));radAgrupaConfig(v)}
+
+/* Tela inicial: atalhos de favoritas e ouvidas recentemente logo abaixo de "Ouça agora"; a grade "Todas as estações" sobe para logo depois. */
+function radOrdenaHome(mm){
+ if(!mm||(RADIO.s.radSec||'todas')!=='todas')return;
+ const L=RADIO.s.list||[];const pares=L.map((x,i)=>[x,i]);
+ const favs=radOrdenaOcultar(pares.filter(([x])=>isFav(x.u))).slice(0,8);
+ const ouv=radOrdenaOcultar(radListaLS('rd_hist').map(u=>pares.find(([x])=>x.u===u)).filter(Boolean)).slice(0,8);
+ const key=JSON.stringify([favs.map(p=>p[1]),ouv.map(p=>p[1]),L.length]);
+ const agora=mm.querySelector(':scope > .rad-agora');
+ const todasH=[...mm.children].find(c=>c.tagName==='H2'&&/^Todas as estações/.test(c.textContent.trim()));
+ const todas=mm.querySelector(':scope > .rad-todas');
+ if(!agora||!todasH||!todas)return;
+ const chip=([x,i])=>'<button type="button" class="chip" data-a="rpick" data-i="'+i+'" aria-label="Tocar '+esc(x.n||'emissora')+'">'+esc(x.n||'Emissora')+'</button>';
+ const linha=(tit,lista)=>lista.length?'<h3 class="rad-sec-tit">'+tit+'</h3><div class="rad-atalhos-l">'+lista.map(chip).join('')+'</div>':'';
+ const bloco=linha('Suas favoritas',favs)+linha('Ouvidas recentemente',ouv);
+ let ja=mm.querySelector(':scope > .rad-atalhos');
+ if(!bloco){if(ja){ja.remove();ja=null}}
+ else if(!ja||ja.dataset.key!==key){
+  const novo=document.createElement('div');novo.className='rad-atalhos';novo.dataset.key=key;novo.innerHTML=bloco;
+  if(ja)ja.replaceWith(novo);else agora.after(novo);
+  ja=novo;
+ }
+ // atalhos logo depois de Ouça agora; grade "Todas as estações" logo depois dos atalhos
+ if(ja&&ja.previousElementSibling!==agora)agora.after(ja);
+ const antes=ja||agora;
+ if(todasH.previousElementSibling!==antes){
+  const bloc=[];let c=todasH;
+  while(c){bloc.push(c);if(c===todas)break;c=c.nextElementSibling}
+  let ref=antes;bloc.forEach(e=>{ref.after(e);ref=e});
+ }
+}
+
+/* Ponto único de montagem da aba Rádio. Roda no laço de acompanhamento da #view (notch.js).
+   Ordem fixa: seções, pós-render (rótulos, filtros, atalhos, configurações), rodapé.
+   Cada etapa é idempotente: só mexe no DOM quando algo está fora do lugar, então não entra em loop. */
+/* Status do cartão "Ouça agora" (ao vivo, conectando, falha, parada): atualizado a cada renderização. Só escreve quando muda. */
+function radAtualizaAgora(v){const ag=v.querySelector('.rad-agora-txt');if(!ag)return;const btn=ag.closest('.rad-agora-card')?.querySelector('[data-i]');const x=btn&&RADIO.s.list[Number(btn.dataset.i)];if(!x)return;const sub=ag.querySelector('.sub:not(.rad-faixa-agora)');if(!sub)return;const est=radEstadoHtml();const novo=esc(x.g||'Rádio')+(est?' · '+est:'');if(sub.innerHTML!==novo)sub.innerHTML=novo}
+function radPagina(v){if(!v||typeof S==='undefined'||S.tab!=='radio')return;
+ radOrdemPagina(v);
+ radAcabamentoDom(v);
+ radPosRender(v);
+ radAtualizaAgora(v);
+ radFimMontar();
+ radOrdemFinal(v.querySelector('.rad-menu > section.mus-main'));
+}
+
+/* Ouvidas: avisa emissoras do histórico que não estão mais na lista, com botão para limpar */
+function radAvisaOuvidas(mm){if(!mm||(RADIO.s.radSec||'todas')!=='ouvidas'||mm.querySelector(':scope > .rad-aviso-ouv'))return;
+ const falt=radListaLS('rd_hist').filter(u=>!RADIO.s.list.some(x=>x.u===u));if(!falt.length)return;
+ const d=document.createElement('div');d.className='rad-aviso-ouv';d.innerHTML='<p class="sub" role="status">'+falt.length+' emissora(s) do histórico não estão mais na sua lista.</p><button type="button" class="chip" data-a="radLimpaOuvidas">Limpar do histórico</button>';
+ const f=mm.querySelector(':scope > .rad-filtros');if(f)f.after(d);else mm.prepend(d)}
+
+/* Ordem final da seção do rádio, definida num só lugar e aplicada uma vez por montagem.
+   Grupos: cabeçalho, Ouça agora, atalhos, bloco "Todas as estações", avisos, Parecidas, gêneros, depois o restante e o rodapé.
+   Só reatribui os filhos quando a ordem atual é diferente (idempotente). */
+function radOrdemFinal(mm){if(!mm)return;
+ const kids=[...mm.children];
+ const pega=(sel)=>kids.find(c=>c.matches&&c.matches(sel));
+ const bloco=(h,fim)=>{const i=kids.indexOf(h),j=kids.indexOf(fim);return(i>=0&&j>=i)?kids.slice(i,j+1):[]};
+ const todasH=kids.find(c=>c.tagName==='H2'&&/^Todas as estações/.test(c.textContent.trim()));
+ const todas=pega('.rad-todas');
+ const genTabs=pega('.rad-gen-tabs');
+ const genH=genTabs?kids[kids.indexOf(genTabs)-1]:null;
+ const grupoTodas=todasH&&todas?bloco(todasH,todas):[];
+ const grupoGen=genH&&genTabs&&genH.tagName==='H2'?bloco(genH,genTabs):[];
+ const cabeca=[pega('.rad-titulo-grande'),pega('.rad-head'),pega('.rad-agora'),pega('.rad-atalhos')];
+ const avisos=[pega('.rad-aviso-ouv'),pega('#radParecidas')];
+ const fim=[pega('.rad-dica'),pega('.rvol'),pega('details.rad-config')];
+ const usados=new Set([...cabeca,...grupoTodas,...avisos,...grupoGen,...fim].filter(Boolean));
+ const cauda=kids.filter(c=>c.matches('#rvolstation,.rad-chips,#rweek')&&!usados.has(c));
+ cauda.forEach(c=>usados.add(c));
+ const resto=kids.filter(c=>!usados.has(c));
+ const ordem=[...cabeca.filter(Boolean),...grupoTodas,...avisos.filter(Boolean),...grupoGen,...resto,...fim.filter(Boolean),...cauda];
+ const ja=ordem.length===kids.length&&ordem.every((c,i)=>c===kids[i]);
+ if(!ja)mm.replaceChildren(...ordem)
+}
+

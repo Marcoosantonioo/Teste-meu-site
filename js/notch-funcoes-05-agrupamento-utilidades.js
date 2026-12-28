@@ -130,13 +130,11 @@ function musCapaNaCapsula(){/* a capa e o progresso ficam como filhos diretos da
 function diarioLer(k,fallback){try{const v=JSON.parse(localStorage.getItem(k)||'null');return v===null?fallback:v}catch(_){return fallback}}
 
 function diarioMesclar(loc,rem){
- const porId={};const add=(x)=>{if(!x||!x.id)return;const c=porId[x.id];const ua=String(x.updatedAt||''),uc=c?String(c.updatedAt||''):null;const n=(x.history||[]).length,m=c?(c.history||[]).length:-1;if(!c||ua>uc||(ua===uc&&n>m))porId[x.id]=x};
- (loc.registros||[]).forEach(add);(rem.registros||[]).forEach(add);
- const registros=Object.values(porId).sort((a,b)=>(a.date+a.time).localeCompare(b.date+b.time));
+ const r=mesclaRegistros(loc.registros||[],rem.registros||[],{validar:x=>!!(x&&x.id),dispositivoLocal:dispositivoLocal()});const registros=r.lista.sort((a,b)=>(a.date+a.time).localeCompare(b.date+b.time));
  const lix={};[...(loc.lixeira||[]),...(rem.lixeira||[])].forEach(t=>{if(t&&t.entry&&t.entry.id&&!lix[t.entry.id])lix[t.entry.id]=t});
  const cfg=Object.assign({},rem.config||{},loc.config||{});
  DIARIO_CONFIG_LOCAL.forEach(k=>{if(loc.config&&loc.config[k]!==undefined)cfg[k]=loc.config[k];else delete cfg[k]});
- return {registros,lixeira:Object.values(lix),config:cfg}}
+ return {registros,lixeira:Object.values(lix),config:cfg,deOutroAparelho:r.deOutroAparelho}}
 
 function diarioEstadoSync(){if(!msOn())return 'Conecte a Microsoft em Ajustes para sincronizar entre aparelhos.';if(!ls.get('diario_senha'))return 'Defina a senha de sincronização em Ajustes para sincronizar.';const t=+(ls.get('diario_sync_ok')||0);return t?'Sincronizado às '+new Date(t).toLocaleTimeString('pt-BR',{hour:'2-digit',minute:'2-digit'}):'Ainda não sincronizado.'}
 
@@ -161,6 +159,7 @@ async function diarioSyncNuvem(auto,opt){
   localStorage.setItem(DIARIO_CHAVES.registros,JSON.stringify(m.registros));
   localStorage.setItem(DIARIO_CHAVES.lixeira,JSON.stringify(m.lixeira));
   localStorage.setItem(DIARIO_CHAVES.config,JSON.stringify(m.config));
+  if(m.deOutroAparelho&&m.deOutroAparelho.length)say(m.deOutroAparelho.length+' lançamento(s) do diário foram editados em outro aparelho e atualizados aqui.');
   const payload=JSON.stringify({registros:m.registros,lixeira:m.lixeira,config:Object.fromEntries(Object.entries(m.config).filter(([k])=>!DIARIO_CONFIG_LOCAL.includes(k)))});
   const cifrado=await bkCifrarTxt(payload,senha);
   const w=await gj(DIARIO_CAMINHO,{method:'PUT',body:cifrado,headers:{'Content-Type':'application/json'}});
