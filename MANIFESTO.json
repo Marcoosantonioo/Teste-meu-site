@@ -1,10 +1,10 @@
 {
-  "versao": "painel-v257",
-  "total": 57,
+  "versao": "painel-v259",
+  "total": 58,
   "arquivos": [
     {
       "arquivo": "CHANGELOG.md",
-      "sha256": "c2a725c8b1f7c7464d772e197b6e03265f1e41809932ebc57801f1d74e1464bb"
+      "sha256": "26595d1adfab85348a1985fe3c6edd5a5396c64a8555cc91a6b0140a39d69518"
     },
     {
       "arquivo": "DOCUMENTACAO.md",
@@ -12,7 +12,7 @@
     },
     {
       "arquivo": "diario.html",
-      "sha256": "eb476d5bc23144adcd81608a29e0f64116187e50ed4eef26066ab37eff2b8924"
+      "sha256": "0ce785b7754d2ade821ecf0bd143f3ac563737b6381b94fb8eab42dc010eb96d"
     },
     {
       "arquivo": "eslint.config.js",
@@ -48,7 +48,7 @@
     },
     {
       "arquivo": "js/diario.js",
-      "sha256": "d7ed1ff2f9074906929a84ed78f94f56e9e97414435d1de331ee580cd503b5b3"
+      "sha256": "1153ad9c9a8e5f7b2aa212175674d053a5c6f100fd7d9d04b56150281cab6517"
     },
     {
       "arquivo": "js/mescla-registros.js",
@@ -72,7 +72,7 @@
     },
     {
       "arquivo": "js/notch-funcoes-05-agrupamento-utilidades.js",
-      "sha256": "44d4039a8a9b804c621d6ebf1e25f5fc4bc1ee9e86e2f1930d74f42ce2cf6a4b"
+      "sha256": "5355212c9047315db9b7fa7c76944e80a3756c82d36f3daec5091a7505f2bb02"
     },
     {
       "arquivo": "js/notch-funcoes-06-casa-listas.js",
@@ -152,7 +152,7 @@
     },
     {
       "arquivo": "sw.js",
-      "sha256": "4861be3032de710eecea52fd5b24e85a52cef1dd6d2fb002d438aec175a7da19"
+      "sha256": "e59b0c256d47437705b6504899ed9d5330657ac4f2fc1c13e6dd85ee1d6aad52"
     },
     {
       "arquivo": "testes-aparelho.mjs",
@@ -165,6 +165,10 @@
     {
       "arquivo": "testes-diario-backup.mjs",
       "sha256": "1a659f201ac4c3ce70990f6932b031448b4a3ccb89e3b5a34aac1e24c33a7573"
+    },
+    {
+      "arquivo": "testes-diario-config.mjs",
+      "sha256": "0dd44f886ded82938c17b959abeadb4d8ad2dc6895bc9ea6e036cc145dbe55fe"
     },
     {
       "arquivo": "testes-diario.mjs",

@@ -1,5 +1,20 @@
 # Changelog
 
+## painel-v259
+Diário: botão "Exportar cifrado" (e demais exportações).
+- Causa: os erros e o progresso do backup eram mostrados no topo da página, no formulário de lançamentos. O botão fica num cartão mais abaixo, então com senha curta (menos de 10 caracteres) o clique não gerava arquivo e a mensagem não aparecia onde o usuário estava.
+- Correção: nova área de status ao lado dos botões de backup (backupStatus). Erros de senha, de criptografia e de tamanho na importação, o andamento "Criptografando, aguarde…" e a confirmação aparecem ali.
+- Verificado: o iframe do diário no painel não tem sandbox, então o download não é bloqueado.
+- Testes: testes-diario-config.mjs (13 verificações), incluindo o erro visível e a geração do arquivo cifrado.
+
+## painel-v258
+Correções relatadas na aba Diário.
+- Botão Configurações: o cartão de configurações fica depois de vários blocos e abria fora da tela, então o clique parecia não ter efeito. Agora o cartão é levado para a tela, o foco vai para o título e o botão informa aria-expanded.
+- Sincronização entre aparelhos: as falhas da sincronização automática eram silenciosas (sem senha, senha diferente, conta desconectada, erro da nuvem ou de envio). Agora o motivo da última falha é registrado (diario_sync_erro) e aparece no estado da sincronização. Um sincronismo bem-sucedido limpa o registro.
+- Causa do problema de reflexo entre aparelhos: não confirmada. Não tenho acesso à nuvem neste ambiente. Com o motivo registrado, a próxima ocorrência mostra a causa.
+- Testes: testes-diario-config.mjs (9 verificações).
+- Ambiente: a pasta de trabalho foi recriada a partir da v257 e as dependências reinstaladas. A linha de base de falhas usada antes foi perdida; as 8 falhas atuais são as mesmas de exclusão de treinos já conhecidas.
+
 ## painel-v257
 Diário, item 7: aviso de edição feita em outro aparelho.
 - Cada lançamento guarda o identificador do aparelho que o alterou pela última vez (campo dispositivo). O identificador é criado uma vez por aparelho e fica no armazenamento local (diario_dispositivo_v1).
