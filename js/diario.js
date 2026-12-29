@@ -1373,6 +1373,16 @@
   $("typeFilter").addEventListener("change", renderAll);
   $("search").addEventListener("input", renderAll);
 
+  function backupMsg(texto, erro) {
+    var el = $("backupStatus");
+    if (el) {
+      el.textContent = texto;
+      el.className = erro ? "notice error" : "notice";
+      if (el.scrollIntoView) el.scrollIntoView({ block: "nearest" });
+    }
+    announce(texto);
+  }
+  function backupErro(texto) { backupMsg(texto, true); showError(texto); }
   function downloadBlob(blob, name) {
     var url = URL.createObjectURL(blob);
     var a = document.createElement("a");
@@ -1386,8 +1396,7 @@
     downloadBlob(new Blob([JSON.stringify({ formato: "diario-backup-v2", lancamentos: entries, lixeira: trash }, null, 2)], { type: "application/json" }),
       "diario-backup-" + todayStr() + ".json");
     // backup comum não conta como backup cifrado: não altera lastBackup (o lembrete cobra só o cifrado)
-    var stc = $("formStatus");
-    if (stc) stc.textContent = "Backup comum gerado sem cifragem. O lembrete de backup cifrado continua ativo.";
+    backupMsg("Backup comum gerado sem cifragem. O lembrete de backup cifrado continua ativo.", false);
     announce("Backup comum gerado sem cifragem.");
   });
   function csvCell(v) {
@@ -1451,7 +1460,7 @@
       }
       ev.target.value = "";
     };
-    if (file.size > 2 * 1024 * 1024) { showError("Arquivo maior que 2 MB. Nada foi importado."); ev.target.value = ""; return; }
+    if (file.size > 2 * 1024 * 1024) { backupErro("Arquivo maior que 2 MB. Nada foi importado."); ev.target.value = ""; return; }
     reader.readAsText(file);
   });
 
@@ -1484,7 +1493,16 @@
   $("settingsBtn").addEventListener("click", function () {
     var card = $("settingsCard");
     card.hidden = !card.hidden;
-    if (!card.hidden) renderSettings();
+    this.setAttribute("aria-expanded", String(!card.hidden));
+    if (!card.hidden) {
+      renderSettings();
+      // o cartão fica depois de vários blocos: leva a tela até ele e move o foco para o título
+      var tit = $("settings-title");
+      if (tit) tit.setAttribute("tabindex", "-1");
+      if (card.scrollIntoView) card.scrollIntoView({ block: "start", behavior: "smooth" });
+      try { if (window.frameElement && window.frameElement.scrollIntoView) window.frameElement.scrollIntoView({ block: "start", behavior: "smooth" }); } catch (e) {}
+      if (tit) tit.focus();
+    }
   });
 
     $("pinSave").addEventListener("click", function () {
@@ -1631,11 +1649,11 @@
 
   $("exportEnc").addEventListener("click", function () {
     var pass = $("backupPass").value;
-    if (pass.length < 10) return showError("Use uma senha com pelo menos 10 caracteres para o backup cifrado.");
-    if (!cryptoAvailable()) return showError("Este navegador não permite backup cifrado. Use o backup comum.");
+    if (pass.length < 10) return backupErro("Use uma senha com pelo menos 10 caracteres para o backup cifrado.");
+    if (!cryptoAvailable()) return backupErro("Este navegador não permite backup cifrado. Use o backup comum.");
     var salt = crypto.getRandomValues(new Uint8Array(16));
     var iv = crypto.getRandomValues(new Uint8Array(12));
-      var _el = $("formStatus"); if (_el) _el.textContent = "Criptografando, aguarde…";
+      backupMsg("Criptografando, aguarde…", false);
         var data = new TextEncoder().encode(JSON.stringify({ formato: "diario-backup-v2", lancamentos: entries, lixeira: trash }));
     deriveKey(pass, salt).then(function (key) {
       return crypto.subtle.encrypt({ name: "AES-GCM", iv: iv }, key, data);
@@ -1649,6 +1667,7 @@
       downloadBlob(new Blob([JSON.stringify(out)], { type: "application/json" }),
         "diario-cifrado-" + todayStr() + ".json");
       cfg.lastBackup = todayStr();
+    backupMsg("Backup cifrado gerado.", false);
       saveCfg();
       $("backupPass").value = "";
       clearError();

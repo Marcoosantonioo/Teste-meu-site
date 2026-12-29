@@ -136,23 +136,25 @@ function diarioMesclar(loc,rem){
  DIARIO_CONFIG_LOCAL.forEach(k=>{if(loc.config&&loc.config[k]!==undefined)cfg[k]=loc.config[k];else delete cfg[k]});
  return {registros,lixeira:Object.values(lix),config:cfg,deOutroAparelho:r.deOutroAparelho}}
 
-function diarioEstadoSync(){if(!msOn())return 'Conecte a Microsoft em Ajustes para sincronizar entre aparelhos.';if(!ls.get('diario_senha'))return 'Defina a senha de sincronização em Ajustes para sincronizar.';const t=+(ls.get('diario_sync_ok')||0);return t?'Sincronizado às '+new Date(t).toLocaleTimeString('pt-BR',{hour:'2-digit',minute:'2-digit'}):'Ainda não sincronizado.'}
+function diarioEstadoSync(){const _er=ls.get('diario_sync_erro');if(_er&&msOn())return 'Última sincronização falhou: '+_er+'.';if(!msOn())return 'Conecte a Microsoft em Ajustes para sincronizar entre aparelhos.';if(!ls.get('diario_senha'))return 'Defina a senha de sincronização em Ajustes para sincronizar.';const t=+(ls.get('diario_sync_ok')||0);return t?'Sincronizado às '+new Date(t).toLocaleTimeString('pt-BR',{hour:'2-digit',minute:'2-digit'}):'Ainda não sincronizado.'}
 
 function diarioAbrirSync(){if(!msOn()||!ls.get('diario_senha'))return;if(window._diarioUlt&&Date.now()-window._diarioUlt<60000)return;window._diarioUlt=Date.now();diarioSyncNuvem(true)}
 
+/* Motivo da última falha da sincronização do Diário. Fica visível no estado da sincronização, inclusive quando a falha é automática e silenciosa. */
+function diarioErro(t){ls.set('diario_sync_erro',t)}
 async function diarioSyncNuvem(auto,opt){
  if(!msOn()||window._diarioBusy)return;window._diarioBusy=true;
- try{if(!await msEnsure())return;
+ try{if(!await msEnsure()){diarioErro('a conta Microsoft precisa ser conectada de novo');return}
   const senha=ls.get('diario_senha');const senhaLer=(opt&&opt.senhaAnterior)||senha;
-  if(!senha){if(!auto)say('Defina a senha de sincronização do Diário em Ajustes');return}
+  if(!senha){diarioErro('falta a senha de sincronização neste aparelho');if(!auto)say('Defina a senha de sincronização do Diário em Ajustes');return}
   const loc={registros:diarioLer(DIARIO_CHAVES.registros,[]),config:diarioLer(DIARIO_CHAVES.config,{}),lixeira:diarioLer(DIARIO_CHAVES.lixeira,[])};
   const r=await gj(DIARIO_CAMINHO);
-  if(!r.ok&&r.status!==404){if(!auto)say('Não foi possível sincronizar o Diário');return}
+  if(!r.ok&&r.status!==404){diarioErro('a nuvem respondeu com erro '+r.status);if(!auto)say('Não foi possível sincronizar o Diário');return}
   let rem={};
   if(r.ok&&r.j&&typeof r.j==='object'){
    if(r.j.enc){
     try{rem=JSON.parse(await bkDecifrarTxt(r.j,senhaLer))}
-    catch(_){if(!auto)say('A senha deste aparelho não corresponde à usada na nuvem. O Diário não foi alterado.');return}
+    catch(_){diarioErro('a senha deste aparelho não é a mesma usada na nuvem');if(!auto)say('A senha deste aparelho não corresponde à usada na nuvem. O Diário não foi alterado.');return}
    }else rem=r.j; // versão anterior, sem criptografia: é lida e regravada cifrada
   }
   const m=diarioMesclar(loc,rem);
@@ -163,7 +165,7 @@ async function diarioSyncNuvem(auto,opt){
   const payload=JSON.stringify({registros:m.registros,lixeira:m.lixeira,config:Object.fromEntries(Object.entries(m.config).filter(([k])=>!DIARIO_CONFIG_LOCAL.includes(k)))});
   const cifrado=await bkCifrarTxt(payload,senha);
   const w=await gj(DIARIO_CAMINHO,{method:'PUT',body:cifrado,headers:{'Content-Type':'application/json'}});
-  if(w.ok){ls.set('diario_sync_ok',String(Date.now()))}else if(!auto)say('Não foi possível enviar o Diário');
+  if(w.ok){ls.set('diario_sync_ok',String(Date.now()));ls.set('diario_sync_erro','')}else{diarioErro('não foi possível enviar as alterações para a nuvem');if(!auto)say('Não foi possível enviar o Diário')}
  }catch(e){logErr('diario sync: '+(e&&e.message))}finally{window._diarioBusy=false}}
 
 function diarioSenhaDom(){const v=$('#view');if(!v||S.tab!=='set'||v.querySelector('#diarioSenha'))return;
